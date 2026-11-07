@@ -68,20 +68,54 @@ class ParNearby {
   );
 }
 
+/// Lo que se le muestra a la persona, en este orden de prioridad.
+enum FaseNearby {
+  /// Nearby apagado: no se anuncia ni se busca.
+  desactivado,
+
+  /// Encendido, sin ningún teléfono conectado todavía.
+  buscando,
+
+  /// Al menos un teléfono conectado y presentado (listo para SOS).
+  conectado,
+
+  /// Enviando SOS ahora mismo a un teléfono conectado.
+  transmitiendo,
+}
+
 class EstadoNearby {
   const EstadoNearby({
     this.activo = false,
     this.alias,
     this.pares = const {},
     this.error,
+    this.buscando = false,
+    this.transmitiendo = 0,
   });
 
   final bool activo;
+
+  /// La búsqueda (discovery) está encendida. Se pausa sola mientras haya un
+  /// teléfono listo, para ahorrar batería; el anuncio sigue.
+  final bool buscando;
+
+  /// Envíos de SOS en curso.
+  final int transmitiendo;
 
   /// Nombre visible de este teléfono (`Ayni-XXXX`); nunca el nombre real.
   final String? alias;
   final Map<String, ParNearby> pares;
   final String? error;
+
+  int get conectados =>
+      pares.values.where((p) => p.fase == FasePar.listo).length;
+
+  FaseNearby get fase {
+    if (!activo) return FaseNearby.desactivado;
+    if (transmitiendo > 0) return FaseNearby.transmitiendo;
+    if (conectados > 0) return FaseNearby.conectado;
+    return FaseNearby.buscando;
+  }
 
   EstadoNearby copia({
     bool? activo,
@@ -89,11 +123,15 @@ class EstadoNearby {
     Map<String, ParNearby>? pares,
     String? error,
     bool limpiarError = false,
+    bool? buscando,
+    int? transmitiendo,
   }) => EstadoNearby(
     activo: activo ?? this.activo,
     alias: alias ?? this.alias,
     pares: pares ?? this.pares,
     error: limpiarError ? null : (error ?? this.error),
+    buscando: buscando ?? this.buscando,
+    transmitiendo: transmitiendo ?? this.transmitiendo,
   );
 }
 
@@ -137,6 +175,10 @@ class NearbyCommunicationService {
   final _rechazos = <String, int>{};
   final _envios = <String, Future<void>>{};
 
+  /// El usuario pidió «buscar más teléfonos»: no se pausa la búsqueda hasta
+  /// que se conecte uno nuevo.
+  bool _busquedaManual = false;
+
   EstadoNearby get estado => _estado;
   Stream<EstadoNearby> get estados => _estados.stream;
 
@@ -149,8 +191,13 @@ class NearbyCommunicationService {
 
   void _par(String endpointId, ParNearby Function(ParNearby?) cambio) {
     final pares = {..._estado.pares};
+    final antes = pares[endpointId]?.fase;
     pares[endpointId] = cambio(pares[endpointId]);
+    if (antes != FasePar.listo && pares[endpointId]!.fase == FasePar.listo) {
+      _busquedaManual = false;
+    }
     _emitir(_estado.copia(pares: pares));
+    _ajustarBusqueda();
   }
 
   void _quitar(String endpointId) {
@@ -158,6 +205,36 @@ class NearbyCommunicationService {
     _ventanas.remove(endpointId);
     _rechazos.remove(endpointId);
     _emitir(_estado.copia(pares: pares));
+    _ajustarBusqueda();
+  }
+
+  /// Ahorro de batería: buscar solo mientras no haya ningún teléfono listo.
+  /// Con uno conectado se sigue ANUNCIANDO, así que otros pueden conectarse
+  /// con este teléfono (P2P_CLUSTER acepta conexiones entrantes).
+  void _ajustarBusqueda() {
+    final e = _estado;
+    if (!e.activo || e.alias == null) return;
+    final debeBuscar = _busquedaManual || e.conectados == 0;
+    if (debeBuscar == e.buscando) return;
+    _emitir(e.copia(buscando: debeBuscar));
+    final f = debeBuscar
+        ? transporte.reanudarBusqueda(e.alias!)
+        : transporte.pausarBusqueda();
+    unawaited(
+      f.catchError((Object err) {
+        // No se pudo cambiar: se refleja lo real (sigue como estaba).
+        if (_estado.activo) {
+          _emitir(_estado.copia(buscando: !debeBuscar, error: '$err'));
+        }
+      }),
+    );
+  }
+
+  /// Vuelve a buscar aunque ya haya teléfonos conectados.
+  void buscarMas() {
+    if (!_estado.activo) return;
+    _busquedaManual = true;
+    _ajustarBusqueda();
   }
 
   // ---- ciclo de vida ------------------------------------------------------
@@ -170,12 +247,15 @@ class NearbyCommunicationService {
     _sub ??= transporte.eventos.listen(_alEvento);
     try {
       await transporte.iniciar(alias);
+      _busquedaManual = false;
       _emitir(
         _estado.copia(
           activo: true,
           alias: alias,
           pares: const {},
           limpiarError: true,
+          buscando: true,
+          transmitiendo: 0,
         ),
       );
     } catch (e) {
@@ -186,6 +266,7 @@ class NearbyCommunicationService {
 
   Future<void> detener() async {
     await transporte.detener();
+    _busquedaManual = false;
     _ventanas.clear();
     _rechazos.clear();
     _envios.clear();
@@ -438,7 +519,24 @@ class NearbyCommunicationService {
     final par = _estado.pares[endpointId];
     final disp = par?.dispositivo;
     if (par == null || par.fase != FasePar.listo || disp == null) return;
-    for (final f in await almacen.pendientesPara(disp, _ahora)) {
+    final pendientes = await almacen.pendientesPara(disp, _ahora);
+    if (pendientes.isEmpty) return;
+    _emitir(_estado.copia(transmitiendo: _estado.transmitiendo + 1));
+    try {
+      await _enviarLista(endpointId, disp, pendientes);
+    } finally {
+      if (_estado.activo) {
+        _emitir(_estado.copia(transmitiendo: _estado.transmitiendo - 1));
+      }
+    }
+  }
+
+  Future<void> _enviarLista(
+    String endpointId,
+    String disp,
+    List<MensajeNearbyFila> pendientes,
+  ) async {
+    for (final f in pendientes) {
       if (_estado.pares[endpointId]?.fase != FasePar.listo) return;
       final m = _mensaje(
         TipoMensaje.sos,

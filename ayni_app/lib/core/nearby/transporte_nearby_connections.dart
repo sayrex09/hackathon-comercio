@@ -13,6 +13,15 @@ import 'transporte_nearby.dart';
 /// - Nearby cifra el canal (UKEY2) y entrega un token corto igual en ambos
 ///   lados; se muestra al usuario para que lo compare antes de aceptar.
 ///
+/// Límites comprobados en el código del plugin 4.3.0 y en el jar de
+/// `play-services-nearby` 19.2.0 que trae (ver docs/ayni-2.0/nearby-limites.md):
+/// - `ConnectionsClient.MAX_BYTES_DATA_SIZE` = 1 047 552 bytes; el protocolo
+///   Ayni corta antes, en 4 096 ([tamanoMaximoMensaje]).
+/// - El SDK tiene `setLowPower` y conexión no disruptiva, pero el plugin no
+///   los expone: con Wi-Fi, Nearby puede cortar el internet por Wi-Fi.
+/// - Los errores llegan como `PlatformException(code: 'Failure')` y el código
+///   numérico solo va en el mensaje («8001: STATUS_ALREADY_ADVERTISING»).
+///
 /// Limitación del plugin: `sendBytesPayload` no devuelve el `payloadId` ni
 /// informa errores. Para saber si UN envío concreto llegó, los envíos a cada
 /// endpoint se serializan y se toma el siguiente informe de transferencia
@@ -54,8 +63,26 @@ class TransporteNearbyConnections implements TransporteNearby {
     _eventos.add(Desconectado(id));
   }
 
+  bool _buscando = false;
+
   @override
   Future<void> iniciar(String alias) async {
+    try {
+      await _iniciarUnaVez(alias);
+    } on EstadoNearbyException catch (e) {
+      // 8001/8002: quedó anunciando/buscando de antes (reinicio en caliente,
+      // la app volvió del fondo). Se limpia y se reintenta UNA vez.
+      if (!e.yaActivo) rethrow;
+      try {
+        await detener();
+      } on PlatformException {
+        // Si ni siquiera se puede detener, el reintento dará el error real.
+      }
+      await _iniciarUnaVez(alias);
+    }
+  }
+
+  Future<void> _iniciarUnaVez(String alias) async {
     try {
       final anuncia = await _nearby.startAdvertising(
         alias,
@@ -66,8 +93,21 @@ class TransporteNearbyConnections implements TransporteNearby {
         onDisconnected: _desconectado,
       );
       if (!anuncia) {
-        throw const EstadoNearbyException('anuncio', 'Nearby no inició');
+        throw const EstadoNearbyException(null, 'Nearby no inició el anuncio');
       }
+    } on PlatformException catch (e) {
+      throw EstadoNearbyException.desde(e);
+    }
+    try {
+      await _buscar(alias);
+    } catch (_) {
+      await _nearby.stopAdvertising();
+      rethrow;
+    }
+  }
+
+  Future<void> _buscar(String alias) async {
+    try {
       final busca = await _nearby.startDiscovery(
         alias,
         Strategy.P2P_CLUSTER,
@@ -79,18 +119,35 @@ class TransporteNearbyConnections implements TransporteNearby {
         },
       );
       if (!busca) {
-        await _nearby.stopAdvertising();
-        throw const EstadoNearbyException('busqueda', 'Nearby no inició');
+        throw const EstadoNearbyException(null, 'Nearby no inició la búsqueda');
       }
+      _buscando = true;
     } on PlatformException catch (e) {
-      // Ej. 8002 STATUS_ALREADY_ADVERTISING, falta de permisos, sin Google
-      // Play Services. Se propaga legible.
-      throw EstadoNearbyException(e.code, e.message);
+      final error = EstadoNearbyException.desde(e);
+      if (error.codigo == 8002) {
+        _buscando = true; // ya estaba buscando: es lo que se pedía
+        return;
+      }
+      throw error;
     }
   }
 
   @override
+  Future<void> pausarBusqueda() async {
+    if (!_buscando) return;
+    await _nearby.stopDiscovery();
+    _buscando = false;
+  }
+
+  @override
+  Future<void> reanudarBusqueda(String alias) async {
+    if (_buscando) return;
+    await _buscar(alias);
+  }
+
+  @override
   Future<void> detener() async {
+    _buscando = false;
     await _nearby.stopAdvertising();
     await _nearby.stopDiscovery();
     await _nearby.stopAllEndpoints();
@@ -113,7 +170,7 @@ class TransporteNearbyConnections implements TransporteNearby {
         onDisconnected: _desconectado,
       );
     } on PlatformException catch (e) {
-      throw EstadoNearbyException(e.code, e.message);
+      throw EstadoNearbyException.desde(e);
     }
   }
 
@@ -175,11 +232,36 @@ class TransporteNearbyConnections implements TransporteNearby {
   }
 }
 
+/// Error de Nearby con el código de `ConnectionsStatusCodes` (si vino) y un
+/// texto que una persona puede entender y resolver.
 class EstadoNearbyException implements Exception {
   const EstadoNearbyException(this.codigo, this.detalle);
-  final String codigo;
+
+  /// El plugin manda `code: 'Failure'` y el número va al inicio del mensaje.
+  factory EstadoNearbyException.desde(PlatformException e) {
+    final m = RegExp(r'^\s*(\d{1,5})').firstMatch(e.message ?? '');
+    return EstadoNearbyException(
+      m == null ? int.tryParse(e.code) : int.parse(m.group(1)!),
+      e.message,
+    );
+  }
+
+  final int? codigo;
   final String? detalle;
 
+  /// 8001 STATUS_ALREADY_ADVERTISING · 8002 STATUS_ALREADY_DISCOVERING.
+  bool get yaActivo => codigo == 8001 || codigo == 8002;
+
   @override
-  String toString() => 'Nearby no disponible ($codigo): ${detalle ?? ''}';
+  String toString() => switch (codigo) {
+    8007 =>
+      'No se pudo usar el Bluetooth. Enciéndelo (y el Wi-Fi) y vuelve a '
+          'intentar.',
+    8000 => 'Enciende el Wi-Fi del teléfono (no hace falta internet).',
+    8001 || 8002 => 'Nearby ya estaba activo. Apágalo y vuelve a activarlo.',
+    _ =>
+      'No se pudo activar la conexión con teléfonos cercanos'
+          '${codigo == null ? '' : ' (código $codigo)'}. Revisa que el '
+          'Bluetooth, el Wi-Fi y la ubicación estén encendidos.',
+  };
 }

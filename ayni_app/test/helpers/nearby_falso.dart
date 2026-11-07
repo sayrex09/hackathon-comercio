@@ -27,10 +27,28 @@ class TransporteFalso implements TransporteNearby {
   Future<void> iniciar(String alias) async {
     if (errorAlIniciar != null) throw errorAlIniciar!;
     this.alias = alias;
+    detenido = false;
+    buscando = true;
   }
 
   @override
-  Future<void> detener() async => detenido = true;
+  Future<void> detener() async {
+    detenido = true;
+    buscando = false;
+  }
+
+  /// La búsqueda (discovery) está encendida en el «radio».
+  bool buscando = false;
+  int pausas = 0;
+
+  @override
+  Future<void> pausarBusqueda() async {
+    pausas++;
+    buscando = false;
+  }
+
+  @override
+  Future<void> reanudarBusqueda(String alias) async => buscando = true;
 
   @override
   Future<void> solicitarConexion(String alias, String endpointId) async =>
@@ -135,6 +153,17 @@ class TransporteEnlazado implements TransporteNearby {
 
   @override
   Future<void> detener() async => alias = null;
+
+  bool buscando = true;
+
+  @override
+  Future<void> pausarBusqueda() async => buscando = false;
+
+  @override
+  Future<void> reanudarBusqueda(String alias) async {
+    buscando = true;
+    _radio._anunciar(this);
+  }
 
   @override
   Future<void> solicitarConexion(String alias, String endpointId) async =>

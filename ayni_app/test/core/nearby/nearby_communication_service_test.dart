@@ -560,8 +560,74 @@ void main() {
 
       await a.servicio.desconectar('EB');
       await pumpEventQueue();
-      expect(a.servicio.estado.pares, isEmpty);
-      expect(b.servicio.estado.pares, isEmpty);
+      // Sin nadie conectado ambos vuelven a buscar y se ven de nuevo, pero
+      // solo como «encontrado»: para enviar hay que volver a emparejar.
+      expect(a.servicio.estado.conectados, 0);
+      expect(b.servicio.estado.conectados, 0);
+      expect(a.servicio.estado.pares['EB']?.fase, FasePar.encontrado);
+      expect(b.servicio.estado.pares['EA']?.fase, FasePar.encontrado);
+      await a.cerrar();
+      await b.cerrar();
+    });
+  });
+
+  group('fases y ahorro de batería', () {
+    test(
+      'busca solo mientras no hay nadie conectado; «buscar más» la reanuda',
+      () async {
+        final radio = RadioFalsa();
+        final ta = radio.crear('EA');
+        final a = Telefono(ta);
+        final b = Telefono(radio.crear('EB'));
+        expect(a.servicio.estado.fase, FaseNearby.desactivado);
+        await a.servicio.iniciar();
+        await b.servicio.iniciar();
+        await pumpEventQueue();
+        expect(a.servicio.estado.fase, FaseNearby.buscando);
+        expect(ta.buscando, isTrue);
+
+        await a.servicio.conectar('EB');
+        await pumpEventQueue();
+        await a.servicio.aceptar('EB');
+        await b.servicio.aceptar('EA');
+        await pumpEventQueue();
+        expect(a.servicio.estado.fase, FaseNearby.conectado);
+        expect(ta.buscando, isFalse, reason: 'con uno listo se deja de buscar');
+        expect(a.servicio.estado.buscando, isFalse);
+
+        a.servicio.buscarMas();
+        await pumpEventQueue();
+        expect(ta.buscando, isTrue);
+        expect(a.servicio.estado.fase, FaseNearby.conectado);
+
+        await a.servicio.detener();
+        expect(a.servicio.estado.fase, FaseNearby.desactivado);
+        await a.cerrar();
+        await b.cerrar();
+      },
+    );
+
+    test('mientras envía un SOS la fase es «transmitiendo»', () async {
+      final radio = RadioFalsa();
+      final a = Telefono(radio.crear('EA'));
+      final b = Telefono(radio.crear('EB'));
+      await a.servicio.iniciar();
+      await b.servicio.iniciar();
+      await pumpEventQueue();
+      await a.servicio.conectar('EB');
+      await pumpEventQueue();
+      await a.servicio.aceptar('EB');
+      await b.servicio.aceptar('EA');
+      await pumpEventQueue();
+
+      final fases = <FaseNearby>[];
+      final sub = a.servicio.estados.listen((e) => fases.add(e.fase));
+      await a.servicio.compartirSos(await a.crearSos());
+      await pumpEventQueue();
+      await sub.cancel();
+      expect(fases, contains(FaseNearby.transmitiendo));
+      expect(a.servicio.estado.fase, FaseNearby.conectado);
+      expect(a.servicio.estado.transmitiendo, 0);
       await a.cerrar();
       await b.cerrar();
     });

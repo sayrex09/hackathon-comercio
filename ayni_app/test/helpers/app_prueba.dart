@@ -6,6 +6,7 @@ import 'package:ayni_app/core/nearby/nearby_providers.dart';
 import 'package:ayni_app/core/sync/sync_providers.dart';
 import 'package:ayni_app/features/auth/application/auth_providers.dart';
 import 'package:ayni_app/features/community/application/comunidad_providers.dart';
+import 'package:ayni_app/core/accesibilidad/voz_y_enlaces.dart';
 import 'package:ayni_app/features/familia/application/familia_providers.dart';
 import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
@@ -52,6 +53,11 @@ class AppPrueba {
   final nearby = TransporteFalso();
   final permisosNearby = PermisosFalsos();
 
+  /// Voz y enlaces externos falsos: registran lo que se habría leído o
+  /// abierto (tel:, sms:) sin tocar el sistema.
+  final lector = LectorFalso();
+  final enlacesAbiertos = <Uri>[];
+
   void cambiarRed(bool hay) {
     api.arriba = hay;
     srv.arriba = hay;
@@ -71,6 +77,11 @@ class AppPrueba {
           mapaConTilesProvider.overrideWithValue(false),
           transporteNearbyProvider.overrideWithValue(nearby),
           permisosNearbyProvider.overrideWithValue(permisosNearby),
+          lectorProvider.overrideWithValue(lector),
+          abrirEnlaceProvider.overrideWithValue((uri) async {
+            enlacesAbiertos.add(uri);
+            return true;
+          }),
           familiaAbiertaProvider.overrideWith(
             (_) async => FamiliaAbierta(db: familia, reiniciada: false),
           ),
@@ -161,5 +172,51 @@ Future<void> tocar(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
   await ver(tester, f);
   await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+class LectorFalso implements Lector {
+  final leidos = <String>[];
+  @override
+  Future<void> leer(String texto) async => leidos.add(texto);
+  @override
+  Future<void> detener() async {}
+}
+
+/// SOS completo como lo haría una persona: mantener 3 s el botón, elegir
+/// la categoría y, si [esperar] es false, tocar «Enviar ya» en vez de
+/// esperar los 5 s de cancelación.
+Future<void> pedirSos(
+  WidgetTester tester,
+  String categoria, {
+  bool esperar = false,
+}) async {
+  final boton = find.byKey(const Key('boton-sos'));
+  await ver(tester, boton);
+  await mantenerPresionado(tester, boton, const Duration(milliseconds: 3200));
+  await tester.tap(find.byKey(Key('sos-$categoria')));
+  await tester.pumpAndSettle();
+  if (esperar) {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+  } else {
+    await tocar(tester, find.byKey(const Key('sos-enviar-ya')));
+  }
+}
+
+/// Pulsación sostenida real: frames cada 100 ms (las animaciones solo
+/// avanzan con frames; un único pump largo no las mueve).
+Future<void> mantenerPresionado(
+  WidgetTester tester,
+  Finder f,
+  Duration duracion,
+) async {
+  final g = await tester.startGesture(tester.getCenter(f));
+  for (var t = 0; t < duracion.inMilliseconds; t += 100) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await g.up();
   await tester.pumpAndSettle();
 }

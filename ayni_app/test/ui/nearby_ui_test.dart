@@ -39,10 +39,7 @@ void main() {
   testApp('SOS autorizado → código de emparejamiento → enviado → confirmado '
       'por el receptor; y alertas recibidas', (tester, app) async {
     await irA(tester, 'SOS');
-    await tester.tap(find.byKey(const Key('boton-sos')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('sos-herido')));
-    await tester.pumpAndSettle();
+    await pedirSos(tester, 'herido');
 
     // Autorización explícita: el diálogo dice qué viaja y qué no.
     final compartir = find.byWidgetPredicate(
@@ -156,8 +153,7 @@ void main() {
   testApp('sin permisos no empieza a buscar', (tester, app) async {
     app.permisosNearby.resultado = const ResultadoPermisos(concedidos: false);
     await irA(tester, 'SOS');
-    await tester.tap(find.byKey(const Key('ir-cerca')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('ir-cerca')));
     await tester.tap(find.byKey(const Key('nearby-iniciar')));
     await tester.pumpAndSettle();
     expect(app.nearby.alias, isNull);

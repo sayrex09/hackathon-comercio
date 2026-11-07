@@ -1,23 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/accesibilidad/boton_oir.dart';
+import '../../../core/accesibilidad/voz_y_enlaces.dart';
 import '../../../core/db/ayni_database.dart';
 import '../../../core/location/geo.dart';
+import '../../../core/location/ubicacion_providers.dart';
 import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../../community/domain/catalogo.dart';
 import '../../community/presentation/widgets.dart';
+import '../../familia/application/familia_providers.dart';
+import '../application/sos_en_curso.dart';
+import '../domain/numeros_oficiales.dart';
 import 'cerca_screen.dart';
 
 /// Pantalla de emergencia y SOS.
 ///
-/// - SOS en DOS toques: botón SOS → categoría. No hay más diálogos (la
-///   ubicación es la última conocida; el GPS se activa antes, en la barra).
+/// - Arriba, siempre: Ayni NO reemplaza al 105/116/106/115 (botones de
+///   llamada que abren el marcador; nunca llaman solos).
+/// - SOS: mantener presionado 3 s → categoría → 5 s para cancelar → se
+///   guarda. Alternativa sin pulsación sostenida («No puedo mantener
+///   presionado») con confirmación, para TalkBack y temblor de manos.
+/// - SMS de respaldo: abre la app de mensajes con texto y contactos
+///   prellenados; la persona decide si lo envía.
 /// - Los estados del SOS describen solo lo comprobable: "guardado en este
 ///   teléfono" (SQLite) o "recibido por el servidor". Nunca "entregado" ni
 ///   "visto": eso no lo sabemos.
@@ -38,9 +49,14 @@ class _SosState extends ConsumerState<SosScreen> {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        _EstadoEmergencia(modo),
-        const SizedBox(height: 8),
+        // Orden: lo urgente sin scroll. El aviso oficial va justo debajo
+        // del botón (visible en la primera pantalla de un teléfono común).
+        const _SosEnCursoCard(),
         _BotonSos(listo: listo),
+        const SizedBox(height: 8),
+        const AvisoServiciosOficiales(),
+        const SizedBox(height: 8),
+        _EstadoEmergencia(modo),
         const SizedBox(height: 8),
         const BarraUbicacion(compacta: true),
         const _MisSos(),
@@ -74,6 +90,69 @@ class _SosState extends ConsumerState<SosScreen> {
           ),
         },
       ],
+    );
+  }
+}
+
+/// Aviso fijo: Ayni no reemplaza a los servicios oficiales. Los números
+/// están en el código (funcionan sin red y sin directorio descargado).
+class AvisoServiciosOficiales extends ConsumerWidget {
+  const AvisoServiciosOficiales({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lectura = [
+      avisoNoReemplaza,
+      for (final n in numerosOficiales)
+        '${n.nombre}: ${n.numero.split('').join(' ')}, para ${n.para}.',
+    ].join(' ');
+    return Card(
+      key: const Key('aviso-oficial'),
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: AyniColors.rojoOscuro, width: 2),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              avisoNoReemplaza,
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final n in numerosOficiales)
+                  Semantics(
+                    button: true,
+                    label: 'Llamar a ${n.nombre}, ${n.numero}',
+                    excludeSemantics: true,
+                    child: FilledButton.tonal(
+                      key: Key('llamar-${n.numero}'),
+                      onPressed: () => ref.read(abrirEnlaceProvider)(
+                        Uri(scheme: 'tel', path: n.numero),
+                      ),
+                      child: Text('${n.emoji} ${n.nombre} ${n.numero}'),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: BotonOir(
+                key: const Key('oir-aviso'),
+                texto: lectura,
+                etiqueta: 'Oír este aviso',
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -125,38 +204,158 @@ class _EstadoEmergencia extends StatelessWidget {
   }
 }
 
-class _BotonSos extends ConsumerWidget {
+/// Botón SOS de pulsación sostenida (3 s) con progreso visible, más la
+/// alternativa accesible y el SMS de respaldo.
+class _BotonSos extends ConsumerStatefulWidget {
   const _BotonSos({required this.listo});
   final bool listo;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_BotonSos> createState() => _BotonSosState();
+}
+
+class _BotonSosState extends ConsumerState<_BotonSos>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _carga = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: segundosPulsacionSos),
+  )..addStatusListener(_alCompletar);
+
+  @override
+  void dispose() {
+    _carga.dispose();
+    super.dispose();
+  }
+
+  void _alCompletar(AnimationStatus s) {
+    if (s != AnimationStatus.completed) return;
+    _carga.value = 0;
+    _abrirCategorias();
+  }
+
+  bool _puede() {
+    if (widget.listo) return true;
+    avisar(context, mensajeSinSesion);
+    return false;
+  }
+
+  void _abrirCategorias() {
+    if (!mounted || !_puede()) return;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => const _ElegirCategoria(),
+    );
+  }
+
+  Future<void> _sinMantener() async {
+    if (!_puede()) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('¿Pedir ayuda a tus vecinos?'),
+        content: const Text(
+          'Después eliges qué pasa y tienes 5 segundos para cancelar.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('No'),
+          ),
+          FilledButton(
+            key: const Key('sos-confirmar-sin-mantener'),
+            style: FilledButton.styleFrom(backgroundColor: AyniColors.rojo),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Sí, pedir ayuda'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) _abrirCategorias();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FilledButton(
-          key: const Key('boton-sos'),
-          style: FilledButton.styleFrom(
-            backgroundColor: AyniColors.rojo,
-            minimumSize: const Size.fromHeight(72),
-            textStyle: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
+        Semantics(
+          button: true,
+          label: 'Pedir ayuda. Mantén presionado 3 segundos',
+          // TalkBack: doble toque largo = acción directa (no hay que
+          // contar 3 s con el lector activo).
+          onLongPress: _abrirCategorias,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const Key('boton-sos'),
+            behavior: HitTestBehavior.opaque,
+            onTapDown: (_) => _carga.forward(from: 0),
+            onTapUp: (_) {
+              if (_carga.value < 1) {
+                _carga.reverse();
+                avisar(
+                  context,
+                  'Mantén presionado el botón 3 segundos para pedir ayuda.',
+                );
+              }
+            },
+            onTapCancel: () => _carga.reverse(),
+            child: AnimatedBuilder(
+              animation: _carga,
+              builder: (context, _) => ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(height: 88, color: AyniColors.rojoOscuro),
+                    Positioned.fill(
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: 1 - _carga.value,
+                        child: Container(color: AyniColors.rojo),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          '🆘 PEDIR AYUDA',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          _carga.value == 0
+                              ? 'Mantén presionado 3 segundos'
+                              : 'Sigue presionando… '
+                                    '${(segundosPulsacionSos * (1 - _carga.value)).ceil()}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-          onPressed: () {
-            if (!listo) {
-              avisar(context, mensajeSinSesion);
-              return;
-            }
-            showModalBottomSheet<void>(
-              context: context,
-              showDragHandle: true,
-              isScrollControlled: true,
-              builder: (_) => const _ElegirCategoria(),
-            );
-          },
-          child: const Text('🆘 PEDIR AYUDA'),
+        ),
+        const SizedBox(height: 4),
+        OutlinedButton(
+          key: const Key('sos-sin-mantener'),
+          onPressed: _sinMantener,
+          child: const Text('No puedo mantener presionado'),
+        ),
+        OutlinedButton.icon(
+          key: const Key('sms-respaldo'),
+          onPressed: () => abrirSmsRespaldo(context, ref),
+          icon: const Icon(Icons.sms_outlined),
+          label: const Text('Avisar por SMS a mi familia'),
         ),
         TextButton(
           key: const Key('sos-detallado'),
@@ -168,7 +367,44 @@ class _BotonSos extends ConsumerWidget {
   }
 }
 
-/// Segundo (y último) toque: la categoría crea el SOS.
+/// Abre la app de mensajes con el texto de SOS y los contactos de
+/// emergencia de "Mi familia". NO envía: la persona revisa y toca enviar.
+/// Funciona sin datos móviles (SMS va por la red celular).
+Future<void> abrirSmsRespaldo(
+  BuildContext context,
+  WidgetRef ref, {
+  String? categoria,
+}) async {
+  var telefonos = const <String>[];
+  try {
+    final repo = await ref.read(familiaRepositorioProvider.future);
+    telefonos = [for (final c in await repo.contactos()) c.telefono];
+  } on Object {
+    // "Mi familia" no se pudo abrir: el SMS sale sin destinatarios y la
+    // persona los elige en su app de mensajes.
+  }
+  final u = ref.read(ubicacionProvider);
+  final uri = uriSms(
+    telefonos,
+    textoSmsSos(
+      categoria: categoria,
+      ubicacion: u.ubicacion,
+      esGps: u.fuente != FuenteUbicacion.referencia,
+    ),
+  );
+  final abierta = await ref.read(abrirEnlaceProvider)(uri);
+  if (!context.mounted) return;
+  avisar(
+    context,
+    !abierta
+        ? 'No se pudo abrir la app de mensajes.'
+        : telefonos.isEmpty
+        ? 'Elige a quién enviarlo. Tip: agrega contactos en Mi familia.'
+        : 'Revisa el mensaje y toca Enviar en tu app de mensajes.',
+  );
+}
+
+/// Elegir categoría: programa el SOS con 5 s para cancelar.
 class _ElegirCategoria extends ConsumerWidget {
   const _ElegirCategoria();
 
@@ -184,16 +420,16 @@ class _ElegirCategoria extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '¿Qué pasa? Un toque envía tu SOS',
+                '¿Qué pasa? Luego tienes 5 segundos para cancelar',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
               GridView.count(
                 shrinkWrap: true,
-                crossAxisCount: 3,
+                crossAxisCount: 2,
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
-                childAspectRatio: 1.3,
+                childAspectRatio: 1.6,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
                   for (final c in cats)
@@ -203,41 +439,20 @@ class _ElegirCategoria extends ConsumerWidget {
                         side: const BorderSide(color: AyniColors.rojo),
                         padding: const EdgeInsets.all(4),
                       ),
-                      onPressed: () async {
-                        // Se cierra ya: el estado real del SOS se ve en
-                        // "Mis SOS" (guardado / recibido por el servidor).
-                        final acciones = ref.read(accionesProvider);
-                        final messenger = ScaffoldMessenger.of(context);
+                      onPressed: () {
+                        ref.read(sosEnCursoProvider.notifier).programar(c);
                         Navigator.of(context).pop();
-                        try {
-                          await acciones.sos(categoria: c);
-                          messenger.showSnackBar(
-                            const SnackBar(
-                              duration: Duration(seconds: 6),
-                              content: Text(
-                                'SOS guardado en este teléfono. Se envía al '
-                                'servidor en cuanto haya conexión; su estado '
-                                'aparece abajo.',
-                              ),
-                            ),
-                          );
-                        } on AccionError catch (e) {
-                          messenger.showSnackBar(
-                            SnackBar(content: Text(e.mensaje)),
-                          );
-                        }
                       },
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             emojiCategoria(c),
-                            style: const TextStyle(fontSize: 24),
+                            style: const TextStyle(fontSize: 26),
                           ),
                           Text(
                             etiquetaCategoria(c),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 16),
                           ),
                         ],
                       ),
@@ -246,6 +461,108 @@ class _ElegirCategoria extends ConsumerWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cuenta atrás de 5 s con CANCELAR grande, y resultado del SOS.
+class _SosEnCursoCard extends ConsumerWidget {
+  const _SosEnCursoCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(sosEnCursoProvider, (antes, ahora) {
+      if (ahora == null) return;
+      final cambio = antes?.fase != ahora.fase;
+      final texto = switch (ahora.fase) {
+        FaseSos.esperando when cambio =>
+          'Tu SOS se enviará en $segundosParaCancelar segundos. '
+              'Puedes cancelarlo.',
+        FaseSos.guardado when cambio => 'SOS guardado en este teléfono.',
+        _ => null,
+      };
+      if (texto != null) {
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          texto,
+          TextDirection.ltr,
+        );
+      }
+    });
+    final s = ref.watch(sosEnCursoProvider);
+    if (s == null) return const SizedBox.shrink();
+    final n = ref.read(sosEnCursoProvider.notifier);
+    final cat =
+        '${emojiCategoria(s.categoria)} '
+        '${etiquetaCategoria(s.categoria)}';
+    return Card(
+      key: const Key('sos-en-curso'),
+      color: s.fase == FaseSos.esperando ? AyniColors.rojoOscuro : null,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            switch (s.fase) {
+              FaseSos.esperando => Text(
+                'SOS ($cat) se enviará en ${s.segundos} s',
+                key: const Key('sos-cuenta-atras'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              FaseSos.guardando => const Text('Guardando tu SOS…'),
+              FaseSos.guardado => const Text(
+                'SOS guardado en este teléfono. Se envía al servidor en '
+                'cuanto haya conexión; su estado aparece abajo en «Mis SOS».',
+              ),
+              FaseSos.error => Text(s.mensaje ?? 'No se pudo guardar.'),
+            },
+            const SizedBox(height: 8),
+            if (s.fase == FaseSos.esperando) ...[
+              FilledButton(
+                key: const Key('sos-cancelar'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AyniColors.rojoOscuro,
+                  minimumSize: const Size.fromHeight(64),
+                  textStyle: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                onPressed: n.cancelar,
+                child: const Text('CANCELAR'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('sos-enviar-ya'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.white),
+                ),
+                onPressed: n.enviarYa,
+                child: const Text('Enviar ya'),
+              ),
+            ] else if (s.fase != FaseSos.guardando) ...[
+              OutlinedButton.icon(
+                key: const Key('sms-tras-sos'),
+                onPressed: () =>
+                    abrirSmsRespaldo(context, ref, categoria: s.categoria),
+                icon: const Icon(Icons.sms_outlined),
+                label: const Text('Avisar también por SMS'),
+              ),
+              TextButton(
+                key: const Key('sos-cerrar-aviso'),
+                onPressed: n.cerrar,
+                child: const Text('Cerrar este aviso'),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -405,8 +722,9 @@ class _Directorio extends ConsumerWidget {
                 : IconButton(
                     icon: const Icon(Icons.call),
                     tooltip: 'Llamar ${x.telefono}',
-                    onPressed: () =>
-                        launchUrl(Uri(scheme: 'tel', path: x.telefono)),
+                    onPressed: () => ref.read(abrirEnlaceProvider)(
+                      Uri(scheme: 'tel', path: x.telefono),
+                    ),
                   ),
           ),
       ],

@@ -52,13 +52,9 @@ void main() {
         'nunca dice entregado; al volver la red pasa a "recibido por el '
         'servidor" una sola vez', (tester, app) async {
       await irA(tester, 'SOS');
-      // Toque 1
-      await tester.tap(find.byKey(const Key('boton-sos')));
-      await tester.pumpAndSettle();
-      // Toque 2
-      await tester.tap(find.byKey(const Key('sos-atrapado')));
-      await tester.pumpAndSettle();
+      await pedirSos(tester, 'atrapado');
 
+      await ver(tester, find.byKey(const Key('mis-sos')));
       expect(find.byKey(const Key('mis-sos')), findsOneWidget);
       expect(
         find.textContaining('Guardado solo en este teléfono'),
@@ -88,10 +84,8 @@ void main() {
         ErrorRemoto(ClaseError.permanente, 'valor fuera de rango'),
       );
       await irA(tester, 'SOS');
-      await tester.tap(find.byKey(const Key('boton-sos')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('sos-herido')));
-      await tester.pumpAndSettle();
+      await pedirSos(tester, 'herido');
+      await ver(tester, find.textContaining('No se pudo enviar'));
       expect(find.textContaining('No se pudo enviar'), findsOneWidget);
       expect(app.srv.filas, isEmpty);
 

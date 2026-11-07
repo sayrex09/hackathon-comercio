@@ -1,0 +1,157 @@
+import 'package:ayni_app/app/app.dart';
+import 'package:ayni_app/core/db/ayni_database.dart';
+import 'package:ayni_app/core/db/db_providers.dart';
+import 'package:ayni_app/core/location/ubicacion_providers.dart';
+import 'package:ayni_app/core/sync/sync_providers.dart';
+import 'package:ayni_app/features/auth/application/auth_providers.dart';
+import 'package:ayni_app/features/community/application/comunidad_providers.dart';
+import 'package:ayni_app/features/familia/application/familia_providers.dart';
+import 'package:ayni_app/features/familia/data/familia_database.dart';
+import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'api_comunidad_falsa.dart';
+import 'fake_auth_repository.dart';
+import 'gps_falso.dart';
+import 'red_falsa.dart';
+import 'servidor_falso.dart';
+
+/// La app completa con todos los bordes falsos: auth, servidor de sync,
+/// API en línea, red, GPS, mapa sin tiles y "Mi familia" en memoria.
+class AppPrueba {
+  AppPrueba({
+    bool hayRed = true,
+    String rol = 'vecino',
+    bool fallarAuth = false,
+    GpsFalso? gps,
+  }) : auth = FakeAuthRepository(fallarAlCrear: fallarAuth, rol: rol),
+       srv = ServidorFalso(usuario: null),
+       api = ApiComunidadFalsa()..moderador = rol == 'moderador',
+       red = RedFalsa(hayRed),
+       gps = gps ?? GpsFalso(),
+       db = AyniDatabase(NativeDatabase.memory()),
+       familia = FamiliaDatabase(NativeDatabase.memory()) {
+    api.arriba = hayRed;
+    srv.arriba = hayRed;
+  }
+
+  final FakeAuthRepository auth;
+  final ServidorFalso srv;
+  final ApiComunidadFalsa api;
+  final RedFalsa red;
+  final GpsFalso gps;
+  final AyniDatabase db;
+  final FamiliaDatabase familia;
+
+  void cambiarRed(bool hay) {
+    api.arriba = hay;
+    srv.arriba = hay;
+    red.cambiar(hay);
+  }
+
+  Future<void> arrancar(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          ayniDatabaseProvider.overrideWithValue(db),
+          apiRemotaProvider.overrideWithValue(srv),
+          fuenteRedProvider.overrideWithValue(red),
+          proveedorGpsProvider.overrideWithValue(gps),
+          apiComunidadProvider.overrideWithValue(api),
+          mapaConTilesProvider.overrideWithValue(false),
+          familiaAbiertaProvider.overrideWith(
+            (_) async => FamiliaAbierta(db: familia, reiniciada: false),
+          ),
+        ],
+        child: const AyniApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    srv.usuario = auth.sesionActual?.usuarioId;
+  }
+
+  Future<void> cerrar(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+    await db.close();
+    await familia.close();
+  }
+}
+
+/// testWidgets con [AppPrueba]: al final desmonta la app y deja correr los
+/// timers de cierre de los streams de drift.
+void testApp(
+  String nombre,
+  Future<void> Function(WidgetTester, AppPrueba) cuerpo, {
+  bool hayRed = true,
+  String rol = 'vecino',
+  bool fallarAuth = false,
+  GpsFalso Function()? gps,
+}) => testWidgets(timeout: const Timeout(Duration(seconds: 45)), nombre, (
+  tester,
+) async {
+  final app = AppPrueba(
+    hayRed: hayRed,
+    rol: rol,
+    fallarAuth: fallarAuth,
+    gps: gps?.call(),
+  );
+  await app.arrancar(tester);
+  try {
+    await cuerpo(tester, app);
+  } finally {
+    await app.cerrar(tester);
+  }
+});
+
+/// Vuelve al principio de la lista visible.
+Future<void> arriba(WidgetTester tester) async {
+  await tester.fling(
+    find.byType(Scrollable).first,
+    const Offset(0, 3000),
+    3000,
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Cambia de pestaña en la barra inferior.
+Future<void> irA(WidgetTester tester, String pestana) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(pestana),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Hace scroll (también en listas perezosas) hasta dejar el widget
+/// centrado en pantalla.
+Future<void> ver(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      f,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
+/// Lleva el widget a la vista y lo toca. Antes retira los SnackBar
+/// visibles (en el reloj falso no caducan y tapan la parte inferior).
+Future<void> tocar(WidgetTester tester, Finder f) async {
+  for (final e in find.byType(ScaffoldMessenger).evaluate()) {
+    ((e as StatefulElement).state as ScaffoldMessengerState)
+        .removeCurrentSnackBar();
+  }
+  await tester.pumpAndSettle();
+  await ver(tester, f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}

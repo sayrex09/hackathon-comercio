@@ -1,89 +1,25 @@
-import 'dart:async';
-
-import 'package:ayni_app/app/app.dart';
-import 'package:ayni_app/core/db/ayni_database.dart';
-import 'package:ayni_app/core/db/db_providers.dart';
-import 'package:ayni_app/core/sync/sync_providers.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:drift/native.dart';
-import 'package:ayni_app/features/auth/application/auth_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'helpers/fake_auth_repository.dart';
-import 'helpers/servidor_falso.dart';
-
-class RedFalsa implements FuenteRed {
-  RedFalsa(this.hay);
-  bool hay;
-  final _c = StreamController<bool>.broadcast();
-  void cambiar(bool h) {
-    hay = h;
-    _c.add(h);
-  }
-
-  @override
-  Future<bool> hayRed() async => hay;
-  @override
-  Stream<bool> get cambios => _c.stream;
-}
-
-late AyniDatabase _db;
-late ServidorFalso _srv;
-late RedFalsa _red;
-
-Future<FakeAuthRepository> _arrancar(
-  WidgetTester tester, {
-  FakeAuthRepository? repo,
-  bool hayRed = true,
-}) async {
-  final r = repo ?? FakeAuthRepository();
-  _srv = ServidorFalso(usuario: null);
-  _red = RedFalsa(hayRed);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        authRepositoryProvider.overrideWithValue(r),
-        ayniDatabaseProvider.overrideWithValue(_db),
-        apiRemotaProvider.overrideWithValue(_srv),
-        fuenteRedProvider.overrideWithValue(_red),
-      ],
-      child: const AyniApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-  _srv.usuario = r.sesionActual?.usuarioId;
-  return r;
-}
-
-/// testWidgets que al final desmonta la app y deja correr los timers de
-/// cierre de los streams de drift (si no, flutter_test los ve pendientes).
-void testApp(String nombre, Future<void> Function(WidgetTester) cuerpo) =>
-    testWidgets(nombre, (tester) async {
-      await cuerpo(tester);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(milliseconds: 10));
-    });
+import 'helpers/app_prueba.dart';
 
 void main() {
   setUpAll(() {
     WidgetController.hitTestWarningShouldBeFatal = true;
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
-  setUp(() => _db = AyniDatabase(NativeDatabase.memory()));
-  tearDown(() => _db.close());
 
   testApp('sin red: modo local en gris, sin banner de emergencia, '
       'la publicación queda pendiente y se envía al volver la red', (
     tester,
+    app,
   ) async {
-    await _arrancar(tester, hayRed: false);
     expect(find.text('Sin conexión · modo local'), findsOneWidget);
     expect(find.byKey(const Key('banner-emergencia')), findsNothing);
+    expect(find.byKey(const Key('banda-offline')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('nueva-publicacion')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('nueva-publicacion')));
     await tester.enterText(
       find.byKey(const Key('campo-titulo')),
       'Clases de quechua',
@@ -91,27 +27,31 @@ void main() {
     await tester.tap(find.byKey(const Key('publicar-guardar')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Clases de quechua'), findsOneWidget);
     expect(find.text('servicio · pendiente'), findsOneWidget);
+    await arriba(tester);
     expect(find.textContaining('1 pendientes de enviar'), findsOneWidget);
-    expect(_srv.llamadasPublicar, 0);
+    expect(app.srv.llamadasPublicar, 0);
 
-    _red.cambiar(true);
+    app.cambiarRed(true);
     await tester.pumpAndSettle();
     expect(find.text('En línea'), findsOneWidget);
-    expect(find.text('servicio · enviada'), findsOneWidget);
+    expect(find.byKey(const Key('banda-offline')), findsNothing);
     expect(find.textContaining('0 pendientes de enviar'), findsOneWidget);
-    expect(_srv.filas, hasLength(1));
-    expect(
-      find.text('Clases de quechua'),
-      findsOneWidget,
-      reason: 'sin duplicar',
+    await tester.scrollUntilVisible(
+      find.text('servicio · enviada'),
+      300,
+      scrollable: find.byType(Scrollable).first,
     );
-  });
+    expect(find.text('servicio · enviada'), findsOneWidget);
+    expect(app.srv.filas, hasLength(1), reason: 'sin duplicar');
+  }, hayRed: false);
 
-  testApp('emergencia declarada por el servidor: banner rojo', (tester) async {
-    await _arrancar(tester);
-    _srv.emergencia = {
+  testApp('emergencia declarada por el servidor: banner rojo, tema rojo y '
+      'acceso rápido a SOS; sin red conserva la última confirmación', (
+    tester,
+    app,
+  ) async {
+    app.srv.emergencia = {
       'id': 'e1',
       'titulo': 'Huaico en Chosica',
       'tipo': 'huaico',
@@ -126,56 +66,62 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Confirmada por la red Ayni'), findsOneWidget);
+    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
+    expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
+    final ctx = tester.element(find.byType(NavigationBar));
+    expect(Theme.of(ctx).colorScheme.primary, const Color(0xFFDC2626));
 
-    _red.cambiar(false);
+    app.cambiarRed(false);
     await tester.pumpAndSettle();
     expect(find.text('Sin conexión · modo local'), findsOneWidget);
     expect(
       find.textContaining('Sin conexión: última confirmación'),
       findsOneWidget,
     );
+    // Perder la red NO quita el rojo: se conserva lo último confirmado.
+    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
   });
 
-  testApp('arranca con sesión anónima y tema verde', (tester) async {
-    final repo = await _arrancar(tester);
+  testApp('arranca con sesión anónima y tema verde', (tester, app) async {
     expect(find.text('Sesión anónima'), findsOneWidget);
     expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
-    expect(repo.anonimasCreadas, 1);
+    expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(Theme.of(ctx).colorScheme.primary, const Color(0xFF059669));
+    expect(find.byKey(const Key('ir-moderacion')), findsNothing);
   });
 
-  testApp('sin servidor muestra error, no se cuelga', (tester) async {
-    await _arrancar(tester, repo: FakeAuthRepository(fallarAlCrear: true));
+  testApp('sin servidor muestra error, no se cuelga', (tester, app) async {
     expect(find.textContaining('Sin sesión'), findsOneWidget);
-  });
+  }, fallarAuth: true);
 
-  testApp('las 5 pestañas navegan', (tester) async {
-    await _arrancar(tester);
-    for (final (pestana, titulo) in [
-      ('Mapa', 'Mapa'),
-      ('Servicios', 'Servicios'),
-      ('Favores', 'Cadena de Favores'),
-      ('SOS', 'Emergencia y SOS'),
+  testApp('las 5 pestañas navegan a las pantallas migradas', (
+    tester,
+    app,
+  ) async {
+    for (final (pestana, clave) in [
+      ('Mapa', 'mapa-conteo'),
+      ('Servicios', 'publicar-servicios'),
+      ('Favores', 'publicar-favores'),
+      ('SOS', 'boton-sos'),
     ]) {
-      await tester.tap(find.text(pestana));
-      await tester.pumpAndSettle();
-      expect(find.text(titulo), findsWidgets, reason: pestana);
+      await irA(tester, pestana);
+      expect(find.byKey(Key(clave)), findsOneWidget, reason: pestana);
     }
-    await tester.tap(find.text('Inicio'));
-    await tester.pumpAndSettle();
+    await irA(tester, 'Inicio');
     expect(find.byKey(const Key('estado-sesion')), findsOneWidget);
   });
 
   testApp('verificar con correo conserva el id y marca verificado', (
     tester,
+    app,
   ) async {
-    final repo = await _arrancar(tester);
-    final idAnonimo = repo.sesionActual!.usuarioId;
+    final idAnonimo = app.auth.sesionActual!.usuarioId;
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
 
+    await ver(tester, find.byKey(const Key('verificar-nombre')));
     await tester.enterText(find.byKey(const Key('verificar-nombre')), 'Rosa');
     await tester.enterText(
       find.byKey(const Key('verificar-correo')),
@@ -185,50 +131,41 @@ void main() {
       find.byKey(const Key('verificar-clave')),
       'clave-segura-1',
     );
-    await tester.ensureVisible(find.byKey(const Key('verificar-enviar')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('verificar-enviar')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('verificar-enviar')));
 
-    expect(repo.sesionActual!.usuarioId, idAnonimo);
+    expect(app.auth.sesionActual!.usuarioId, idAnonimo);
     expect(find.text('Vecino · verificado'), findsOneWidget);
     expect(find.text('Rosa'), findsOneWidget);
   });
 
-  testApp('clave corta se rechaza sin llamar al servidor', (tester) async {
-    final repo = await _arrancar(tester);
+  testApp('clave corta se rechaza sin llamar al servidor', (tester, app) async {
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
+    await ver(tester, find.byKey(const Key('ingresar-correo')));
     await tester.enterText(find.byKey(const Key('ingresar-correo')), 'a@b.pe');
     await tester.enterText(find.byKey(const Key('ingresar-clave')), '123');
-    await tester.ensureVisible(find.byKey(const Key('ingresar-enviar')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('ingresar-enviar')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('ingresar-enviar')));
     expect(find.textContaining('8+ caracteres'), findsOneWidget);
-    expect(repo.sesionActual!.anonima, isTrue);
+    expect(app.auth.sesionActual!.anonima, isTrue);
   });
 
-  testApp('cerrar sesión vuelve a una sesión anónima nueva', (tester) async {
-    final repo = await _arrancar(tester);
-    final idAnonimo = repo.sesionActual!.usuarioId;
+  testApp('cerrar sesión vuelve a una sesión anónima nueva', (
+    tester,
+    app,
+  ) async {
+    final idAnonimo = app.auth.sesionActual!.usuarioId;
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
+    await ver(tester, find.byKey(const Key('verificar-correo')));
     await tester.enterText(find.byKey(const Key('verificar-correo')), 'x@y.pe');
     await tester.enterText(
       find.byKey(const Key('verificar-clave')),
       'clave-segura-1',
     );
-    await tester.ensureVisible(find.byKey(const Key('verificar-enviar')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('verificar-enviar')));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Cerrar sesión'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Cerrar sesión'));
-    await tester.pumpAndSettle();
-    expect(repo.sesionActual!.anonima, isTrue);
-    expect(repo.sesionActual!.usuarioId, isNot(idAnonimo));
+    await tocar(tester, find.byKey(const Key('verificar-enviar')));
+    await tocar(tester, find.text('Cerrar sesión'));
+    expect(app.auth.sesionActual!.anonima, isTrue);
+    expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
   });
 }

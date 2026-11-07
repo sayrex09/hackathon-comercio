@@ -8,9 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 /// Repositorio en memoria con las mismas reglas que Supabase local:
 /// el anónimo conserva su id al verificar y pasa a verificado.
 class FakeAuthRepository implements AuthRepository {
-  FakeAuthRepository({this.fallarAlCrear = false});
+  FakeAuthRepository({this.fallarAlCrear = false, this.rol = 'vecino'});
 
   final bool fallarAlCrear;
+
+  /// Rol que "devuelve" mi_perfil (en el servidor lo decide la BD).
+  String rol;
   final _ctrl = StreamController<Sesion?>.broadcast();
   final cuentas = <String, ({String clave, String id})>{};
   Sesion? _sesion;
@@ -45,7 +48,7 @@ class FakeAuthRepository implements AuthRepository {
     return Perfil(
       id: s.usuarioId,
       nombre: _nombres[s.usuarioId] ?? 'Vecino',
-      rol: 'vecino',
+      rol: rol,
       verificado: !s.anonima,
     );
   }

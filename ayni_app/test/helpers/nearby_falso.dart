@@ -190,9 +190,16 @@ class PermisosFalsos implements PermisosNearby {
   ResultadoPermisos resultado = const ResultadoPermisos(concedidos: true);
   int pedidos = 0;
 
+  /// Lo que Android diría sin preguntar (permisos ya concedidos antes).
+  bool concedidosAntes = false;
+
   @override
   Future<ResultadoPermisos> solicitar() async {
     pedidos++;
+    if (resultado.concedidos) concedidosAntes = true;
     return resultado;
   }
+
+  @override
+  Future<bool> yaConcedidos() async => concedidosAntes;
 }

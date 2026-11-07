@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/db/ayni_database.dart';
 import '../../../core/db/db_providers.dart';
 import '../../../core/location/ubicacion_providers.dart';
+import '../../../core/modos/modo_app.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/sync/api_remota.dart';
 import '../../../core/sync/sync_providers.dart';
@@ -114,7 +115,11 @@ class AccionesComunidad {
     int? urgencia,
   }) async {
     final uid = _uid();
-    final u = await _ref.read(ubicacionProvider.notifier).paraEnviar();
+    // Publicar no es urgente: una lectura GPS reciente sirve (ahorra
+    // batería). El SOS usa su propia regla, más estricta.
+    final u = await _ref
+        .read(ubicacionProvider.notifier)
+        .paraEnviar(reutilizarSi: gpsReutilizableNormal);
     final modo = _ref.read(modoProvider).value;
     try {
       final id = await _ref
@@ -212,7 +217,9 @@ class AccionesComunidad {
         'Verifica tu cuenta (Mi perfil) para avalar a un vecino.',
       );
     }
-    final u = await _ref.read(ubicacionProvider.notifier).paraEnviar();
+    final u = await _ref
+        .read(ubicacionProvider.notifier)
+        .paraEnviar(reutilizarSi: gpsReutilizableNormal);
     await _ref
         .read(colaOfflineProvider)
         .avalar(

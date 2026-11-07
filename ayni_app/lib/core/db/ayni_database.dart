@@ -208,6 +208,10 @@ enum DatoSync {
   /// Id aleatorio (32 hex) de este teléfono para Nearby. No identifica al
   /// usuario y no se envía a Supabase.
   idDispositivoNearby,
+
+  /// ISO-8601 de cuándo la persona aceptó la explicación de Nearby. Sin
+  /// este dato Nearby no se activa con un toque (ver ActivacionNearby).
+  nearbyConsentido,
 }
 
 /// Base local principal (comunidad + cola offline). Cifrada con
@@ -283,6 +287,13 @@ class AyniDatabase extends _$AyniDatabase {
     "select (select count(*) from outbox where estado <> 'fallida') + "
     "(select count(*) from acciones_pendientes where estado <> 'fallida') as n",
     readsFrom: {outbox, accionesPendientes},
+  ).watchSingle().map((r) => r.read<int>('n'));
+
+  /// SOS creados en este teléfono que aún no llegan al servidor. Mientras
+  /// haya alguno la sync no se espacia para ahorrar batería.
+  Stream<int> vigilarSosPendientes() => customSelect(
+    "select count(*) as n from outbox where tipo = 'sos' and estado <> 'fallida'",
+    readsFrom: {outbox},
   ).watchSingle().map((r) => r.read<int>('n'));
 
   Stream<int> vigilarFallidas() => customSelect(

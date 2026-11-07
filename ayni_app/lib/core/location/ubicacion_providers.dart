@@ -170,7 +170,16 @@ class UbicacionController extends Notifier<EstadoUbicacion> {
 
   /// Mejor ubicación disponible para enviar (SOS, publicar) SIN mostrar
   /// diálogos: si ya hay permiso, intenta una lectura fresca y rápida.
-  Future<Ubicacion> paraEnviar() async {
+  ///
+  /// [reutilizarSi]: si la última lectura GPS es más nueva que esto, se usa
+  /// sin encender el GPS otra vez (ahorro de batería al publicar seguido).
+  Future<Ubicacion> paraEnviar({Duration reutilizarSi = Duration.zero}) async {
+    final t = state.tomadaEn;
+    if (state.esGps &&
+        t != null &&
+        DateTime.now().difference(t) < reutilizarSi) {
+      return state.ubicacion;
+    }
     if (await _gps.estado() == PermisoGps.concedido) {
       await _leer(const Duration(seconds: 6), silencioso: true);
     }

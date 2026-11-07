@@ -53,10 +53,6 @@ final colaOfflineProvider = Provider<ColaOffline>(
 );
 
 /// Intervalo de sincronización en primer plano.
-final intervaloSyncProvider = Provider<Duration>(
-  (_) => const Duration(minutes: 1),
-);
-
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(ayniDatabaseProvider);
   // 10 km = radio máximo elegible en la app (igual que la PWA).
@@ -67,7 +63,6 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   );
   final red = ref.watch(fuenteRedProvider);
   StreamSubscription<bool>? sub;
-  Timer? timer;
   var vivo = true;
 
   Future<void> arrancar() async {
@@ -79,16 +74,13 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     motor.notificarRedDelSistema(hayRed: await red.hayRed());
     if (!vivo) return;
     sub = red.cambios.listen((h) => motor.notificarRedDelSistema(hayRed: h));
-    timer = Timer.periodic(
-      ref.read(intervaloSyncProvider),
-      (_) => motor.sincronizar(),
-    );
+    // La sync periódica la programa `planificadorSyncProvider` según el
+    // modo (ahorro de batería sin retrasar los SOS).
   }
 
   unawaited(arrancar());
   ref.onDispose(() {
     vivo = false;
-    timer?.cancel();
     unawaited(sub?.cancel());
     unawaited(motor.cerrar());
   });

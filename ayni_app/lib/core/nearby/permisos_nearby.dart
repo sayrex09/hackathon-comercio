@@ -14,6 +14,9 @@ import 'package:permission_handler/permission_handler.dart';
 abstract interface class PermisosNearby {
   /// Pide lo que falte. `true` si todo quedó concedido.
   Future<ResultadoPermisos> solicitar();
+
+  /// Consulta sin mostrar ningún diálogo.
+  Future<bool> yaConcedidos();
 }
 
 class ResultadoPermisos {
@@ -37,6 +40,15 @@ class PermisosNearbyAndroid implements PermisosNearby {
     Permission.bluetoothConnect,
     Permission.nearbyWifiDevices,
   ];
+
+  @override
+  Future<bool> yaConcedidos() async {
+    for (final p in lista) {
+      final s = await p.status;
+      if (!(s.isGranted || s.isLimited)) return false;
+    }
+    return true;
+  }
 
   @override
   Future<ResultadoPermisos> solicitar() async {

@@ -519,13 +519,18 @@ class SyncEngine {
       );
       await _db.transaction(() async {
         final recibidos = filas.map((f) => f['client_id'] as String).toList();
-        // Caché de la zona: se reemplaza, salvo lo propio aún no enviado.
+        // Caché de la zona: se reemplaza, salvo lo propio (pendiente o ya
+        // enviado: el historial de mis publicaciones y SOS, cuyo estado se
+        // refresca por id aunque ya no esté activo o en la zona).
         await (_db.delete(_db.publicaciones)..where(
-              (p) => p.pendiente.equals(false) & p.clientId.isNotIn(recibidos),
+              (p) =>
+                  p.pendiente.equals(false) &
+                  p.esMia.equals(false) &
+                  p.clientId.isNotIn(recibidos),
             ))
             .go();
         for (final f in filas) {
-          final c = _companionDesdeServidor(f, ahora);
+          final c = companionDesdeServidor(f, ahora);
           await _db
               .into(_db.publicaciones)
               .insert(
@@ -542,7 +547,10 @@ class SyncEngine {
     return total;
   }
 
-  PublicacionesCompanion _companionDesdeServidor(
+  /// Fila de `publicaciones_cercanas` → caché local. Lo que llega ya viene
+  /// filtrado por el servidor (ubicación aproximada y sin contacto si el
+  /// usuario no está autorizado); aquí no se "mejora" nada.
+  static PublicacionesCompanion companionDesdeServidor(
     Map<String, dynamic> f,
     DateTime ahora,
   ) => PublicacionesCompanion.insert(

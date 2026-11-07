@@ -59,7 +59,12 @@ final intervaloSyncProvider = Provider<Duration>(
 
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final db = ref.watch(ayniDatabaseProvider);
-  final motor = SyncEngine(db: db, api: ref.watch(apiRemotaProvider));
+  // 10 km = radio máximo elegible en la app (igual que la PWA).
+  final motor = SyncEngine(
+    db: db,
+    api: ref.watch(apiRemotaProvider),
+    radioDescargaM: 10000,
+  );
   final red = ref.watch(fuenteRedProvider);
   StreamSubscription<bool>? sub;
   Timer? timer;

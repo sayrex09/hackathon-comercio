@@ -31,6 +31,8 @@ Qué hace la migración:
    - la distancia y el filtro se calculan sobre ese punto.
 
    Están autorizados el autor, los moderadores, quien ya respondió y los tipos públicos por naturaleza (servicio, recomendación, ofrezco favor, recurso de emergencia).
+
+   > **Actualizado por `20261108010000_ubicacion_aproximada_y_orden_distancia.sql` (RNF-10).** «Autorizado» ahora solo decide el **contacto**. La **ubicación exacta** queda para el autor, los moderadores, quien respondió «ofrezco ayuda» o «voy en camino» y los recursos de emergencia. Servicios, recomendaciones y «ofrezco favor» de terceros conservan el teléfono (RF-06), pero llegan con el punto aproximado. El orden pasa a ser por distancia en franjas de 100 m y, dentro de cada franja, por avales (RF-05). Se verifica con `supabase/tests/ubicacion_aproximada.test.sql`; el rollback está en `supabase/rollback/`.
 5. **`publicar`** pasa a `security definer`:
    - sigue fijando `autor_id = auth.uid()`, lo que equivale a la policy INSERT original;
    - el upsert sobre una publicación ajena sigue bloqueado (`where autor_id = v_uid`);

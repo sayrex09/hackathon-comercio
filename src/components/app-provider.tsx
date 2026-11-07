@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import type { Session } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { kvGet, kvSet } from "@/lib/db";
 import { pedirGPS, UBICACION_DEMO, type Ubicacion } from "@/lib/geo";
+import { alCambiar, apagarNearby, encenderNearby, esNativo, iniciarRedCercana } from "@/lib/red-cercana";
 import { contarPendientes, emergenciaActivaEn, recursosEmergencia, sincronizar, type Emergencia } from "@/lib/publicaciones";
 import type { Tipo } from "@/lib/tipos";
 
@@ -33,7 +35,10 @@ export interface AppState {
   radio_m: number;
   setRadio: (m: number) => void;
   // red
+  /** conectividad REAL (no solo navigator.onLine): se cae sola si el servidor es inalcanzable */
   online: boolean;
+  /** momento (ms) en que se detectó la caída, o null si hay conexión */
+  sinConexionDesde: number | null;
   pendientes: number;
   sincronizarAhora: () => Promise<void>;
   // emergencia
@@ -70,6 +75,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [radio_m, setRadioState] = React.useState(1000);
 
   const [online, setOnline] = React.useState(true);
+  const [sinConexionDesde, setSinConexionDesde] = React.useState<number | null>(null);
+  const onlineRef = React.useRef(true);
   const [pendientes, setPendientes] = React.useState(0);
 
   const [emergencia, setEmergencia] = React.useState<Emergencia | null>(null);
@@ -181,26 +188,89 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (r.enviadas > 0) bump();
   }, [refrescarPendientes, bump]);
 
+  // Modo offline AUTOMÁTICO: si se cae el internet (terremoto, corte, antena saturada) la app lo detecta sola,
+  // sin esperar a que el navegador avise: sondea al servidor y, tras 2 fallos seguidos, pasa a modo sin conexión.
+  const fijarOnline = React.useCallback(
+    (v: boolean) => {
+      if (onlineRef.current === v) return;
+      onlineRef.current = v;
+      setOnline(v);
+      setSinConexionDesde(v ? null : Date.now());
+      if (v) {
+        toast.success("Conexión recuperada: enviando lo pendiente");
+        sincronizarAhora();
+      } else {
+        toast.warning("Sin conexión: modo offline activado. Todo se guarda en tu celular.", { duration: 8000 });
+      }
+    },
+    [sincronizarAhora],
+  );
+
   React.useEffect(() => {
-    setOnline(navigator.onLine);
-    refrescarPendientes();
-    const on = () => {
-      setOnline(true);
-      sincronizarAhora();
+    let fallos = 0;
+    let activo = true;
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    async function sondear() {
+      if (!activo) return;
+      let ok = navigator.onLine;
+      if (ok && url) {
+        const ctl = new AbortController();
+        const t = setTimeout(() => ctl.abort(), 4000);
+        try {
+          await fetch(`${url}/auth/v1/health`, { mode: "no-cors", cache: "no-store", signal: ctl.signal });
+        } catch {
+          ok = false;
+        } finally {
+          clearTimeout(t);
+        }
+      }
+      if (!activo) return;
+      fallos = ok ? 0 : fallos + 1;
+      if (ok) fijarOnline(true);
+      else if (fallos >= 2) fijarOnline(false);
+      refrescarPendientes();
+      if (ok) sincronizarAhora();
+    }
+    const on = () => sondear();
+    const off = () => {
+      fallos = 2;
+      fijarOnline(false);
     };
-    const off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
-    const t = setInterval(() => {
-      refrescarPendientes();
-      if (navigator.onLine) sincronizarAhora();
-    }, 30000);
+    if (!navigator.onLine) off();
+    refrescarPendientes();
+    sondear();
+    const t = setInterval(sondear, 8000);
     return () => {
+      activo = false;
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
       clearInterval(t);
     };
-  }, [refrescarPendientes, sincronizarAhora]);
+  }, [fijarOnline, refrescarPendientes, sincronizarAhora]);
+
+  // red cercana: oyentes de SOS (BroadcastChannel / puente Nearby nativo); al llegar uno, refresca las listas
+  React.useEffect(() => {
+    const parar = iniciarRedCercana();
+    const quitar = alCambiar(bump);
+    return () => {
+      parar();
+      quitar();
+    };
+  }, [bump]);
+
+  // Nearby (Bluetooth / Wi-Fi Direct) se enciende SOLO cuando hace falta —sin internet o con emergencia activa— para cuidar la batería
+  React.useEffect(() => {
+    if (!esNativo()) return;
+    if (!online || !!emergencia) void encenderNearby();
+    else void apagarNearby();
+  }, [online, emergencia]);
+
+  // la cola cambia al publicar / reportar / sincronizar
+  React.useEffect(() => {
+    refrescarPendientes();
+  }, [version, refrescarPendientes]);
 
   // sincroniza en cuanto haya sesión
   React.useEffect(() => {
@@ -256,6 +326,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       radio_m,
       setRadio,
       online,
+      sinConexionDesde,
       pendientes,
       sincronizarAhora,
       emergencia,
@@ -269,7 +340,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       version,
       bump,
     }),
-    [session, perfil, cargandoSesion, recargarPerfil, ubicacion, estadoUbicacion, actualizarUbicacion, fijarUbicacion, radio_m, setRadio, online, pendientes, sincronizarAhora, emergencia, revisarEmergencia, publicarAbierto, publicarVersion, tipoPreseleccionado, abrirPublicar, cerrarPublicar, version, bump],
+    [session, perfil, cargandoSesion, recargarPerfil, ubicacion, estadoUbicacion, actualizarUbicacion, fijarUbicacion, radio_m, setRadio, online, sinConexionDesde, pendientes, sincronizarAhora, emergencia, revisarEmergencia, publicarAbierto, publicarVersion, tipoPreseleccionado, abrirPublicar, cerrarPublicar, version, bump],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

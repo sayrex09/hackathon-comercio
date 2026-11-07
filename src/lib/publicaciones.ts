@@ -5,6 +5,8 @@ import { distanciaM, type Ubicacion } from "./geo";
 import type { Tipo } from "./tipos";
 
 export interface FiltroCercanas {
+  /** "recientes": lo último primero (tablero SOS). Por defecto: relevancia (urgencia, avales, cercanía). */
+  orden?: "relevancia" | "recientes";
   ubicacion: Ubicacion;
   radio_m: number;
   tipos?: Tipo[] | null;
@@ -17,7 +19,8 @@ export interface ResultadoLista {
   desdeCache: boolean;
 }
 
-function ordenar(items: Publicacion[]): Publicacion[] {
+function ordenar(items: Publicacion[], orden: "relevancia" | "recientes" = "relevancia"): Publicacion[] {
+  if (orden === "recientes") return [...items].sort((a, b) => b.creado_en.localeCompare(a.creado_en));
   return [...items].sort((a, b) => {
     const ua = a.tipo.startsWith("emergencia_") ? a.urgencia ?? 1 : 0;
     const ub = b.tipo.startsWith("emergencia_") ? b.urgencia ?? 1 : 0;
@@ -41,6 +44,14 @@ function filtrarLocal(rows: Publicacion[], f: FiltroCercanas): Publicacion[] {
     .filter((p) => (p.distancia_m ?? 0) <= f.radio_m);
 }
 
+/** SOS llegados por la red cercana que aún no están en la lista (dedupe por client_id). Solo para tipos de emergencia. */
+async function desdeRed(f: FiltroCercanas, ya: Publicacion[]): Promise<Publicacion[]> {
+  const tipos = (f.tipos ?? []).filter((t) => t === "emergencia_reporte" || t === "emergencia_recurso");
+  if (tipos.length === 0) return [];
+  const { sosRedComoPublicaciones } = await import("./red-cercana");
+  return sosRedComoPublicaciones(f.ubicacion, f.radio_m, tipos, new Set(ya.map((p) => p.client_id)));
+}
+
 /** Lista publicaciones cercanas; si no hay red, responde desde la caché local. */
 export async function listarCercanas(f: FiltroCercanas): Promise<ResultadoLista> {
   const pendientes = await pendientesLocales(f);
@@ -52,17 +63,19 @@ export async function listarCercanas(f: FiltroCercanas): Promise<ResultadoLista>
       p_tipos: f.tipos ?? null,
       p_solo_activas: f.soloActivas ?? true,
       p_limite: f.limite ?? 100,
+      p_orden: f.orden ?? "relevancia",
     });
     if (error) throw error;
     const items = (data ?? []) as Publicacion[];
     // refresca caché (sin pisar las pendientes)
     await db.publicaciones.bulkPut(items.map((p) => ({ ...p, pendiente: false })));
     await kvSet("ultima_lista", { en: Date.now(), filtro: { radio_m: f.radio_m, tipos: f.tipos ?? null } });
-    return { items: ordenar([...pendientes, ...items]), desdeCache: false };
+    return { items: ordenar([...pendientes, ...items, ...(await desdeRed(f, [...pendientes, ...items]))], f.orden), desdeCache: false };
   } catch (e) {
     if (!esErrorDeRed(e)) throw e;
     const rows = await db.publicaciones.filter((p) => !p.pendiente).toArray();
-    return { items: ordenar([...pendientes, ...filtrarLocal(rows, f)]), desdeCache: true };
+    const locales = [...pendientes, ...filtrarLocal(rows, f)];
+    return { items: ordenar([...locales, ...(await desdeRed(f, locales))], f.orden), desdeCache: true };
   }
 }
 
@@ -150,6 +163,11 @@ export async function publicar(n: NuevaPublicacion, autor: { id: string; nombre:
     pendiente: true,
   };
 
+  if (typeof window !== "undefined" && (n.tipo === "emergencia_reporte" || n.tipo === "emergencia_recurso")) {
+    // además del servidor, el SOS sale por la red cercana (Nearby / compartir) en formato compacto
+    import("./red-cercana").then((m) => m.difundirMiSOS(optimista)).catch(() => {});
+  }
+
   if (typeof navigator !== "undefined" && navigator.onLine) {
     try {
       const fila = await enviarPublicacion(payload);
@@ -220,6 +238,10 @@ export async function sincronizar(): Promise<{ enviadas: number; pendientes: num
       try {
         if (a.tipo === "aval") {
           const { error } = await supabase().rpc("avalar", a.datos);
+          if (error) throw error;
+        } else if (a.tipo === "estado") {
+          const { client_id, estado } = a.datos as { client_id: string; estado: string };
+          const { error } = await supabase().from("publicaciones").update({ estado }).eq("client_id", client_id);
           if (error) throw error;
         } else {
           const { error } = await supabase().from("respuestas").insert(a.datos);

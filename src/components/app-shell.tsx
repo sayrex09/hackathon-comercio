@@ -57,6 +57,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
+      {!app.online && (
+        <div role="status" className="border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
+          <p className="font-semibold">📵 Modo sin conexión (automático)</p>
+          <p className="text-xs">
+            Lo que publiques se guarda y se envía solo al volver la señal{app.pendientes > 0 ? ` (${app.pendientes} en cola)` : ""}.{" "}
+            <Link href="/emergencia?p=directorio" className="font-semibold underline">Directorio</Link> ·{" "}
+            <Link href="/perfil" className="font-semibold underline">Mi familia</Link>
+          </p>
+        </div>
+      )}
+
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-28">{children}</main>
 
       {/* FAB: toque 1 de "publicar en 3 toques" */}

@@ -3,15 +3,25 @@
  * - Shell de la app (rutas) : NetworkFirst  → fallback a caché → /offline
  * - /_next/static/*         : CacheFirst    (nombres con hash, inmutables)
  * - Tiles de OpenStreetMap  : CacheFirst    (máx. 600 tiles, para el mapa de tu zona)
+ * - /models/face/*         : precaché al instalar (reconocimiento facial offline) + CacheFirst
  * - Supabase REST/RPC       : no se cachea aquí; la app usa IndexedDB (Dexie) como caché y cola.
  */
-const VERSION = "ayni-v2";
+const VERSION = "ayni-v3";
 // registrado como /sw.js?dev=1 desde `next dev`
 const DEV = new URL(self.location.href).searchParams.has("dev");
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const TILES = `${VERSION}-tiles`;
-const RUTAS = ["/", "/mapa", "/servicios", "/muro", "/emergencia", "/perfil", "/bienvenida", "/offline", "/manifest.webmanifest"];
+const MODELOS = `${VERSION}-modelos`;
+const MODELOS_URLS = [
+  "tiny_face_detector_model-weights_manifest.json",
+  "tiny_face_detector_model.bin",
+  "face_landmark_68_tiny_model-weights_manifest.json",
+  "face_landmark_68_tiny_model.bin",
+  "face_recognition_model-weights_manifest.json",
+  "face_recognition_model.bin",
+].map((f) => `/models/face/${f}`);
+const RUTAS = ["/", "/mapa", "/servicios", "/muro", "/emergencia", "/perfil", "/familia", "/rostro", "/bienvenida", "/offline", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -20,6 +30,8 @@ self.addEventListener("install", (event) => {
       .then((c) => Promise.allSettled(RUTAS.map((r) => c.add(new Request(r, { cache: "reload" })))))
       .then(() => self.skipWaiting()),
   );
+  // modelos (~6,4 MB): en segundo plano, sin bloquear la instalación
+  event.waitUntil(caches.open(MODELOS).then((c) => Promise.allSettled(MODELOS_URLS.map((u) => c.add(u)))));
 });
 
 self.addEventListener("activate", (event) => {
@@ -77,6 +89,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin === self.location.origin) {
+    if (url.pathname.startsWith("/models/face/")) {
+      event.respondWith(cacheFirst(req, MODELOS));
+      return;
+    }
     if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
       // en dev (next dev / Turbopack) los chunks NO llevan hash: cache-first congelaría el código
       event.respondWith(DEV ? networkFirst(req, STATIC) : cacheFirst(req, STATIC));

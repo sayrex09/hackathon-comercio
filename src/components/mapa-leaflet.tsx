@@ -57,7 +57,7 @@ export default function MapaLeaflet({ centro, radio_m, items }: { centro: Ubicac
                 {formatoDistancia(p.distancia_m)}
                 {p.avales > 0 ? ` · 👍 ${p.avales}` : ""}
               </p>
-              <Link href={`/p/${p.id}`} className="mt-1 inline-block text-sm font-medium text-emerald-700 underline">
+              <Link href={`/p?id=${p.id}`} className="mt-1 inline-block text-sm font-medium text-emerald-700 underline">
                 Ver
               </Link>
             </div>

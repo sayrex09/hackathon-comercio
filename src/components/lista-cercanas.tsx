@@ -20,13 +20,14 @@ interface Props {
   /** filtro por categoría (p. ej. directorio de oficios) */
   categoria?: string | null;
   soloActivas?: boolean;
+  orden?: "relevancia" | "recientes";
   vacio?: React.ReactNode;
   compacta?: boolean;
   /** se llama cuando cambian los datos (para el mapa) */
   onItems?: (items: Publicacion[]) => void;
 }
 
-export function ListaCercanas({ tipos, filtrosTipo = false, categoria = null, soloActivas = true, vacio, compacta, onItems }: Props) {
+export function ListaCercanas({ tipos, filtrosTipo = false, categoria = null, soloActivas = true, orden, vacio, compacta, onItems }: Props) {
   const app = useApp();
   const [filtro, setFiltro] = React.useState<Tipo | null>(null);
   const [items, setItems] = React.useState<Publicacion[] | null>(null);
@@ -40,7 +41,7 @@ export function ListaCercanas({ tipos, filtrosTipo = false, categoria = null, so
     setCargando(true);
     setError(null);
     try {
-      const r = await listarCercanas({ ubicacion: app.ubicacion, radio_m: app.radio_m, tipos: tiposActivos, soloActivas });
+      const r = await listarCercanas({ ubicacion: app.ubicacion, radio_m: app.radio_m, tipos: tiposActivos, soloActivas, orden });
       const lista = categoria ? r.items.filter((p) => p.categoria === categoria) : r.items;
       setItems(lista);
       setDesdeCache(r.desdeCache);
@@ -50,7 +51,7 @@ export function ListaCercanas({ tipos, filtrosTipo = false, categoria = null, so
     } finally {
       setCargando(false);
     }
-  }, [app.ubicacion, app.radio_m, tiposActivos, soloActivas, categoria, onItems]);
+  }, [app.ubicacion, app.radio_m, tiposActivos, soloActivas, orden, categoria, onItems]);
 
   React.useEffect(() => {
     if (app.estadoUbicacion === "cargando") return;

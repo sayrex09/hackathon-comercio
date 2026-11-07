@@ -29,6 +29,8 @@ export interface Publicacion {
   es_mia: boolean;
   /** true si aún no se envió al servidor (cola offline) */
   pendiente?: boolean;
+  /** true si llegó por la red cercana (sin verificar por el servidor) */
+  via_red?: boolean;
 }
 
 /** Parámetros de la RPC publicar(). */
@@ -57,10 +59,28 @@ export interface OutboxItem {
   error?: string;
 }
 
-/** Aval o respuesta pendiente de enviar. */
+/** Familiar a mi cargo. TODO queda solo en este dispositivo (foto y vectores faciales incluidos). */
+export interface Familiar {
+  id: string;
+  nombre: string;
+  parentesco: string;
+  edad: number | null;
+  /** señas: ropa, lunares, medicinas, a qué le teme… */
+  senas: string;
+  /** miniatura JPEG (data URL), solo local */
+  foto: string | null;
+  /** embeddings faciales de 128 dim, solo local */
+  vectores: number[][];
+  /** client_id del reporte SOS activo (si está desaparecido) */
+  reporte_client_id: string | null;
+  desaparecido_desde: string | null;
+  creado_en: string;
+}
+
+/** Aval, respuesta o cambio de estado pendiente de enviar. */
 export interface AccionPendiente {
   seq?: number;
-  tipo: "aval" | "respuesta";
+  tipo: "aval" | "respuesta" | "estado";
   publicacion_id: string;
   datos: Record<string, unknown>;
   creado_en: string;
@@ -81,6 +101,15 @@ export interface RecursoEmergencia {
   orden: number;
 }
 
+/** SOS recibido por la red cercana (Nearby/Bluetooth/compartir) o emitido por mí. Dedupe por id (= client_id). */
+export interface SOSRed {
+  id: string;
+  datos: import("./sos-codec").SOSCompacto;
+  recibido_en: number;
+  via: "bc" | "nearby" | "propio";
+  propio: boolean;
+}
+
 export interface KV {
   key: string;
   value: unknown;
@@ -92,6 +121,8 @@ class AyniDB extends Dexie {
   acciones!: EntityTable<AccionPendiente, "seq">;
   recursos!: EntityTable<RecursoEmergencia, "id">;
   kv!: EntityTable<KV, "key">;
+  familia!: EntityTable<Familiar, "id">;
+  sos_red!: EntityTable<SOSRed, "id">;
 
   constructor() {
     super("ayni");
@@ -102,6 +133,8 @@ class AyniDB extends Dexie {
       recursos: "id, tipo, orden",
       kv: "key",
     });
+    this.version(2).stores({ familia: "id, creado_en" });
+    this.version(3).stores({ sos_red: "id, recibido_en" });
   }
 }
 

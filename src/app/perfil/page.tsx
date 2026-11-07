@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
+import { FamiliaSeccion } from "@/components/familia-seccion";
 import { VerificarCuenta } from "@/components/verificar-cuenta";
 import { PublicacionCard } from "@/components/publicacion-card";
 import { Button } from "@/components/ui/button";
@@ -95,6 +96,8 @@ export default function PerfilPage() {
         </div>
       </section>
 
+      <FamiliaSeccion />
+
       <section className="rounded-2xl border bg-card p-4">
         <h2 className="mb-2 font-semibold">Mi zona</h2>
         <p className="text-sm text-muted-foreground">
@@ -141,6 +144,10 @@ export default function PerfilPage() {
           </ul>
         )}
       </section>
+
+      <Link href="/rostro" className="rounded-2xl border bg-card p-4 text-center font-medium">
+        🧑‍🦱 Prueba de reconocimiento facial (experimental)
+      </Link>
 
       {app.perfil?.rol === "moderador" && (
         <Link href="/admin" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center font-medium text-red-900">

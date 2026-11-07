@@ -73,7 +73,7 @@ export const TIPOS: Record<Tipo, TipoInfo> = {
     color: "bg-red-100 text-red-900 border-red-200",
     descripcion: "Reporta tu situación o la de un vecino",
     placeholder: "Ej. Adulto mayor atrapado, 2.º piso",
-    categorias: ["herido", "atrapado", "adulto_mayor", "sin_agua", "sin_alimentos", "derrumbe", "otro"],
+    categorias: ["desaparecido", "herido", "atrapado", "adulto_mayor", "sin_agua", "sin_alimentos", "derrumbe", "otro"],
     emergencia: true,
   },
   emergencia_recurso: {
@@ -104,6 +104,7 @@ export const CATEGORIAS: Record<string, { label: string; emoji: string }> = {
   habilidades: { label: "Habilidades", emoji: "🎓" },
   movilidad: { label: "Movilidad", emoji: "🚗" },
   ayuda_temporal: { label: "Ayuda temporal", emoji: "⏱️" },
+  desaparecido: { label: "Persona desaparecida", emoji: "🧒" },
   herido: { label: "Herido", emoji: "🩹" },
   atrapado: { label: "Atrapado", emoji: "🧱" },
   adulto_mayor: { label: "Adulto mayor", emoji: "👵" },

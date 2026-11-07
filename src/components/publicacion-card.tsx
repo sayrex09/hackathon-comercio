@@ -14,15 +14,13 @@ export function PublicacionCard({ p, compacta = false }: { p: Publicacion; compa
   const urg = p.urgencia ? URGENCIAS.find((u) => u.n === p.urgencia) : null;
   const esEmergencia = t.emergencia;
 
-  return (
-    <Link
-      href={`/p/${p.id}`}
-      className={cn(
+  const clases = cn(
         "block rounded-2xl border bg-card p-4 shadow-xs transition active:scale-[0.99]",
         esEmergencia && p.urgencia === 3 && "border-red-300 bg-red-50",
         p.pendiente && "border-dashed border-amber-300 bg-amber-50/60",
-      )}
-    >
+      );
+  const contenido = (
+    <>
       <div className="mb-1 flex flex-wrap items-center gap-1.5 text-xs">
         <span className={cn("rounded-full border px-2 py-0.5 font-medium", t.color)}>
           {t.emoji} {t.corto}
@@ -34,6 +32,11 @@ export function PublicacionCard({ p, compacta = false }: { p: Publicacion; compa
         )}
         {urg && <span className={cn("rounded-full px-2 py-0.5 font-semibold", urg.color)}>{urg.label}</span>}
         {p.estado !== "activa" && <span className={cn("rounded-full px-2 py-0.5", ESTADOS[p.estado].color)}>{ESTADOS[p.estado].label}</span>}
+        {p.via_red && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 font-medium text-indigo-900">
+            📡 Red cercana · sin verificar
+          </span>
+        )}
         {p.pendiente && (
           <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 font-medium text-amber-900">
             <Clock className="size-3" /> Pendiente de enviar
@@ -60,6 +63,7 @@ export function PublicacionCard({ p, compacta = false }: { p: Publicacion; compa
           · {haceCuanto(p.creado_en)}
         </span>
       </div>
-    </Link>
+    </>
   );
+  return p.via_red ? <div className={clases}>{contenido}</div> : <Link href={`/p?id=${p.id}`} className={clases}>{contenido}</Link>;
 }

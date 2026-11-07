@@ -4,6 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useApp } from "@/components/app-provider";
 import { ListaCercanas } from "@/components/lista-cercanas";
+import { RedCercanaPanel } from "@/components/red-cercana-panel";
 import { Button } from "@/components/ui/button";
 import type { RecursoEmergencia } from "@/lib/db";
 import { recursosEmergencia } from "@/lib/publicaciones";
@@ -115,6 +116,7 @@ function Emergencia() {
 
       {pestaña === "ayuda" && (
         <ListaCercanas
+          orden="recientes"
           tipos={["emergencia_reporte"]}
           vacio={
             <>
@@ -126,6 +128,7 @@ function Emergencia() {
       )}
       {pestaña === "recursos" && (
         <ListaCercanas
+          orden="recientes"
           tipos={["emergencia_recurso"]}
           vacio={
             <>
@@ -135,6 +138,7 @@ function Emergencia() {
           }
         />
       )}
+      {(pestaña === "ayuda" || pestaña === "recursos") && <RedCercanaPanel />}
       {(pestaña === "directorio" || pestaña === "grupos") && (
         <div className="flex flex-col gap-2">
           {desdeCache && (

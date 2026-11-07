@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
 import { VerificarCuenta } from "@/components/verificar-cuenta";
@@ -16,8 +16,17 @@ import { CATEGORIAS, ESTADOS, TIPOS, URGENCIAS } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, BadgeCheck, Check, Clock, Loader2, MapPin, MessageCircle, Navigation, ThumbsUp, WifiOff } from "lucide-react";
 
+// Ruta /p?id=<uuid> (en vez de /p/[id]) para poder exportarse como sitio estático dentro de la app Android (Capacitor).
 export default function DetallePage() {
-  const { id } = useParams<{ id: string }>();
+  return (
+    <React.Suspense>
+      <Detalle />
+    </React.Suspense>
+  );
+}
+
+function Detalle() {
+  const id = useSearchParams().get("id") ?? "";
   const app = useApp();
   const router = useRouter();
   const [p, setP] = React.useState<Publicacion | null | undefined>(undefined);

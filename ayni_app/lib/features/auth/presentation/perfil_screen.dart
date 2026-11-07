@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
+import '../../../core/sync/api_remota.dart';
+import '../../community/application/comunidad_providers.dart';
 import '../application/auth_providers.dart';
 import '../domain/perfil.dart';
 
@@ -44,6 +46,18 @@ class _Contenido extends ConsumerWidget {
             key: const Key('perfil-estado'),
           ),
         ),
+        _DatosEditables(perfil: perfil),
+        const Divider(),
+        ListTile(
+          key: const Key('perfil-privacidad'),
+          leading: const Icon(Icons.privacy_tip_outlined),
+          title: const Text('Tu ubicación no se guarda en tu perfil'),
+          subtitle: const Text(
+            'El GPS solo se usa en el teléfono para buscar cerca y para '
+            'ubicar lo que publicas. Otros vecinos ven un punto aproximado '
+            'hasta que el servidor los autoriza.',
+          ),
+        ),
         const Divider(),
         if (!perfil.verificado) ...[
           const _FormularioCorreo(modo: _Modo.verificar),
@@ -58,6 +72,95 @@ class _Contenido extends ConsumerWidget {
             onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
             child: const Text('Cerrar sesión'),
           ),
+      ],
+    );
+  }
+}
+
+/// Datos que el propio usuario puede editar (columnas con `grant update`
+/// en el servidor: nombre y teléfono). Requiere conexión; el teléfono solo
+/// lo leen tú (`mi_perfil`) y quien el servidor autorice.
+class _DatosEditables extends ConsumerStatefulWidget {
+  const _DatosEditables({required this.perfil});
+  final Perfil perfil;
+  @override
+  ConsumerState<_DatosEditables> createState() => _DatosEditablesState();
+}
+
+class _DatosEditablesState extends ConsumerState<_DatosEditables> {
+  late final _nombre = TextEditingController(text: widget.perfil.nombre);
+  late final _tel = TextEditingController(text: widget.perfil.telefono ?? '');
+  bool _ocupado = false;
+
+  @override
+  void dispose() {
+    _nombre.dispose();
+    _tel.dispose();
+    super.dispose();
+  }
+
+  Future<void> _guardar() async {
+    final nombre = _nombre.text.trim();
+    final tel = _tel.text.replaceAll(RegExp(r'[\s-]'), '');
+    final m = ScaffoldMessenger.of(context);
+    if (nombre.length < 2 || nombre.length > 60) {
+      m.showSnackBar(const SnackBar(content: Text('Nombre: 2 a 60 letras.')));
+      return;
+    }
+    if (tel.isNotEmpty && !RegExp(r'^\+?\d{6,15}$').hasMatch(tel)) {
+      m.showSnackBar(const SnackBar(content: Text('Teléfono inválido.')));
+      return;
+    }
+    setState(() => _ocupado = true);
+    try {
+      await ref
+          .read(apiComunidadProvider)
+          .actualizarPerfil(nombre: nombre, telefono: tel.isEmpty ? null : tel);
+      ref.invalidate(miPerfilProvider);
+      m.showSnackBar(const SnackBar(content: Text('Perfil actualizado.')));
+    } on ErrorRemoto catch (e) {
+      m.showSnackBar(
+        SnackBar(
+          content: Text(
+            e.clase == ClaseError.red
+                ? 'Sin conexión: el perfil se edita con conexión.'
+                : e.mensaje,
+          ),
+        ),
+      );
+    }
+    if (mounted) setState(() => _ocupado = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ExpansionTile(
+      key: const Key('editar-perfil'),
+      title: const Text('Editar mis datos'),
+      childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        TextField(
+          key: const Key('perfil-editar-nombre'),
+          controller: _nombre,
+          maxLength: 60,
+          decoration: const InputDecoration(labelText: 'Nombre visible'),
+        ),
+        TextField(
+          key: const Key('perfil-editar-telefono'),
+          controller: _tel,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(
+            labelText: 'Teléfono (opcional, privado)',
+          ),
+        ),
+        Align(
+          alignment: Alignment.centerRight,
+          child: FilledButton(
+            key: const Key('perfil-guardar'),
+            onPressed: _ocupado ? null : _guardar,
+            child: const Text('Guardar'),
+          ),
+        ),
       ],
     );
   }

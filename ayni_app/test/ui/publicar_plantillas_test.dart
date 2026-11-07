@@ -55,7 +55,10 @@ void main() {
       await irA(tester, 'Servicios');
       await tocar(tester, find.byKey(const Key('publicar-servicios')));
       // Sin categoría no se puede publicar (ni se abre el teclado).
+      // El botón está al final de una lista perezosa: hay que llevarlo a la
+      // vista para que exista en el árbol.
       final enviar = find.byKey(const Key('publicar-enviar'));
+      await ver(tester, enviar);
       expect(tester.widget<FilledButton>(enviar).onPressed, isNull);
       expect(find.text('Elige de qué se trata'), findsOneWidget);
 

@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Configuración local (claves): solo se versiona el ejemplo
+/env/*.json
+!/env/example.json

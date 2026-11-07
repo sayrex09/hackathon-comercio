@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'router.dart';
 import 'theme.dart';
 
-/// Raíz de la app. El router y los providers se conectan en la Fase 2.
-class AyniApp extends StatelessWidget {
+class AyniApp extends ConsumerWidget {
   const AyniApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'Ayni',
       debugShowCheckedModeBanner: false,
       theme: AyniTheme.normal,
-      home: const Scaffold(body: Center(child: Text('Ayni 2.0'))),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }

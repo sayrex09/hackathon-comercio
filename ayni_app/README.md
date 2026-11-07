@@ -21,15 +21,70 @@ esta app vive en la rama `flutter/ayni-2.0` y reutiliza `../supabase/`
 source ~/development/ayni-env.sh   # exporta FLUTTER_ROOT, ANDROID_HOME, JAVA_HOME y PATH solo en esta shell
 cd ayni_app
 flutter pub get
-flutter analyze && flutter test
-flutter build apk --debug
+flutter analyze && flutter test     # unitarios + widgets, sin red (repositorio falso)
+```
+
+## Configuración de Supabase (paso 4)
+
+La app recibe URL y clave por `--dart-define-from-file`. Los `env/*.json` están
+en `.gitignore`, salvo `env/example.json`.
+
+- **Solo la clave pública** (anon/publishable). La `service_role` nunca va en la app.
+- `main.dart` valida la configuración al arrancar. Si falla, muestra
+  "Configuración inválida" y **no** se conecta.
+- **Release exige https.** Http solo se admite en debug, y solo hacia
+  `10.0.2.2`/`127.0.0.1`/`localhost`. Lo controla
+  `android/app/src/debug/res/xml/network_security_config.xml`, que no entra en el APK release.
+
+```bash
+# env/local.json    -> {"SUPABASE_URL":"http://127.0.0.1:54321","SUPABASE_ANON_KEY":"..."}
+# env/emulador.json -> igual, con http://10.0.2.2:54321
+flutter run --dart-define-from-file=env/emulador.json
+
+# Integración real contra Supabase LOCAL (se salta si la URL no es local)
+flutter test --tags supabase-local --dart-define-from-file=env/local.json
+tool/limpiar_prueba_local.sh        # borra exactamente los usuarios creados por esa prueba
+```
+
+### Auth y navegación
+
+- **Sesión anónima automática**, igual que la PWA.
+- **Verificar cuenta:** `updateUser` con correo y clave. Conserva el mismo id, así
+  que las publicaciones siguen siendo del usuario. El trigger de `perfiles` marca `verificado`.
+- **Ingresar:** inicio de sesión con correo y clave.
+- **Cerrar sesión:** después vuelve a crear una sesión anónima.
+- **Perfil propio:** se lee con la RPC `mi_perfil`, la misma de la migración de seguridad.
+  La app nunca lee `perfiles.telefono` ni la ubicación de otros usuarios.
+- **Navegación:** go_router con `StatefulShellRoute`. Pestañas Inicio, Mapa, SOS y Servicios
+  (por ahora vacías), más `/perfil`, `/verificar` y `/ingresar`.
+
+### Estado verificado (2026-11-07)
+
+| Prueba | Resultado |
+|---|---|
+| `flutter analyze` | sin issues |
+| `flutter test` | 10 OK, 3 omitidas (las de integración, sin `--tags`) |
+| `flutter test --tags supabase-local` (Supabase local real) | 3/3 OK: flujo anónimo → verificar → login; credenciales erróneas; **un cliente no puede hacerse moderador ni leer `telefono`/`ubicacion` de `perfiles`** |
+| Emulador `ayni_api36` (API 36, debug) | crea un anónimo; al reiniciar la app reutiliza la sesión (0 usuarios nuevos); "Verificar" deja el mismo id con `verificado=t`; "Cerrar sesión" crea un anónimo nuevo |
+| APK release con URL http | muestra "Configuración inválida"; 0 usuarios creados en el servidor |
+
+**Sin verificar:**
+- Dispositivo físico.
+- iOS.
+- Supabase remoto: no está vinculado y no se ha tocado.
+- Login con Google y OTP. La PWA los tiene; aquí aún no están implementados.
+
+Emulador propio (en `~/development/avd`, no toca `~/.android/avd`):
+
+```bash
+ANDROID_AVD_HOME=~/development/avd $ANDROID_HOME/emulator/emulator -avd ayni_api36
 ```
 
 ## Estructura (se completa por fases, ver `../docs/ayni-2.0/01-auditoria-y-matriz.md` §7)
 
 ```text
 lib/
-  app/        tema (verde / rojo), router, providers
+  app/        tema (verde / rojo), router, shell de pestañas, pantalla de error de config
   core/       database, sync, network, location, nearby, mesh   (fases 3–7)
   features/   auth, community, emergency, sos, family, ...       (fases 2–5)
   shared/     widgets, models, utils

@@ -152,7 +152,16 @@ class AccionesComunidad {
     int urgencia = 3,
   }) async {
     final uid = _uid();
-    final u = await _ref.read(ubicacionProvider.notifier).paraEnviar();
+    // En un SOS no se espera al GPS si hay una lectura reciente (< 2 min).
+    final actual = _ref.read(ubicacionProvider);
+    final reciente =
+        actual.esGps &&
+        actual.tomadaEn != null &&
+        DateTime.now().difference(actual.tomadaEn!) <
+            const Duration(minutes: 2);
+    final u = reciente
+        ? actual.ubicacion
+        : await _ref.read(ubicacionProvider.notifier).paraEnviar();
     final modo = _ref.read(modoProvider).value;
     final id = await _ref
         .read(colaOfflineProvider)

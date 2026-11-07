@@ -37,7 +37,7 @@ select lives_ok($$
 $$, 'A puede publicar un pedido vía RPC');
 select lives_ok($$
   select public.publicar('11111111-0000-4000-8000-00000000000b'::uuid, 'servicio', 'Gasfitería de Ana',
-                         -12.2000, -77.1000, 'hogar', null, 's/ 50', '51911111111')
+                         -12.2000, -77.1000, 'gasfiteria', null, 's/ 50', '51911111111')
 $$, 'A puede publicar un servicio vía RPC');
 select is(
   (select count(*)::int from public.publicar('11111111-0000-4000-8000-00000000000a'::uuid, 'favor_pide', 'Necesito ayuda con compras',

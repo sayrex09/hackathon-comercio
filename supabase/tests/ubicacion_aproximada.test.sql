@@ -21,7 +21,7 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-0000-4000-8000-000000000011","role":"authenticated"}';
 select lives_ok($$
   select public.publicar('22222222-0000-4000-8000-0000000000a1'::uuid, 'servicio', 'Gasfitería en casa de Ana',
-                         -12.3000, -77.2000, 'hogar', null, 's/ 50', '51933333333');
+                         -12.3000, -77.2000, 'gasfiteria', null, 's/ 50', '51933333333');
   -- ~300 m al norte, sin avales
   select public.publicar('22222222-0000-4000-8000-0000000000a2'::uuid, 'servicio', 'Costura cerca',
                          -12.2973, -77.2000, 'otro', null, null, '51933333333');

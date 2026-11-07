@@ -9,10 +9,12 @@ CONT="${AYNI_DB_CONTAINER:-supabase_db_hackathon-comercio}"
 MIGS=(
   "supabase/migrations/20261107190000_privacidad_y_permisos.sql"
   "supabase/migrations/20261108010000_ubicacion_aproximada_y_orden_distancia.sql"
+  "supabase/migrations/20261108020000_publicar_validado.sql"
 )
 TESTS=(
   "supabase/tests/privacidad_permisos.test.sql"
   "supabase/tests/ubicacion_aproximada.test.sql"
+  "supabase/tests/publicar_validado.test.sql"
 )
 {
   echo "\\set ON_ERROR_STOP 1"

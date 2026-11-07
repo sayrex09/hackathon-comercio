@@ -39,7 +39,15 @@ class AlmacenClavesSeguro implements AlmacenClaves {
   final FlutterSecureStorage _storage;
 
   @override
-  Future<String?> leer(String nombre) => _storage.read(key: nombre);
+  Future<String?> leer(String nombre) async {
+    try {
+      return await _storage.read(key: nombre);
+    } catch (e) {
+      // Existe pero no se puede descifrar: NO se regenera (se perderían los
+      // datos); se informa.
+      throw ErrorBaseCifrada('No se pudo leer la clave de cifrado local', e);
+    }
+  }
 
   @override
   Future<void> escribir(String nombre, String valor) =>

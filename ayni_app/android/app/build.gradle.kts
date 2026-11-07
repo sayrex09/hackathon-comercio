@@ -1,8 +1,26 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Firma de publicación: el keystore y sus contraseñas viven FUERA del repo.
+// Ruta por defecto ~/.config/ayni/release/key.properties; se puede cambiar con
+// AYNI_KEY_PROPERTIES. Ver docs/ayni-2.0/firma-release.md.
+val rutaKeyProperties = System.getenv("AYNI_KEY_PROPERTIES")
+    ?: "${System.getProperty("user.home")}/.config/ayni/release/key.properties"
+val archivoKeyProperties = file(rutaKeyProperties)
+val keyProperties = Properties().apply {
+    if (archivoKeyProperties.exists()) {
+        FileInputStream(archivoKeyProperties).use { load(it) }
+    }
+}
+// Solo para pruebas locales sin el keystore: AYNI_FIRMA_DEBUG=1 firma el
+// release con la clave de debug. Nunca para distribuir.
+val permitirFirmaDebug = System.getenv("AYNI_FIRMA_DEBUG") == "1"
 
 android {
     namespace = "pe.ayni.app"
@@ -29,11 +47,24 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (archivoKeyProperties.exists()) {
+            create("release") {
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = when {
+                archivoKeyProperties.exists() -> signingConfigs.getByName("release")
+                permitirFirmaDebug -> signingConfigs.getByName("debug")
+                else -> null
+            }
         }
     }
 }
@@ -46,4 +77,17 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Falla de forma explícita en vez de producir un release sin firma de publicación.
+gradle.taskGraph.whenReady {
+    val construyeRelease = allTasks.any {
+        it.project == project && it.name.matches(Regex("(assemble|bundle|package)Release"))
+    }
+    if (construyeRelease && !archivoKeyProperties.exists() && !permitirFirmaDebug) {
+        throw GradleException(
+            "Falta $rutaKeyProperties: no se puede firmar el release de pe.ayni.app. " +
+                "Ver docs/ayni-2.0/firma-release.md (o AYNI_FIRMA_DEBUG=1 solo para pruebas locales).",
+        )
+    }
 }

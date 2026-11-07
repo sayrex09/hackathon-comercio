@@ -85,7 +85,7 @@ class AyniShell extends ConsumerWidget {
               child: Text(
                 'Sin conexión · ves lo guardado en el teléfono'
                 '${modo.ultimoContacto == null ? '' : ' · último contacto ${haceCuanto(modo.ultimoContacto!)}'}',
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: const TextStyle(color: Colors.white, fontSize: 16),
               ),
             ),
           Expanded(child: shell),

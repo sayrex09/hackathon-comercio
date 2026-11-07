@@ -99,8 +99,7 @@ void main() {
     expect(find.textContaining('IDÉNTICO'), findsOneWidget);
     expect(app.nearby.enviados, isEmpty);
 
-    await tester.tap(find.byKey(const Key('aceptar-EB')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('aceptar-EB')));
     expect(app.nearby.aceptados, ['EB']);
     app.nearby.emitir(const ConexionResultado('EB', conectado: true));
     await tester.pumpAndSettle();
@@ -143,9 +142,13 @@ void main() {
     expect(find.textContaining('urgencia 5'), findsOneWidget);
     expect(find.textContaining('De Ayni-B0B0'), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const Key('nearby-detener'), skipOffstage: false),
+    final detener = find.byKey(
+      const Key('nearby-detener'),
+      skipOffstage: false,
     );
+    await tester.ensureVisible(detener);
+    await tester.pumpAndSettle();
+    await tester.tap(detener);
     await tester.pumpAndSettle();
     expect(app.nearby.detenido, isTrue);
   }, hayRed: false);

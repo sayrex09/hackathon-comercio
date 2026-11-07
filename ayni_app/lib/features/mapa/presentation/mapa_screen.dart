@@ -147,8 +147,8 @@ class _MapaState extends ConsumerState<MapaScreen> {
                       for (final v in lista)
                         Marker(
                           point: LatLng(v.p.lat, v.p.lng),
-                          width: 40,
-                          height: 40,
+                          width: 48,
+                          height: 48,
                           child: GestureDetector(
                             key: Key('marcador-${v.p.id}'),
                             onTap: () => setState(() => _sel = v),

@@ -78,8 +78,7 @@ void main() {
       expect(app.srv.filas.values.single['categoria'], 'atrapado');
 
       // Reintentar/forzar otra sincronización no duplica.
-      await tester.tap(find.byKey(const Key('actualizar-mis-sos')));
-      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('actualizar-mis-sos')));
       expect(app.srv.filas, hasLength(1));
     }, hayRed: false);
 

@@ -149,7 +149,7 @@ class EtiquetaTipo extends StatelessWidget {
       ),
       child: Text(
         '${t.emoji} ${t.corto}',
-        style: TextStyle(color: t.color, fontSize: 12),
+        style: TextStyle(color: t.color, fontSize: 16),
       ),
     );
   }
@@ -195,7 +195,7 @@ class TarjetaPublicacion extends StatelessWidget {
                   if (p.pendiente)
                     const Icon(Icons.schedule, size: 16, color: Colors.orange),
                   if (p.estado == 'en_atencion')
-                    const Text('En atención', style: TextStyle(fontSize: 12)),
+                    const Text('En atención', style: TextStyle(fontSize: 16)),
                 ],
               ),
               const SizedBox(height: 6),

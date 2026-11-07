@@ -153,7 +153,6 @@ class MisPublicacionesLocales extends ConsumerWidget {
         for (final p in lista)
           ListTile(
             key: Key('pub-${p.clientId}'),
-            dense: true,
             leading: Icon(
               p.pendiente ? Icons.schedule : Icons.cloud_done_outlined,
               color: p.pendiente ? Colors.orange : AyniColors.verde,

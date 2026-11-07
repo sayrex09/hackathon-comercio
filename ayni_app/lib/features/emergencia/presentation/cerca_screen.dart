@@ -251,11 +251,10 @@ class _Salientes extends ConsumerWidget {
         const Text(
           '«Confirmado por el receptor» significa que la app Ayni de ese '
           'teléfono lo guardó. No significa que haya llegado ayuda.',
-          style: TextStyle(fontSize: 12),
+          style: TextStyle(fontSize: 16),
         ),
         if (lista.isEmpty)
           const ListTile(
-            dense: true,
             title: Text(
               'Ninguno. Comparte un SOS desde «Mis SOS» en la pestaña SOS.',
             ),
@@ -340,10 +339,9 @@ class _Entrantes extends ConsumerWidget {
         const Text(
           'Llegaron por conexión directa y no están verificadas por el '
           'servidor. La ubicación es solo la zona (~1 km).',
-          style: TextStyle(fontSize: 12),
+          style: TextStyle(fontSize: 16),
         ),
-        if (lista.isEmpty)
-          const ListTile(dense: true, title: Text('Ninguna por ahora.')),
+        if (lista.isEmpty) const ListTile(title: Text('Ninguna por ahora.')),
         for (final m in lista) _TarjetaEntrante(m),
       ],
     );
@@ -442,7 +440,7 @@ class _DialogoCompartirState extends State<_DialogoCompartir> {
             const Text(
               'No se envían tu nombre, teléfono, fotos ni tu ubicación '
               'exacta. Caduca en 6 horas.',
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: 16),
             ),
             TextField(
               key: const Key('nearby-descripcion'),

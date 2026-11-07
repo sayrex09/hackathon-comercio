@@ -131,7 +131,7 @@ class _AvisoPrivacidad extends StatelessWidget {
           child: Text(
             'Solo en este teléfono, cifrado. No se envía a Ayni ni a otros '
             'teléfonos. Funciona sin internet.',
-            style: TextStyle(fontSize: 12),
+            style: TextStyle(fontSize: 16),
           ),
         ),
       ],
@@ -644,7 +644,7 @@ class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
         const Text(
           'Por si se pierde. Se guarda solo aquí; marca qué podría incluirse '
           'en una alerta futura (nada se envía hoy).',
-          style: TextStyle(fontSize: 12),
+          style: TextStyle(fontSize: 16),
         ),
         TextField(
           key: const Key('pb-descripcion'),

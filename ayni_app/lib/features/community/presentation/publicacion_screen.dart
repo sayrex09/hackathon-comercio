@@ -335,7 +335,6 @@ class _RespuestasState extends ConsumerState<_Respuestas> {
             children: [
               for (final x in value)
                 ListTile(
-                  dense: true,
                   leading: Text(switch (x.tipo) {
                     'voy_en_camino' => '🚶',
                     'ofrezco_ayuda' => '🤝',

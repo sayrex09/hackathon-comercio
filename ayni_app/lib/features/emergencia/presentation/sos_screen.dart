@@ -237,7 +237,7 @@ class _ElegirCategoria extends ConsumerWidget {
                           Text(
                             etiquetaCategoria(c),
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 12),
+                            style: const TextStyle(fontSize: 16),
                           ),
                         ],
                       ),
@@ -281,7 +281,6 @@ class _MisSos extends ConsumerWidget {
           for (final s in lista.take(5))
             ListTile(
               key: Key('sos-item-${s.id}'),
-              dense: true,
               leading: Text(
                 emojiCategoria(s.categoria),
                 style: const TextStyle(fontSize: 20),

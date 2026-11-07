@@ -89,7 +89,7 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 40,
+                  height: 56,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [

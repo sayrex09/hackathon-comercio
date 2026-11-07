@@ -87,7 +87,10 @@ void main() {
     expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
-    expect(Theme.of(ctx).colorScheme.primary, const Color(0xFF059669));
+    expect(
+      Theme.of(ctx).colorScheme.primary,
+      const Color(0xFF047857),
+    ); // emerald-700, AA
     expect(find.byKey(const Key('ir-moderacion')), findsNothing);
   });
 

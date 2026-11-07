@@ -96,7 +96,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setPerfil(null);
       return;
     }
-    const { data } = await supabase().from("perfiles").select("id, nombre, avatar_url, telefono, rol, verificado").eq("id", uid).maybeSingle();
+    // El teléfono ya no es legible por columna pública: el perfil propio llega por RPC.
+    // Fallback a la consulta directa mientras la migración de privacidad no esté aplicada.
+    const viaRpc = await supabase().rpc("mi_perfil").maybeSingle();
+    const { data } = viaRpc.error
+      ? await supabase().from("perfiles").select("id, nombre, avatar_url, telefono, rol, verificado").eq("id", uid).maybeSingle()
+      : viaRpc;
     if (data) {
       setPerfil(data as Perfil);
       await kvSet("perfil", data);

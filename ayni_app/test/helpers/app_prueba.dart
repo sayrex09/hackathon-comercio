@@ -1,0 +1,222 @@
+import 'package:ayni_app/app/app.dart';
+import 'package:ayni_app/core/db/ayni_database.dart';
+import 'package:ayni_app/core/db/db_providers.dart';
+import 'package:ayni_app/core/location/ubicacion_providers.dart';
+import 'package:ayni_app/core/nearby/nearby_providers.dart';
+import 'package:ayni_app/core/sync/sync_providers.dart';
+import 'package:ayni_app/features/auth/application/auth_providers.dart';
+import 'package:ayni_app/features/community/application/comunidad_providers.dart';
+import 'package:ayni_app/core/accesibilidad/voz_y_enlaces.dart';
+import 'package:ayni_app/features/familia/application/familia_providers.dart';
+import 'package:ayni_app/features/familia/data/familia_database.dart';
+import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'api_comunidad_falsa.dart';
+import 'fake_auth_repository.dart';
+import 'gps_falso.dart';
+import 'nearby_falso.dart';
+import 'red_falsa.dart';
+import 'servidor_falso.dart';
+
+/// La app completa con todos los bordes falsos: auth, servidor de sync,
+/// API en línea, red, GPS, mapa sin tiles y "Mi familia" en memoria.
+class AppPrueba {
+  AppPrueba({
+    bool hayRed = true,
+    String rol = 'vecino',
+    bool fallarAuth = false,
+    GpsFalso? gps,
+  }) : auth = FakeAuthRepository(fallarAlCrear: fallarAuth, rol: rol),
+       srv = ServidorFalso(usuario: null),
+       api = ApiComunidadFalsa()..moderador = rol == 'moderador',
+       red = RedFalsa(hayRed),
+       gps = gps ?? GpsFalso(),
+       db = AyniDatabase(NativeDatabase.memory()),
+       familia = FamiliaDatabase(NativeDatabase.memory()) {
+    api.arriba = hayRed;
+    srv.arriba = hayRed;
+  }
+
+  final FakeAuthRepository auth;
+  final ServidorFalso srv;
+  final ApiComunidadFalsa api;
+  final RedFalsa red;
+  final GpsFalso gps;
+  final AyniDatabase db;
+  final FamiliaDatabase familia;
+
+  /// Nearby nunca toca el plugin real en tests.
+  final nearby = TransporteFalso();
+  final permisosNearby = PermisosFalsos();
+
+  /// Voz y enlaces externos falsos: registran lo que se habría leído o
+  /// abierto (tel:, sms:) sin tocar el sistema.
+  final lector = LectorFalso();
+  final enlacesAbiertos = <Uri>[];
+
+  void cambiarRed(bool hay) {
+    api.arriba = hay;
+    srv.arriba = hay;
+    red.cambiar(hay);
+  }
+
+  Future<void> arrancar(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          ayniDatabaseProvider.overrideWithValue(db),
+          apiRemotaProvider.overrideWithValue(srv),
+          fuenteRedProvider.overrideWithValue(red),
+          proveedorGpsProvider.overrideWithValue(gps),
+          apiComunidadProvider.overrideWithValue(api),
+          mapaConTilesProvider.overrideWithValue(false),
+          transporteNearbyProvider.overrideWithValue(nearby),
+          permisosNearbyProvider.overrideWithValue(permisosNearby),
+          lectorProvider.overrideWithValue(lector),
+          abrirEnlaceProvider.overrideWithValue((uri) async {
+            enlacesAbiertos.add(uri);
+            return true;
+          }),
+          familiaAbiertaProvider.overrideWith(
+            (_) async => FamiliaAbierta(db: familia, reiniciada: false),
+          ),
+        ],
+        child: const AyniApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    srv.usuario = auth.sesionActual?.usuarioId;
+  }
+
+  Future<void> cerrar(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+    await db.close();
+    await familia.close();
+  }
+}
+
+/// testWidgets con [AppPrueba]: al final desmonta la app y deja correr los
+/// timers de cierre de los streams de drift.
+void testApp(
+  String nombre,
+  Future<void> Function(WidgetTester, AppPrueba) cuerpo, {
+  bool hayRed = true,
+  String rol = 'vecino',
+  bool fallarAuth = false,
+  GpsFalso Function()? gps,
+}) => testWidgets(timeout: const Timeout(Duration(seconds: 45)), nombre, (
+  tester,
+) async {
+  final app = AppPrueba(
+    hayRed: hayRed,
+    rol: rol,
+    fallarAuth: fallarAuth,
+    gps: gps?.call(),
+  );
+  await app.arrancar(tester);
+  try {
+    await cuerpo(tester, app);
+  } finally {
+    await app.cerrar(tester);
+  }
+});
+
+/// Vuelve al principio de la lista visible.
+Future<void> arriba(WidgetTester tester) async {
+  await tester.fling(
+    find.byType(Scrollable).first,
+    const Offset(0, 3000),
+    3000,
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Cambia de pestaña en la barra inferior.
+Future<void> irA(WidgetTester tester, String pestana) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(pestana),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Hace scroll (también en listas perezosas) hasta dejar el widget
+/// centrado en pantalla.
+Future<void> ver(WidgetTester tester, Finder f) async {
+  if (f.evaluate().isEmpty) {
+    await tester.scrollUntilVisible(
+      f,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
+  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+  await tester.pumpAndSettle();
+}
+
+/// Lleva el widget a la vista y lo toca. Antes retira los SnackBar
+/// visibles (en el reloj falso no caducan y tapan la parte inferior).
+Future<void> tocar(WidgetTester tester, Finder f) async {
+  for (final e in find.byType(ScaffoldMessenger).evaluate()) {
+    ((e as StatefulElement).state as ScaffoldMessengerState)
+        .removeCurrentSnackBar();
+  }
+  await tester.pumpAndSettle();
+  await ver(tester, f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+class LectorFalso implements Lector {
+  final leidos = <String>[];
+  @override
+  Future<void> leer(String texto) async => leidos.add(texto);
+  @override
+  Future<void> detener() async {}
+}
+
+/// SOS completo como lo haría una persona: mantener 3 s el botón, elegir
+/// la categoría y, si [esperar] es false, tocar «Enviar ya» en vez de
+/// esperar los 5 s de cancelación.
+Future<void> pedirSos(
+  WidgetTester tester,
+  String categoria, {
+  bool esperar = false,
+}) async {
+  final boton = find.byKey(const Key('boton-sos'));
+  await ver(tester, boton);
+  await mantenerPresionado(tester, boton, const Duration(milliseconds: 3200));
+  await tester.tap(find.byKey(Key('sos-$categoria')));
+  await tester.pumpAndSettle();
+  if (esperar) {
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pumpAndSettle();
+  } else {
+    await tocar(tester, find.byKey(const Key('sos-enviar-ya')));
+  }
+}
+
+/// Pulsación sostenida real: frames cada 100 ms (las animaciones solo
+/// avanzan con frames; un único pump largo no las mueve).
+Future<void> mantenerPresionado(
+  WidgetTester tester,
+  Finder f,
+  Duration duracion,
+) async {
+  final g = await tester.startGesture(tester.getCenter(f));
+  for (var t = 0; t < duracion.inMilliseconds; t += 100) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await g.up();
+  await tester.pumpAndSettle();
+}

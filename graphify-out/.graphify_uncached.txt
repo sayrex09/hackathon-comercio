@@ -1,0 +1,7 @@
+/home/kurumi/Desktop/Devin/hackathon-comercio/AGENTS.md
+/home/kurumi/Desktop/Devin/hackathon-comercio/README.md
+/home/kurumi/Desktop/Devin/hackathon-comercio/docs/PLAN-MVP-48H.md
+/home/kurumi/Desktop/Devin/hackathon-comercio/docs/seguridad/2026-11-07-privacidad-y-permisos.md
+/home/kurumi/Desktop/Devin/hackathon-comercio/public/icons/icon-192.png
+/home/kurumi/Desktop/Devin/hackathon-comercio/public/icons/icon-512-maskable.png
+/home/kurumi/Desktop/Devin/hackathon-comercio/public/icons/icon-512.png

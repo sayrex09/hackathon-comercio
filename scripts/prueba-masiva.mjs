@@ -121,7 +121,7 @@ check("el TTL frena la inundación (mensajes ≤ nodos × grado × 2)", mensajes
 // ---------- 2) servidor
 console.log("\n== Servidor: SOS 'desaparecido' masivos con reenvíos duplicados ==");
 const URL_ = env.NEXT_PUBLIC_SUPABASE_URL, KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const USUARIOS = 20, REPORTES = 10; // 200 reportes (límite local de altas anónimas: 30/h)
+const USUARIOS = 15, REPORTES = 10; // 150 reportes (altas anónimas: 30/h; la RPC devuelve máx. 200 filas)
 const sesiones = [];
 for (let u = 0; u < USUARIOS; u++) {
   const sb = createClient(URL_, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -156,18 +156,18 @@ const t0 = performance.now();
 const resp = await pool(trabajos, 40);
 const seg = (performance.now() - t0) / 1000;
 const fallos = resp.filter((r) => r.error);
-check(`${trabajos.length} envíos (200 únicos ×3) sin errores`, fallos.length === 0, `${fallos.length} fallos${fallos[0] ? ": " + fallos[0].error.message : ""} · ${seg.toFixed(1)} s`);
-const { data: filas } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 500 });
+check(`${trabajos.length} envíos (150 únicos ×3) sin errores`, fallos.length === 0, `${fallos.length} fallos${fallos[0] ? ": " + fallos[0].error.message : ""} · ${seg.toFixed(1)} s`);
+const { data: filas } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 200 });
 const mias = (filas ?? []).filter((f) => ids.includes(f.client_id));
-check("tablero SOS muestra los 200 reportes sin duplicados", mias.length === 200 && new Set(mias.map((f) => f.client_id)).size === 200, `${mias.length} visibles`);
+check("tablero SOS muestra los 150 reportes sin duplicados", mias.length === ids.length && new Set(mias.map((f) => f.client_id)).size === ids.length, `${mias.length} visibles`);
 check("todos 'vida en riesgo' y categoría desaparecido", mias.every((f) => f.urgencia === 3 && f.categoria === "desaparecido"));
 const mitad = ids.slice(0, 100);
 await pool(mitad.map((cid) => () => dueño.get(cid).from("publicaciones").update({ estado: "resuelta" }).eq("client_id", cid)), 40);
-const { data: tras } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 500 });
+const { data: tras } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 200 });
 const activas = (tras ?? []).filter((f) => ids.includes(f.client_id)).length;
-check("'Ya apareció' cierra por client_id (solo el autor puede)", activas === 100, `${activas} activas de 200 tras cerrar 100`);
+check("'Ya apareció' cierra por client_id (solo el autor puede)", activas === ids.length - 100, `${activas} activas de ${ids.length} tras cerrar 100`);
 // orden "recientes": lo último primero
-const { data: rec } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 500, p_orden: "recientes" });
+const { data: rec } = await sesiones[0].sb.rpc("publicaciones_cercanas", { p_lat: LAT, p_lng: LNG, p_radio_m: 3000, p_tipos: ["emergencia_reporte"], p_solo_activas: true, p_limite: 200, p_orden: "recientes" });
 const fechas = (rec ?? []).map((f) => f.creado_en);
 check("p_orden='recientes' devuelve lo más nuevo primero", fechas.length > 0 && fechas.every((f, i) => i === 0 || fechas[i - 1] >= f), `${fechas.length} filas`);
 console.log(`\nLimpieza: delete from publicaciones where titulo like '[PRUEBA-MASIVA ${lote}]%';`);

@@ -34,6 +34,7 @@ List<String> tiposDeGrupo(String grupo) => switch (grupo) {
   'favores' => tiposFavores,
   'emergencia' => tiposEmergencia,
   'reportes' => const ['emergencia_reporte'],
+  'recursos' => const ['emergencia_recurso'],
   'normales' => tiposNormales,
   _ => const [...tiposNormales, ...tiposEmergencia],
 };

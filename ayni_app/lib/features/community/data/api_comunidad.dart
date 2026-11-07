@@ -101,10 +101,7 @@ abstract interface class ApiComunidad {
 }
 
 class ApiComunidadSupabase implements ApiComunidad {
-  ApiComunidadSupabase(
-    this._sb, {
-    this.limite = const Duration(seconds: 15),
-  });
+  ApiComunidadSupabase(this._sb, {this.limite = const Duration(seconds: 15)});
 
   final SupabaseClient _sb;
   final Duration limite;

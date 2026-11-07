@@ -63,13 +63,17 @@ void main() {
       _pub('lejos-mia', esMia: true, dLat: 0.5),
     ];
 
-    List<String> ids(String grupo, {String texto = '', String? cat, int r = 1000}) =>
-        filtrarYOrdenar(
-          filas,
-          centro: _centro,
-          radioM: r,
-          filtro: (grupo: grupo, texto: texto, categoria: cat),
-        ).map((v) => v.p.id).toList();
+    List<String> ids(
+      String grupo, {
+      String texto = '',
+      String? cat,
+      int r = 1000,
+    }) => filtrarYOrdenar(
+      filas,
+      centro: _centro,
+      radioM: r,
+      filtro: (grupo: grupo, texto: texto, categoria: cat),
+    ).map((v) => v.p.id).toList();
 
     test('por grupo de tipos y solo activas', () {
       expect(ids('servicios'), ['s1', 'lejos-mia']);
@@ -182,23 +186,25 @@ void main() {
       expect(srv.filas, hasLength(1));
     });
 
-    test('descartar una publicación fallida borra también su copia local',
-        () async {
-      srv.erroresProximos.add(ErrorRemoto(ClaseError.permanente, 'no'));
-      await cola.crearPublicacion(
-        autorId: 'u1',
-        tipo: 'servicio',
-        titulo: 'Clases de piano',
-        lat: _centro.lat,
-        lng: _centro.lng,
-      );
-      await motor.sincronizar();
-      final op = (await repo.vigilarCola().first).single;
-      expect(op.descripcion, 'Publicación: Clases de piano');
-      await repo.descartar(op);
-      expect(await repo.vigilarCola().first, isEmpty);
-      expect(await repo.vigilarTodas().first, isEmpty);
-    });
+    test(
+      'descartar una publicación fallida borra también su copia local',
+      () async {
+        srv.erroresProximos.add(ErrorRemoto(ClaseError.permanente, 'no'));
+        await cola.crearPublicacion(
+          autorId: 'u1',
+          tipo: 'servicio',
+          titulo: 'Clases de piano',
+          lat: _centro.lat,
+          lng: _centro.lng,
+        );
+        await motor.sincronizar();
+        final op = (await repo.vigilarCola().first).single;
+        expect(op.descripcion, 'Publicación: Clases de piano');
+        await repo.descartar(op);
+        expect(await repo.vigilarCola().first, isEmpty);
+        expect(await repo.vigilarTodas().first, isEmpty);
+      },
+    );
 
     test('la caché de la zona se reemplaza, pero el historial propio se '
         'conserva', () async {
@@ -240,20 +246,31 @@ void main() {
       expect(p!.contacto, isNull);
       expect(PublicacionVista(p, 0).ubicacionAproximada, isTrue);
 
-      api.detalles['p9'] = {...f, 'contacto': '999888777', 'estado': 'en_atencion'};
+      api.detalles['p9'] = {
+        ...f,
+        'contacto': '999888777',
+        'estado': 'en_atencion',
+      };
       await repo.refrescar('p9', _centro);
       p = await repo.vigilarPublicacion('p9').first;
       expect(p!.contacto, '999888777');
       expect(p.estado, 'en_atencion');
       expect(PublicacionVista(p, 0).ubicacionAproximada, isFalse);
-      expect(await repo.vigilarTodas().first, hasLength(1), reason: 'sin duplicar');
+      expect(
+        await repo.vigilarTodas().first,
+        hasLength(1),
+        reason: 'sin duplicar',
+      );
 
       api.arriba = false;
       await expectLater(
         repo.refrescar('p9', _centro),
         throwsA(isA<ErrorRemoto>()),
       );
-      expect((await repo.vigilarPublicacion('p9').first)!.contacto, '999888777');
+      expect(
+        (await repo.vigilarPublicacion('p9').first)!.contacto,
+        '999888777',
+      );
     });
 
     test('la cola describe cada operación', () async {

@@ -102,8 +102,7 @@ class AccionesComunidad {
     return uid;
   }
 
-  void _sincronizar() =>
-      unawaited(_ref.read(syncEngineProvider).sincronizar());
+  void _sincronizar() => unawaited(_ref.read(syncEngineProvider).sincronizar());
 
   Future<String> publicar({
     required String tipo,

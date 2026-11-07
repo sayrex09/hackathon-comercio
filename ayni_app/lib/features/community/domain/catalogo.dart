@@ -176,7 +176,12 @@ const urgencias = <int, String>{
   3: 'Vida en riesgo',
 };
 
-const tiposNormales = ['servicio', 'recomendacion', 'favor_pide', 'favor_ofrece'];
+const tiposNormales = [
+  'servicio',
+  'recomendacion',
+  'favor_pide',
+  'favor_ofrece',
+];
 const tiposServicios = ['servicio', 'recomendacion'];
 const tiposFavores = ['favor_pide', 'favor_ofrece'];
 const tiposEmergencia = ['emergencia_reporte', 'emergencia_recurso'];

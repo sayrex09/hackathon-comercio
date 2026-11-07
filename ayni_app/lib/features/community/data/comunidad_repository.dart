@@ -232,15 +232,15 @@ class ComunidadRepositorio {
         }
       }
     } else {
-      await (_db.update(_db.accionesPendientes)
-            ..where((a) => a.seq.equals(op.seq)))
-          .write(
-            const AccionesPendientesCompanion(
-              estado: Value('pendiente'),
-              intentos: Value(0),
-              proximoIntentoEn: Value(null),
-            ),
-          );
+      await (_db.update(
+        _db.accionesPendientes,
+      )..where((a) => a.seq.equals(op.seq))).write(
+        const AccionesPendientesCompanion(
+          estado: Value('pendiente'),
+          intentos: Value(0),
+          proximoIntentoEn: Value(null),
+        ),
+      );
     }
   }
 
@@ -260,9 +260,7 @@ class ComunidadRepositorio {
         await (_db.delete(
           _db.publicaciones,
         )..where((p) => p.clientId.equals(item.entidadId) & p.pendiente)).go();
-        await (_db.delete(
-          _db.outbox,
-        )..where((o) => o.seq.equals(op.seq))).go();
+        await (_db.delete(_db.outbox)..where((o) => o.seq.equals(op.seq))).go();
       } else {
         await (_db.delete(
           _db.accionesPendientes,
@@ -292,11 +290,9 @@ class ComunidadRepositorio {
   /// Refresca el estado de mis publicaciones/SOS ya enviados (aunque ya no
   /// estén activos ni en la zona descargada).
   Future<int> refrescarPropias(Ubicacion centro) async {
-    final mias =
-        await (_db.select(_db.publicaciones)..where(
-              (p) => p.esMia.equals(true) & p.pendiente.equals(false),
-            ))
-            .get();
+    final mias = await (_db.select(
+      _db.publicaciones,
+    )..where((p) => p.esMia.equals(true) & p.pendiente.equals(false))).get();
     var n = 0;
     for (final p in mias) {
       if (await refrescar(p.id, centro)) n++;

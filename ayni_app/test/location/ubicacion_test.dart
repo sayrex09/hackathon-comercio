@@ -87,35 +87,41 @@ void main() {
       await db.close();
     });
 
-    test('al arrancar SOLO consulta el permiso: no muestra el diálogo', () async {
-      final gps = GpsFalso(permiso: PermisoGps.denegado);
-      final c = crear(gps);
-      c.read(ubicacionProvider);
-      await esperarA(() => c.read(ubicacionProvider).permiso != null);
-      expect(gps.consultas, greaterThanOrEqualTo(1));
-      expect(gps.solicitudes, 0);
-      expect(gps.lecturas, 0);
-      final e = c.read(ubicacionProvider);
-      expect(e.fuente, FuenteUbicacion.referencia);
-      expect(e.nivel, NivelPrecision.sinGps);
-      expect(e.descripcion, contains('referencia'));
-    });
+    test(
+      'al arrancar SOLO consulta el permiso: no muestra el diálogo',
+      () async {
+        final gps = GpsFalso(permiso: PermisoGps.denegado);
+        final c = crear(gps);
+        c.read(ubicacionProvider);
+        await esperarA(() => c.read(ubicacionProvider).permiso != null);
+        expect(gps.consultas, greaterThanOrEqualTo(1));
+        expect(gps.solicitudes, 0);
+        expect(gps.lecturas, 0);
+        final e = c.read(ubicacionProvider);
+        expect(e.fuente, FuenteUbicacion.referencia);
+        expect(e.nivel, NivelPrecision.sinGps);
+        expect(e.descripcion, contains('referencia'));
+      },
+    );
 
-    test('si el permiso ya estaba concedido, actualiza sin preguntar', () async {
-      final gps = GpsFalso(permiso: PermisoGps.concedido, lectura: _lectura);
-      final c = crear(gps);
-      c.read(ubicacionProvider);
-      await esperarA(
-        () => c.read(ubicacionProvider).fuente == FuenteUbicacion.gps,
-      );
-      final e = c.read(ubicacionProvider);
-      expect(gps.solicitudes, 0);
-      expect(e.nivel, NivelPrecision.alta);
-      expect(e.descripcion, 'GPS ±8 m');
-      await esperarA(() => true);
-      final guardado = await db.leerEstado(DatoSync.ubicacionRef);
-      expect(guardado, contains('"fuente":"gps"'));
-    });
+    test(
+      'si el permiso ya estaba concedido, actualiza sin preguntar',
+      () async {
+        final gps = GpsFalso(permiso: PermisoGps.concedido, lectura: _lectura);
+        final c = crear(gps);
+        c.read(ubicacionProvider);
+        await esperarA(
+          () => c.read(ubicacionProvider).fuente == FuenteUbicacion.gps,
+        );
+        final e = c.read(ubicacionProvider);
+        expect(gps.solicitudes, 0);
+        expect(e.nivel, NivelPrecision.alta);
+        expect(e.descripcion, 'GPS ±8 m');
+        await esperarA(() => true);
+        final guardado = await db.leerEstado(DatoSync.ubicacionRef);
+        expect(guardado, contains('"fuente":"gps"'));
+      },
+    );
 
     test('"Usar mi GPS" pide el permiso una sola vez; si el usuario lo niega '
         'se queda la referencia con un aviso y no se lee el GPS', () async {
@@ -151,7 +157,10 @@ void main() {
     });
 
     test('concedido tras el diálogo: lee y muestra la precisión', () async {
-      final gps = GpsFalso(alSolicitar: PermisoGps.concedido, lectura: _lectura);
+      final gps = GpsFalso(
+        alSolicitar: PermisoGps.concedido,
+        lectura: _lectura,
+      );
       final c = crear(gps);
       c.read(ubicacionProvider);
       await esperarA(() => c.read(ubicacionProvider).permiso != null);

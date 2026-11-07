@@ -103,13 +103,14 @@ Se cerró la app (`force-stop`) para que no quedaran archivos WAL y se leyó el 
 | Perfil: edición | **VERIFICADA** | Integración y emulador. El rol no se puede editar |
 | Mi familia solo en SQLite cifrado | **VERIFICADA** | Comprobación del sandbox, de Supabase local y del test de aislamiento |
 | Persistencia de bases y claves en el Keystore | **VERIFICADA** | Script de persistencia en el emulador |
-| APK debug y release | **VERIFICADA PARCIALMENTE** | Compilan e incluyen sqlite3mc en 3 ABI. El release está **firmado con la clave de depuración**: falta un keystore de publicación y confirmar `pe.ayni.app` |
-| Sesión de Supabase en el dispositivo | **VERIFICADA PARCIALMENTE** | Los tokens de `supabase_flutter` (`flutter.sb-…-auth-token`) quedan en `SharedPreferences` **sin cifrar**, que es el comportamiento por defecto. Están protegidos por el sandbox y `allowBackup=false`, pero se recomienda pasarlos a `flutter_secure_storage` |
+| APK debug y release | **VERIFICADA PARCIALMENTE** (paso 7.2) | El release se firma con la clave de publicación, que está fuera del repo; firma verificada con `apksigner` (ver `firma-release.md`). Falta ejecutar el release completo: con `http://10.0.2.2` muestra a propósito el aviso de configuración que exige https |
+| Sesión de Supabase en el dispositivo | **VERIFICADA** (paso 7.1) | La sesión está en el Keystore (`AlmacenSesionSegura`). La migración desde `SharedPreferences` conserva al usuario y deja 0 tokens en claro, tanto en el sandbox como en logcat. Cierre de sesión, nuevo inicio y recuperación tras reinicio comprobados en el emulador |
 | Respaldo cifrado opcional de Mi familia | **PENDIENTE** | No implementado |
 | Login con Google y OTP | **PENDIENTE** | Requiere deep links y credenciales OAuth |
 | Biometría | **PENDIENTE** | No implementada |
 | iOS | **PENDIENTE** | Requiere macOS. La arquitectura no depende de Android salvo en `proveedor_gps` y el manifest |
-| Nearby y mesh | **PENDIENTE (paso 7)** | Requiere 2 teléfonos Android físicos. `MeshRelayEngine` no está implementado, por decisión |
+| Nearby (comunicación directa) | **VERIFICADA PARCIALMENTE** (paso 7.3) | Lógica, UI y migración v1 → v2 verificadas. En el emulador, el plugin arranca, anuncia y busca. **Entre dos teléfonos: PENDIENTE (hardware).** Ver `nearby.md` |
+| Mesh multisalto | **NO IMPLEMENTADA** (por decisión) | Solo interfaces y `MeshRelayDeshabilitado`. Requiere 3 o más teléfonos |
 
 ## Qué requiere teléfonos físicos
 

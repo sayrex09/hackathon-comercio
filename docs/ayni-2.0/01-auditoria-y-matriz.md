@@ -161,7 +161,7 @@ Tiene sentido para `servicio`. Para `favor_pide` y `emergencia_reporte` expone e
 | 16 | Estado offline separado de emergencia | ✅ | `app/providers/connectivity` | 3 | 3 estados (H2) |
 | 17 | Mi familia (privado, cifrado) | ❌ | `features/family` | 5 | Solo SQLite, nunca se sube completo |
 | 18 | Ayni Encuentra (alertas + avistamientos) | ❌ | `features/missing_persons` | 5 | Requiere tablas nuevas + H1 corregido |
-| 19 | Nearby P2P | ❌ | `core/nearby` | 6 | Hardware físico |
+| 19 | Nearby P2P | 🟡 prototipo directo (paso 7.3) | `core/nearby` | 6 | Hardware físico: entre teléfonos PENDIENTE |
 | 20 | MeshRelayEngine | ❌ | `core/mesh` | 7 | ≥3 teléfonos físicos |
 | 21 | Notificaciones | ❌ | `features/notifications` | 8 | FCM requiere proyecto Firebase (credencial externa) |
 

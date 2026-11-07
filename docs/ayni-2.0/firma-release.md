@@ -99,5 +99,12 @@ avisar al equipo, dejar de distribuir y evaluar publicar con una clave nueva
 - [x] Keystore generado fuera del repo con permisos `600`.
 - [x] Gradle firma el release con él y falla si falta.
 - [x] Firma del APK release verificada con `apksigner` (ver informe del paso 7).
+- [ ] **Ejecución funcional del release: PENDIENTE.** El release exige un
+  `SUPABASE_URL` con `https`. Con `env/emulador.json` (`http://10.0.2.2`),
+  la APK firmada se instala y arranca, pero solo muestra «Configuración
+  inválida: En release SUPABASE_URL debe usar https». Esta protección es
+  intencional. Las pruebas funcionales en emulador se hacen con builds
+  debug. Para probar el release hace falta un Supabase con https; el
+  remoto no se usa para pruebas.
 - [ ] **Pendiente (humano):** respaldo cifrado en dos ubicaciones y contraseña
       en el gestor del equipo. El agente no puede hacerlo por ustedes.

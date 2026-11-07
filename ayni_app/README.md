@@ -80,6 +80,30 @@ Emulador propio (en `~/development/avd`, no toca `~/.android/avd`):
 ANDROID_AVD_HOME=~/development/avd $ANDROID_HOME/emulator/emulator -avd ayni_api36
 ```
 
+## Almacenamiento local cifrado y sincronización (paso 5)
+
+Detalle y resultados: [`../docs/ayni-2.0/02-sqlite-y-sync.md`](../docs/ayni-2.0/02-sqlite-y-sync.md).
+
+- **Base principal:** `files/ayni.db`. Contiene la caché de la comunidad y la cola offline.
+- **"Mi familia":** `files/familia.db`. Usa otra clave y **nunca** se sincroniza.
+- **Cifrado:** ambas bases usan SQLite3MultipleCiphers, con la clave en Keystore/Keychain. Si el motor no cifra, la app no abre la base.
+- **SQLite** no guarda contraseñas, tokens ni claves de Supabase. La sesión la gestiona supabase_flutter y hay un test que lo comprueba.
+
+```bash
+flutter test                                    # 55 OK (unitarias + widget)
+flutter test --tags supabase-local --dart-define-from-file=env/local.json \
+  test/integration/sync_supabase_local_test.dart   # 5/5 contra Supabase LOCAL
+bash tool/limpiar_prueba_local.sh               # borra los usuarios de prueba
+
+# Con el emulador arrancado:
+tool/verificar_persistencia_android.sh          # Keystore + cifrado tras reinicio
+flutter build apk --debug --dart-define-from-file=env/emulador.json
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+python3 tool/e2e_sync_emulador.py               # modo avión, reinicio, reconexión, sin duplicados
+```
+
+Tras cambiar las tablas, regenera el código con `dart run build_runner build`.
+
 ## Estructura (se completa por fases, ver `../docs/ayni-2.0/01-auditoria-y-matriz.md` §7)
 
 ```text

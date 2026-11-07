@@ -9,6 +9,7 @@ import 'core/config/env.dart';
 import 'core/db/ayni_database.dart';
 import 'core/db/cifrado.dart';
 import 'core/db/db_providers.dart';
+import 'core/supabase/almacen_sesion.dart';
 import 'core/supabase/supabase_providers.dart';
 
 Future<void> main() async {
@@ -25,6 +26,11 @@ Future<void> main() async {
   await Supabase.initialize(
     url: AyniEnv.supabaseUrl,
     publishableKey: AyniEnv.supabaseAnonKey,
+    // Sesión (tokens) en Android Keystore / iOS Keychain, no en
+    // SharedPreferences en claro; migra la sesión de versiones anteriores.
+    authOptions: opcionesAuthSeguras(AyniEnv.supabaseUrl),
+    // Sin registros de autenticación en logcat, tampoco en debug.
+    debug: false,
   );
   // Base local cifrada: se abre antes de la UI para fallar con un mensaje
   // claro (nunca se abre en claro como alternativa).

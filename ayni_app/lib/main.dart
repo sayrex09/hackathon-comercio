@@ -6,6 +6,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 import 'app/config_error_app.dart';
 import 'core/config/env.dart';
+import 'core/db/ayni_database.dart';
+import 'core/db/cifrado.dart';
+import 'core/db/db_providers.dart';
 import 'core/supabase/supabase_providers.dart';
 
 Future<void> main() async {
@@ -23,10 +26,21 @@ Future<void> main() async {
     url: AyniEnv.supabaseUrl,
     publishableKey: AyniEnv.supabaseAnonKey,
   );
+  // Base local cifrada: se abre antes de la UI para fallar con un mensaje
+  // claro (nunca se abre en claro como alternativa).
+  final ({AyniDatabase db, bool reiniciada}) base;
+  try {
+    base = await abrirBaseDeLaApp();
+  } on ErrorBaseCifrada catch (e) {
+    runApp(ConfigErrorApp(mensaje: 'Almacenamiento local: ${e.mensaje}'));
+    return;
+  }
   runApp(
     ProviderScope(
       overrides: [
         supabaseClientProvider.overrideWithValue(Supabase.instance.client),
+        ayniDatabaseProvider.overrideWithValue(base.db),
+        baseReiniciadaProvider.overrideWithValue(base.reiniciada),
       ],
       child: const AyniApp(),
     ),

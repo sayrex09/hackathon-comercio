@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/application/auth_providers.dart';
+import 'estado_sync_card.dart';
 
 class InicioScreen extends ConsumerWidget {
   const InicioScreen({super.key});
@@ -39,6 +40,10 @@ class InicioScreen extends ConsumerWidget {
             ),
           ),
         ),
+        const SizedBox(height: 8),
+        const EstadoSyncCard(),
+        const SizedBox(height: 8),
+        const MisPublicacionesLocales(),
         const SizedBox(height: 16),
         Text(
           'El feed de publicaciones cercanas se migra en la Fase 2 '

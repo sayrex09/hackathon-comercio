@@ -1,8 +1,8 @@
 # ayni_app — Ayni 2.0 (Flutter)
 
-App móvil de Ayni. La PWA de `main` sigue siendo la versión de presentación;
-esta app vive en la rama `flutter/ayni-2.0` y reutiliza `../supabase/`
-(migraciones, seed, config) sin duplicarlo.
+App móvil nativa de Ayni para Android. Esta app vive en la rama
+`flutter/ayni-2.0` y reutiliza `../supabase/` (migraciones, seed, config) sin
+duplicarlo.
 
 - Identificador provisional: `pe.ayni.app` (Android `applicationId`/`namespace`, iOS bundle id).
   **Verificar disponibilidad antes de publicar.**

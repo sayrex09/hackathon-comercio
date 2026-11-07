@@ -2,6 +2,7 @@ import 'package:ayni_app/app/app.dart';
 import 'package:ayni_app/core/db/ayni_database.dart';
 import 'package:ayni_app/core/db/db_providers.dart';
 import 'package:ayni_app/core/location/ubicacion_providers.dart';
+import 'package:ayni_app/core/nearby/nearby_providers.dart';
 import 'package:ayni_app/core/sync/sync_providers.dart';
 import 'package:ayni_app/features/auth/application/auth_providers.dart';
 import 'package:ayni_app/features/community/application/comunidad_providers.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'api_comunidad_falsa.dart';
 import 'fake_auth_repository.dart';
 import 'gps_falso.dart';
+import 'nearby_falso.dart';
 import 'red_falsa.dart';
 import 'servidor_falso.dart';
 
@@ -46,6 +48,10 @@ class AppPrueba {
   final AyniDatabase db;
   final FamiliaDatabase familia;
 
+  /// Nearby nunca toca el plugin real en tests.
+  final nearby = TransporteFalso();
+  final permisosNearby = PermisosFalsos();
+
   void cambiarRed(bool hay) {
     api.arriba = hay;
     srv.arriba = hay;
@@ -63,6 +69,8 @@ class AppPrueba {
           proveedorGpsProvider.overrideWithValue(gps),
           apiComunidadProvider.overrideWithValue(api),
           mapaConTilesProvider.overrideWithValue(false),
+          transporteNearbyProvider.overrideWithValue(nearby),
+          permisosNearbyProvider.overrideWithValue(permisosNearby),
           familiaAbiertaProvider.overrideWith(
             (_) async => FamiliaAbierta(db: familia, reiniciada: false),
           ),

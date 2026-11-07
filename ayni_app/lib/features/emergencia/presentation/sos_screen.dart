@@ -12,6 +12,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../../community/domain/catalogo.dart';
 import '../../community/presentation/widgets.dart';
+import 'cerca_screen.dart';
 
 /// Pantalla de emergencia y SOS.
 ///
@@ -43,6 +44,12 @@ class _SosState extends ConsumerState<SosScreen> {
         const SizedBox(height: 8),
         const BarraUbicacion(compacta: true),
         const _MisSos(),
+        OutlinedButton.icon(
+          key: const Key('ir-cerca'),
+          onPressed: () => context.push('/cerca'),
+          icon: const Icon(Icons.wifi_tethering),
+          label: const Text('Sin internet: teléfonos cercanos (prototipo)'),
+        ),
         const SizedBox(height: 8),
         SegmentedButton<String>(
           key: const Key('secciones-sos'),
@@ -286,14 +293,33 @@ class _MisSos extends ConsumerWidget {
                 textoEstadoSos(s, servidor[s.id]),
                 key: Key('sos-estado-${s.id}'),
               ),
-              trailing: switch (s.estado) {
-                'fallido' => TextButton(
-                  onPressed: () => context.push('/cola'),
-                  child: const Text('Ver error'),
-                ),
-                'pendiente' => const Icon(Icons.schedule, color: Colors.orange),
-                _ => const Icon(Icons.cloud_done, color: AyniColors.verde),
-              },
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  switch (s.estado) {
+                    'fallido' => TextButton(
+                      onPressed: () => context.push('/cola'),
+                      child: const Text('Ver error'),
+                    ),
+                    'pendiente' => const Icon(
+                      Icons.schedule,
+                      color: Colors.orange,
+                    ),
+                    _ => const Icon(Icons.cloud_done, color: AyniColors.verde),
+                  },
+                  IconButton(
+                    key: Key('compartir-cerca-${s.id}'),
+                    tooltip: 'Compartir con teléfonos cercanos',
+                    icon: const Icon(Icons.share_location),
+                    onPressed: () async {
+                      if (await confirmarCompartirSos(context, ref, s) &&
+                          context.mounted) {
+                        await context.push('/cerca');
+                      }
+                    },
+                  ),
+                ],
+              ),
               onTap: s.publicacionId == null
                   ? null
                   : () => context.push('/p/${s.publicacionId}'),

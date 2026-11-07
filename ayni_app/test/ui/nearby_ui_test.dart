@@ -1,0 +1,163 @@
+import 'dart:convert';
+
+import 'package:ayni_app/core/nearby/permisos_nearby.dart';
+import 'package:ayni_app/core/nearby/protocolo_nearby.dart';
+import 'package:ayni_app/core/nearby/transporte_nearby.dart';
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:uuid/uuid.dart';
+
+import '../helpers/app_prueba.dart';
+
+const devB = 'b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0';
+
+/// Bytes como los mandaría la app Ayni del teléfono B.
+BytesRecibidos deB(TipoMensaje tipo, Map<String, Object?> d, {String? id}) {
+  final ahora = DateTime.now().toUtc();
+  return BytesRecibidos(
+    'EB',
+    MensajeNearby(
+      tipo: tipo,
+      id: id ?? const Uuid().v4(),
+      origen: devB,
+      creadoEn: ahora,
+      expiraEn: ahora.add(const Duration(hours: 1)),
+      datos: d,
+    ).codificar(),
+  );
+}
+
+/// Pantalla «Teléfonos cercanos» con transporte FALSO: prueba la UI y sus
+/// textos, no la radio. La prueba entre teléfonos reales está PENDIENTE.
+void main() {
+  setUpAll(() {
+    WidgetController.hitTestWarningShouldBeFatal = true;
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+
+  testApp('SOS autorizado → código de emparejamiento → enviado → confirmado '
+      'por el receptor; y alertas recibidas', (tester, app) async {
+    await irA(tester, 'SOS');
+    await tester.tap(find.byKey(const Key('boton-sos')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sos-herido')));
+    await tester.pumpAndSettle();
+
+    // Autorización explícita: el diálogo dice qué viaja y qué no.
+    final compartir = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('compartir-cerca-'),
+    );
+    await ver(tester, compartir);
+    await tester.tap(compartir);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Zona aproximada (~1 km)'), findsOneWidget);
+    expect(find.textContaining('No se envían tu nombre'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('nearby-descripcion')),
+      'Escalera rota, llamar al 987654321',
+    );
+    await tester.tap(find.byKey(const Key('confirmar-compartir')));
+    await tester.pumpAndSettle();
+
+    // Ya en «Teléfonos cercanos».
+    expect(find.byKey(const Key('aviso-prototipo')), findsOneWidget);
+    expect(
+      find.textContaining('Aún no se ha probado entre teléfonos reales'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('sin-entregas')), findsOneWidget);
+    expect(app.nearby.alias, isNull, reason: 'no busca hasta que se pide');
+
+    await tester.tap(find.byKey(const Key('nearby-iniciar')));
+    // «Buscando…» tiene un indicador animado: pumpAndSettle no termina.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(app.permisosNearby.pedidos, 1);
+    expect(app.nearby.alias, matches(RegExp(r'^Ayni-[0-9A-F]{4}$')));
+    expect(find.byKey(const Key('buscando')), findsOneWidget);
+
+    app.nearby.emitir(const EndpointEncontrado('EB', 'Ayni-B0B0'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('conectar-EB')));
+    await tester.pumpAndSettle();
+    expect(app.nearby.solicitados, ['EB']);
+
+    app.nearby.emitir(
+      const ConexionIniciada(
+        'EB',
+        alias: 'Ayni-B0B0',
+        codigo: '7KQ2',
+        entrante: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('7KQ2'), findsOneWidget);
+    expect(find.textContaining('IDÉNTICO'), findsOneWidget);
+    expect(app.nearby.enviados, isEmpty);
+
+    await tester.tap(find.byKey(const Key('aceptar-EB')));
+    await tester.pumpAndSettle();
+    expect(app.nearby.aceptados, ['EB']);
+    app.nearby.emitir(const ConexionResultado('EB', conectado: true));
+    await tester.pumpAndSettle();
+    app.nearby.emitir(deB(TipoMensaje.hola, const {}));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('listo-EB')), findsOneWidget);
+
+    // Se envió el SOS autorizado, sin el teléfono escrito en la nota.
+    final sos = app.nearby.enviados
+        .map((e) => jsonDecode(utf8.decode(e.$2)) as Map)
+        .where((m) => m['t'] == 'sos')
+        .single;
+    expect(jsonEncode(sos), isNot(contains('987654321')));
+    await ver(tester, find.byKey(const Key('entrega-$devB')));
+    expect(find.text('Ayni-B0B0: enviado al dispositivo'), findsOneWidget);
+
+    app.nearby.emitir(
+      deB(TipoMensaje.ack, {'ref': sos['id'], 'r': 'guardado'}),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ayni-B0B0: confirmado por el receptor'), findsOneWidget);
+    for (final prohibido in ['entregado', 'Entregado', 'llegó ayuda']) {
+      expect(find.textContaining(prohibido), findsNothing);
+    }
+
+    // B comparte su propio SOS: aparece como alerta recibida.
+    app.nearby.emitir(
+      deB(
+        TipoMensaje.sos,
+        DatosSos(
+          categoria: 'atrapado',
+          urgencia: 5,
+          lat: -12.12,
+          lng: -77.03,
+        ).aJson(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await ver(tester, find.textContaining('Atrapado'));
+    expect(find.textContaining('urgencia 5'), findsOneWidget);
+    expect(find.textContaining('De Ayni-B0B0'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const Key('nearby-detener'), skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
+    expect(app.nearby.detenido, isTrue);
+  }, hayRed: false);
+
+  testApp('sin permisos no empieza a buscar', (tester, app) async {
+    app.permisosNearby.resultado = const ResultadoPermisos(concedidos: false);
+    await irA(tester, 'SOS');
+    await tester.tap(find.byKey(const Key('ir-cerca')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nearby-iniciar')));
+    await tester.pumpAndSettle();
+    expect(app.nearby.alias, isNull);
+    expect(find.textContaining('Sin esos permisos'), findsOneWidget);
+  }, hayRed: false);
+}

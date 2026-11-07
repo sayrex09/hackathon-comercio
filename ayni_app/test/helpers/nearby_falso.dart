@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:ayni_app/core/nearby/permisos_nearby.dart';
 import 'package:ayni_app/core/nearby/transporte_nearby.dart';
 
 /// Transporte falso controlable a mano: registra llamadas y deja inyectar
@@ -154,4 +155,15 @@ class TransporteEnlazado implements TransporteNearby {
   @override
   Future<ResultadoEnvio> enviar(String endpointId, Uint8List bytes) =>
       _radio._enviar(this, endpointId, bytes);
+}
+
+class PermisosFalsos implements PermisosNearby {
+  ResultadoPermisos resultado = const ResultadoPermisos(concedidos: true);
+  int pedidos = 0;
+
+  @override
+  Future<ResultadoPermisos> solicitar() async {
+    pedidos++;
+    return resultado;
+  }
 }

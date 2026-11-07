@@ -7,6 +7,7 @@ import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/lista_publicaciones_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
 import '../features/community/presentation/publicar_screen.dart';
+import '../features/emergencia/presentation/cerca_screen.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
@@ -71,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => PublicacionScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/cola', builder: (_, _) => const ColaScreen()),
+      GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
       GoRoute(path: '/moderacion', builder: (_, _) => const ModeracionScreen()),
       GoRoute(path: '/familia', builder: (_, _) => const FamiliaScreen()),
     ],

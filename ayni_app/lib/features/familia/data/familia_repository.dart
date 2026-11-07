@@ -60,14 +60,34 @@ class FamiliaRepository {
     return id;
   }
 
-  Future<void> actualizarMiembro(Miembro m) => _db
-      .update(_db.familiaMiembros)
-      .replace(m.copyWith(actualizadoEn: _reloj()));
+  Future<void> actualizarMiembro(Miembro m) {
+    final limpio = m.nombre.trim();
+    if (limpio.isEmpty) throw ArgumentError('El nombre es obligatorio');
+    return _db
+        .update(_db.familiaMiembros)
+        .replace(m.copyWith(nombre: limpio, actualizadoEn: _reloj()));
+  }
 
-  /// Borra al integrante con sus contactos y su perfil de búsqueda (cascada).
-  /// `secure_delete` sobrescribe las páginas liberadas.
-  Future<void> eliminarMiembro(String id) =>
-      (_db.delete(_db.familiaMiembros)..where((t) => t.id.equals(id))).go();
+  Future<Miembro?> miembro(String id) => (_db.select(
+    _db.familiaMiembros,
+  )..where((t) => t.id.equals(id))).getSingleOrNull();
+
+  Stream<Miembro?> vigilarMiembro(String id) => (_db.select(
+    _db.familiaMiembros,
+  )..where((t) => t.id.equals(id))).watchSingleOrNull();
+
+  /// Borra al integrante con sus contactos y su perfil de búsqueda. Se
+  /// borran explícitamente (además de la cascada de la FK) para no depender
+  /// de `pragma foreign_keys`. `secure_delete` sobrescribe las páginas.
+  Future<void> eliminarMiembro(String id) => _db.transaction(() async {
+    await (_db.delete(
+      _db.contactosEmergencia,
+    )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(
+      _db.perfilesBusqueda,
+    )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(_db.familiaMiembros)..where((t) => t.id.equals(id))).go();
+  });
 
   // ---- contactos ---------------------------------------------------------
 
@@ -78,6 +98,39 @@ class FamiliaRepository {
     return q.get();
   }
 
+  /// [miembroId] nulo = contactos de todo el hogar.
+  Stream<List<ContactoEmergencia>> vigilarContactos({String? miembroId}) {
+    final q = _db.select(_db.contactosEmergencia)
+      ..where(
+        (t) => miembroId == null
+            ? t.miembroId.isNull()
+            : t.miembroId.equals(miembroId),
+      )
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.prioridad),
+        (t) => OrderingTerm.asc(t.creadoEn),
+      ]);
+    return q.watch();
+  }
+
+  Future<void> actualizarContacto(ContactoEmergencia c) async {
+    final tel = _telefono(c.telefono);
+    if (c.nombre.trim().isEmpty) {
+      throw ArgumentError('El nombre es obligatorio');
+    }
+    await _db
+        .update(_db.contactosEmergencia)
+        .replace(c.copyWith(nombre: c.nombre.trim(), telefono: tel));
+  }
+
+  static String _telefono(String telefono) {
+    final tel = telefono.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\+?\d{3,15}$').hasMatch(tel)) {
+      throw ArgumentError('Teléfono inválido');
+    }
+    return tel;
+  }
+
   Future<String> agregarContacto({
     String? miembroId,
     required String nombre,
@@ -85,10 +138,8 @@ class FamiliaRepository {
     String? relacion,
     int prioridad = 1,
   }) async {
-    final tel = telefono.replaceAll(RegExp(r'[\s-]'), '');
-    if (!RegExp(r'^\+?\d{3,15}$').hasMatch(tel)) {
-      throw ArgumentError('Teléfono inválido');
-    }
+    final tel = _telefono(telefono);
+    if (nombre.trim().isEmpty) throw ArgumentError('El nombre es obligatorio');
     final id = _uuid.v4();
     await _db
         .into(_db.contactosEmergencia)

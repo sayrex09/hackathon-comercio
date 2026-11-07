@@ -1,0 +1,276 @@
+"use client";
+
+import * as React from "react";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
+import { kvGet, kvSet } from "@/lib/db";
+import { pedirGPS, UBICACION_DEMO, type Ubicacion } from "@/lib/geo";
+import { contarPendientes, emergenciaActivaEn, recursosEmergencia, sincronizar, type Emergencia } from "@/lib/publicaciones";
+import type { Tipo } from "@/lib/tipos";
+
+export interface Perfil {
+  id: string;
+  nombre: string;
+  avatar_url: string | null;
+  telefono: string | null;
+  rol: "vecino" | "moderador";
+  verificado: boolean;
+}
+
+export type EstadoUbicacion = "cargando" | "gps" | "guardada" | "demo" | "denegada";
+
+export interface AppState {
+  // sesión
+  session: Session | null;
+  perfil: Perfil | null;
+  cargandoSesion: boolean;
+  recargarPerfil: () => Promise<void>;
+  // ubicación
+  ubicacion: Ubicacion;
+  estadoUbicacion: EstadoUbicacion;
+  actualizarUbicacion: () => Promise<void>;
+  fijarUbicacion: (u: Ubicacion, estado?: EstadoUbicacion) => Promise<void>;
+  radio_m: number;
+  setRadio: (m: number) => void;
+  // red
+  online: boolean;
+  pendientes: number;
+  sincronizarAhora: () => Promise<void>;
+  // emergencia
+  emergencia: Emergencia | null;
+  modoEmergencia: boolean;
+  revisarEmergencia: () => Promise<void>;
+  // publicar
+  publicarAbierto: boolean;
+  /** cambia en cada apertura → remonta el formulario limpio */
+  publicarVersion: number;
+  tipoPreseleccionado: Tipo | null;
+  abrirPublicar: (tipo?: Tipo) => void;
+  cerrarPublicar: () => void;
+  // versión de datos (para refrescar listas tras publicar/sincronizar)
+  version: number;
+  bump: () => void;
+}
+
+const Ctx = React.createContext<AppState | null>(null);
+
+export function useApp(): AppState {
+  const c = React.useContext(Ctx);
+  if (!c) throw new Error("useApp debe usarse dentro de <AppProvider>");
+  return c;
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [session, setSession] = React.useState<Session | null>(null);
+  const [perfil, setPerfil] = React.useState<Perfil | null>(null);
+  const [cargandoSesion, setCargandoSesion] = React.useState(true);
+
+  const [ubicacion, setUbicacion] = React.useState<Ubicacion>(UBICACION_DEMO);
+  const [estadoUbicacion, setEstadoUbicacion] = React.useState<EstadoUbicacion>("cargando");
+  const [radio_m, setRadioState] = React.useState(1000);
+
+  const [online, setOnline] = React.useState(true);
+  const [pendientes, setPendientes] = React.useState(0);
+
+  const [emergencia, setEmergencia] = React.useState<Emergencia | null>(null);
+
+  const [publicarAbierto, setPublicarAbierto] = React.useState(false);
+  const [publicarVersion, setPublicarVersion] = React.useState(0);
+  const [tipoPreseleccionado, setTipoPre] = React.useState<Tipo | null>(null);
+
+  const [version, setVersion] = React.useState(0);
+  const bump = React.useCallback(() => setVersion((v) => v + 1), []);
+
+  // ---------------- sesión (anónima automática)
+  const recargarPerfil = React.useCallback(async () => {
+    const { data: s } = await supabase().auth.getSession();
+    const uid = s.session?.user.id;
+    if (!uid) {
+      setPerfil(null);
+      return;
+    }
+    const { data } = await supabase().from("perfiles").select("id, nombre, avatar_url, telefono, rol, verificado").eq("id", uid).maybeSingle();
+    if (data) {
+      setPerfil(data as Perfil);
+      await kvSet("perfil", data);
+    } else {
+      const cache = await kvGet<Perfil>("perfil");
+      if (cache && cache.id === uid) setPerfil(cache);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    let activo = true;
+    const sb = supabase();
+    (async () => {
+      try {
+        const { data } = await sb.auth.getSession();
+        let ses = data.session;
+        if (!ses && navigator.onLine) {
+          const { data: anon, error } = await sb.auth.signInAnonymously();
+          if (error) console.warn("No se pudo crear sesión anónima", error.message);
+          ses = anon?.session ?? null;
+        }
+        if (!activo) return;
+        setSession(ses);
+        await recargarPerfil();
+      } finally {
+        if (activo) setCargandoSesion(false);
+      }
+    })();
+    const { data: sub } = sb.auth.onAuthStateChange((_ev, ses) => {
+      setSession(ses);
+      recargarPerfil();
+    });
+    return () => {
+      activo = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [recargarPerfil]);
+
+  // ---------------- ubicación
+  const fijarUbicacion = React.useCallback(async (u: Ubicacion, estado: EstadoUbicacion = "gps") => {
+    setUbicacion(u);
+    setEstadoUbicacion(estado);
+    await kvSet("ubicacion", { ...u, estado, en: Date.now() });
+  }, []);
+
+  const actualizarUbicacion = React.useCallback(async () => {
+    try {
+      const u = await pedirGPS();
+      await fijarUbicacion(u, "gps");
+    } catch {
+      const guardada = await kvGet<Ubicacion & { estado: EstadoUbicacion }>("ubicacion");
+      if (guardada) {
+        setUbicacion({ lat: guardada.lat, lng: guardada.lng });
+        setEstadoUbicacion(guardada.estado === "gps" ? "guardada" : guardada.estado);
+      } else {
+        setUbicacion(UBICACION_DEMO);
+        setEstadoUbicacion("denegada");
+      }
+    }
+  }, [fijarUbicacion]);
+
+  React.useEffect(() => {
+    (async () => {
+      const guardada = await kvGet<Ubicacion & { estado: EstadoUbicacion }>("ubicacion");
+      if (guardada) {
+        setUbicacion({ lat: guardada.lat, lng: guardada.lng });
+        setEstadoUbicacion(guardada.estado === "gps" ? "guardada" : guardada.estado);
+      }
+      const r = await kvGet<number>("radio_m");
+      if (r) setRadioState(r);
+      // el GPS solo se pide si ya se completó el tutorial (ahí se pide permiso)
+      const tutorial = await kvGet<boolean>("tutorial_visto");
+      if (tutorial) await actualizarUbicacion();
+      else if (!guardada) setEstadoUbicacion("demo");
+    })();
+  }, [actualizarUbicacion]);
+
+  const setRadio = React.useCallback((m: number) => {
+    setRadioState(m);
+    kvSet("radio_m", m);
+  }, []);
+
+  // ---------------- red + sincronización
+  const refrescarPendientes = React.useCallback(async () => setPendientes(await contarPendientes()), []);
+
+  const sincronizarAhora = React.useCallback(async () => {
+    const r = await sincronizar();
+    await refrescarPendientes();
+    if (r.enviadas > 0) bump();
+  }, [refrescarPendientes, bump]);
+
+  React.useEffect(() => {
+    setOnline(navigator.onLine);
+    refrescarPendientes();
+    const on = () => {
+      setOnline(true);
+      sincronizarAhora();
+    };
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    const t = setInterval(() => {
+      refrescarPendientes();
+      if (navigator.onLine) sincronizarAhora();
+    }, 30000);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+      clearInterval(t);
+    };
+  }, [refrescarPendientes, sincronizarAhora]);
+
+  // sincroniza en cuanto haya sesión
+  React.useEffect(() => {
+    if (session) sincronizarAhora();
+  }, [session, sincronizarAhora]);
+
+  // ---------------- emergencia (consulta + realtime)
+  const revisarEmergencia = React.useCallback(async () => {
+    try {
+      const { emergencia: e } = await emergenciaActivaEn(ubicacion);
+      setEmergencia(e);
+    } catch (e) {
+      console.warn("emergencia", e);
+    }
+  }, [ubicacion]);
+
+  React.useEffect(() => {
+    if (estadoUbicacion === "cargando") return;
+    revisarEmergencia();
+    // precarga del directorio de emergencia para uso offline
+    recursosEmergencia(ubicacion).catch(() => {});
+  }, [estadoUbicacion, ubicacion, revisarEmergencia]);
+
+  React.useEffect(() => {
+    if (!session) return;
+    const canal = supabase()
+      .channel("emergencias")
+      .on("postgres_changes", { event: "*", schema: "public", table: "emergencias" }, () => revisarEmergencia())
+      .subscribe();
+    return () => {
+      supabase().removeChannel(canal);
+    };
+  }, [session, revisarEmergencia]);
+
+  // ---------------- publicar
+  const abrirPublicar = React.useCallback((tipo?: Tipo) => {
+    setTipoPre(tipo ?? null);
+    setPublicarVersion((v) => v + 1);
+    setPublicarAbierto(true);
+  }, []);
+  const cerrarPublicar = React.useCallback(() => setPublicarAbierto(false), []);
+
+  const value = React.useMemo<AppState>(
+    () => ({
+      session,
+      perfil,
+      cargandoSesion,
+      recargarPerfil,
+      ubicacion,
+      estadoUbicacion,
+      actualizarUbicacion,
+      fijarUbicacion,
+      radio_m,
+      setRadio,
+      online,
+      pendientes,
+      sincronizarAhora,
+      emergencia,
+      modoEmergencia: !!emergencia,
+      revisarEmergencia,
+      publicarAbierto,
+      publicarVersion,
+      tipoPreseleccionado,
+      abrirPublicar,
+      cerrarPublicar,
+      version,
+      bump,
+    }),
+    [session, perfil, cargandoSesion, recargarPerfil, ubicacion, estadoUbicacion, actualizarUbicacion, fijarUbicacion, radio_m, setRadio, online, pendientes, sincronizarAhora, emergencia, revisarEmergencia, publicarAbierto, publicarVersion, tipoPreseleccionado, abrirPublicar, cerrarPublicar, version, bump],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

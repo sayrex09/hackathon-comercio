@@ -4176,6 +4176,958 @@ class SyncEstadoCompanion extends UpdateCompanion<SyncEstadoFila> {
   }
 }
 
+class $MensajesNearbyTable extends MensajesNearby
+    with TableInfo<$MensajesNearbyTable, MensajeNearbyFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MensajesNearbyTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _direccionMeta = const VerificationMeta(
+    'direccion',
+  );
+  @override
+  late final GeneratedColumn<String> direccion = GeneratedColumn<String>(
+    'direccion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dispositivoOrigenMeta = const VerificationMeta(
+    'dispositivoOrigen',
+  );
+  @override
+  late final GeneratedColumn<String> dispositivoOrigen =
+      GeneratedColumn<String>(
+        'dispositivo_origen',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _datosMeta = const VerificationMeta('datos');
+  @override
+  late final GeneratedColumn<String> datos = GeneratedColumn<String>(
+    'datos',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reporteSosIdMeta = const VerificationMeta(
+    'reporteSosId',
+  );
+  @override
+  late final GeneratedColumn<String> reporteSosId = GeneratedColumn<String>(
+    'reporte_sos_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiraEnMeta = const VerificationMeta(
+    'expiraEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiraEn = GeneratedColumn<DateTime>(
+    'expira_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _recibidoEnMeta = const VerificationMeta(
+    'recibidoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recibidoEn = GeneratedColumn<DateTime>(
+    'recibido_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    direccion,
+    tipo,
+    dispositivoOrigen,
+    datos,
+    reporteSosId,
+    creadoEn,
+    expiraEn,
+    recibidoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'mensajes_nearby';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MensajeNearbyFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('direccion')) {
+      context.handle(
+        _direccionMeta,
+        direccion.isAcceptableOrUnknown(data['direccion']!, _direccionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_direccionMeta);
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('dispositivo_origen')) {
+      context.handle(
+        _dispositivoOrigenMeta,
+        dispositivoOrigen.isAcceptableOrUnknown(
+          data['dispositivo_origen']!,
+          _dispositivoOrigenMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispositivoOrigenMeta);
+    }
+    if (data.containsKey('datos')) {
+      context.handle(
+        _datosMeta,
+        datos.isAcceptableOrUnknown(data['datos']!, _datosMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_datosMeta);
+    }
+    if (data.containsKey('reporte_sos_id')) {
+      context.handle(
+        _reporteSosIdMeta,
+        reporteSosId.isAcceptableOrUnknown(
+          data['reporte_sos_id']!,
+          _reporteSosIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    if (data.containsKey('expira_en')) {
+      context.handle(
+        _expiraEnMeta,
+        expiraEn.isAcceptableOrUnknown(data['expira_en']!, _expiraEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiraEnMeta);
+    }
+    if (data.containsKey('recibido_en')) {
+      context.handle(
+        _recibidoEnMeta,
+        recibidoEn.isAcceptableOrUnknown(data['recibido_en']!, _recibidoEnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MensajeNearbyFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MensajeNearbyFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      direccion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direccion'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      dispositivoOrigen: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispositivo_origen'],
+      )!,
+      datos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}datos'],
+      )!,
+      reporteSosId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reporte_sos_id'],
+      ),
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+      expiraEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expira_en'],
+      )!,
+      recibidoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recibido_en'],
+      ),
+    );
+  }
+
+  @override
+  $MensajesNearbyTable createAlias(String alias) {
+    return $MensajesNearbyTable(attachedDatabase, alias);
+  }
+}
+
+class MensajeNearbyFila extends DataClass
+    implements Insertable<MensajeNearbyFila> {
+  final String id;
+  final String direccion;
+  final String tipo;
+
+  /// Id aleatorio del teléfono de origen (no es el usuario de Supabase).
+  final String dispositivoOrigen;
+  final String datos;
+  final String? reporteSosId;
+  final DateTime creadoEn;
+  final DateTime expiraEn;
+  final DateTime? recibidoEn;
+  const MensajeNearbyFila({
+    required this.id,
+    required this.direccion,
+    required this.tipo,
+    required this.dispositivoOrigen,
+    required this.datos,
+    this.reporteSosId,
+    required this.creadoEn,
+    required this.expiraEn,
+    this.recibidoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['direccion'] = Variable<String>(direccion);
+    map['tipo'] = Variable<String>(tipo);
+    map['dispositivo_origen'] = Variable<String>(dispositivoOrigen);
+    map['datos'] = Variable<String>(datos);
+    if (!nullToAbsent || reporteSosId != null) {
+      map['reporte_sos_id'] = Variable<String>(reporteSosId);
+    }
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    map['expira_en'] = Variable<DateTime>(expiraEn);
+    if (!nullToAbsent || recibidoEn != null) {
+      map['recibido_en'] = Variable<DateTime>(recibidoEn);
+    }
+    return map;
+  }
+
+  MensajesNearbyCompanion toCompanion(bool nullToAbsent) {
+    return MensajesNearbyCompanion(
+      id: Value(id),
+      direccion: Value(direccion),
+      tipo: Value(tipo),
+      dispositivoOrigen: Value(dispositivoOrigen),
+      datos: Value(datos),
+      reporteSosId: reporteSosId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reporteSosId),
+      creadoEn: Value(creadoEn),
+      expiraEn: Value(expiraEn),
+      recibidoEn: recibidoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recibidoEn),
+    );
+  }
+
+  factory MensajeNearbyFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MensajeNearbyFila(
+      id: serializer.fromJson<String>(json['id']),
+      direccion: serializer.fromJson<String>(json['direccion']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      dispositivoOrigen: serializer.fromJson<String>(json['dispositivoOrigen']),
+      datos: serializer.fromJson<String>(json['datos']),
+      reporteSosId: serializer.fromJson<String?>(json['reporteSosId']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+      expiraEn: serializer.fromJson<DateTime>(json['expiraEn']),
+      recibidoEn: serializer.fromJson<DateTime?>(json['recibidoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'direccion': serializer.toJson<String>(direccion),
+      'tipo': serializer.toJson<String>(tipo),
+      'dispositivoOrigen': serializer.toJson<String>(dispositivoOrigen),
+      'datos': serializer.toJson<String>(datos),
+      'reporteSosId': serializer.toJson<String?>(reporteSosId),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+      'expiraEn': serializer.toJson<DateTime>(expiraEn),
+      'recibidoEn': serializer.toJson<DateTime?>(recibidoEn),
+    };
+  }
+
+  MensajeNearbyFila copyWith({
+    String? id,
+    String? direccion,
+    String? tipo,
+    String? dispositivoOrigen,
+    String? datos,
+    Value<String?> reporteSosId = const Value.absent(),
+    DateTime? creadoEn,
+    DateTime? expiraEn,
+    Value<DateTime?> recibidoEn = const Value.absent(),
+  }) => MensajeNearbyFila(
+    id: id ?? this.id,
+    direccion: direccion ?? this.direccion,
+    tipo: tipo ?? this.tipo,
+    dispositivoOrigen: dispositivoOrigen ?? this.dispositivoOrigen,
+    datos: datos ?? this.datos,
+    reporteSosId: reporteSosId.present ? reporteSosId.value : this.reporteSosId,
+    creadoEn: creadoEn ?? this.creadoEn,
+    expiraEn: expiraEn ?? this.expiraEn,
+    recibidoEn: recibidoEn.present ? recibidoEn.value : this.recibidoEn,
+  );
+  MensajeNearbyFila copyWithCompanion(MensajesNearbyCompanion data) {
+    return MensajeNearbyFila(
+      id: data.id.present ? data.id.value : this.id,
+      direccion: data.direccion.present ? data.direccion.value : this.direccion,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      dispositivoOrigen: data.dispositivoOrigen.present
+          ? data.dispositivoOrigen.value
+          : this.dispositivoOrigen,
+      datos: data.datos.present ? data.datos.value : this.datos,
+      reporteSosId: data.reporteSosId.present
+          ? data.reporteSosId.value
+          : this.reporteSosId,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+      expiraEn: data.expiraEn.present ? data.expiraEn.value : this.expiraEn,
+      recibidoEn: data.recibidoEn.present
+          ? data.recibidoEn.value
+          : this.recibidoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajeNearbyFila(')
+          ..write('id: $id, ')
+          ..write('direccion: $direccion, ')
+          ..write('tipo: $tipo, ')
+          ..write('dispositivoOrigen: $dispositivoOrigen, ')
+          ..write('datos: $datos, ')
+          ..write('reporteSosId: $reporteSosId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('recibidoEn: $recibidoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    direccion,
+    tipo,
+    dispositivoOrigen,
+    datos,
+    reporteSosId,
+    creadoEn,
+    expiraEn,
+    recibidoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MensajeNearbyFila &&
+          other.id == this.id &&
+          other.direccion == this.direccion &&
+          other.tipo == this.tipo &&
+          other.dispositivoOrigen == this.dispositivoOrigen &&
+          other.datos == this.datos &&
+          other.reporteSosId == this.reporteSosId &&
+          other.creadoEn == this.creadoEn &&
+          other.expiraEn == this.expiraEn &&
+          other.recibidoEn == this.recibidoEn);
+}
+
+class MensajesNearbyCompanion extends UpdateCompanion<MensajeNearbyFila> {
+  final Value<String> id;
+  final Value<String> direccion;
+  final Value<String> tipo;
+  final Value<String> dispositivoOrigen;
+  final Value<String> datos;
+  final Value<String?> reporteSosId;
+  final Value<DateTime> creadoEn;
+  final Value<DateTime> expiraEn;
+  final Value<DateTime?> recibidoEn;
+  final Value<int> rowid;
+  const MensajesNearbyCompanion({
+    this.id = const Value.absent(),
+    this.direccion = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.dispositivoOrigen = const Value.absent(),
+    this.datos = const Value.absent(),
+    this.reporteSosId = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.expiraEn = const Value.absent(),
+    this.recibidoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MensajesNearbyCompanion.insert({
+    required String id,
+    required String direccion,
+    required String tipo,
+    required String dispositivoOrigen,
+    required String datos,
+    this.reporteSosId = const Value.absent(),
+    required DateTime creadoEn,
+    required DateTime expiraEn,
+    this.recibidoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       direccion = Value(direccion),
+       tipo = Value(tipo),
+       dispositivoOrigen = Value(dispositivoOrigen),
+       datos = Value(datos),
+       creadoEn = Value(creadoEn),
+       expiraEn = Value(expiraEn);
+  static Insertable<MensajeNearbyFila> custom({
+    Expression<String>? id,
+    Expression<String>? direccion,
+    Expression<String>? tipo,
+    Expression<String>? dispositivoOrigen,
+    Expression<String>? datos,
+    Expression<String>? reporteSosId,
+    Expression<DateTime>? creadoEn,
+    Expression<DateTime>? expiraEn,
+    Expression<DateTime>? recibidoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (direccion != null) 'direccion': direccion,
+      if (tipo != null) 'tipo': tipo,
+      if (dispositivoOrigen != null) 'dispositivo_origen': dispositivoOrigen,
+      if (datos != null) 'datos': datos,
+      if (reporteSosId != null) 'reporte_sos_id': reporteSosId,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (expiraEn != null) 'expira_en': expiraEn,
+      if (recibidoEn != null) 'recibido_en': recibidoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MensajesNearbyCompanion copyWith({
+    Value<String>? id,
+    Value<String>? direccion,
+    Value<String>? tipo,
+    Value<String>? dispositivoOrigen,
+    Value<String>? datos,
+    Value<String?>? reporteSosId,
+    Value<DateTime>? creadoEn,
+    Value<DateTime>? expiraEn,
+    Value<DateTime?>? recibidoEn,
+    Value<int>? rowid,
+  }) {
+    return MensajesNearbyCompanion(
+      id: id ?? this.id,
+      direccion: direccion ?? this.direccion,
+      tipo: tipo ?? this.tipo,
+      dispositivoOrigen: dispositivoOrigen ?? this.dispositivoOrigen,
+      datos: datos ?? this.datos,
+      reporteSosId: reporteSosId ?? this.reporteSosId,
+      creadoEn: creadoEn ?? this.creadoEn,
+      expiraEn: expiraEn ?? this.expiraEn,
+      recibidoEn: recibidoEn ?? this.recibidoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (direccion.present) {
+      map['direccion'] = Variable<String>(direccion.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (dispositivoOrigen.present) {
+      map['dispositivo_origen'] = Variable<String>(dispositivoOrigen.value);
+    }
+    if (datos.present) {
+      map['datos'] = Variable<String>(datos.value);
+    }
+    if (reporteSosId.present) {
+      map['reporte_sos_id'] = Variable<String>(reporteSosId.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (expiraEn.present) {
+      map['expira_en'] = Variable<DateTime>(expiraEn.value);
+    }
+    if (recibidoEn.present) {
+      map['recibido_en'] = Variable<DateTime>(recibidoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajesNearbyCompanion(')
+          ..write('id: $id, ')
+          ..write('direccion: $direccion, ')
+          ..write('tipo: $tipo, ')
+          ..write('dispositivoOrigen: $dispositivoOrigen, ')
+          ..write('datos: $datos, ')
+          ..write('reporteSosId: $reporteSosId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('recibidoEn: $recibidoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EntregasNearbyTable extends EntregasNearby
+    with TableInfo<$EntregasNearbyTable, EntregaNearbyFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntregasNearbyTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _mensajeIdMeta = const VerificationMeta(
+    'mensajeId',
+  );
+  @override
+  late final GeneratedColumn<String> mensajeId = GeneratedColumn<String>(
+    'mensaje_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dispositivoMeta = const VerificationMeta(
+    'dispositivo',
+  );
+  @override
+  late final GeneratedColumn<String> dispositivo = GeneratedColumn<String>(
+    'dispositivo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intentosMeta = const VerificationMeta(
+    'intentos',
+  );
+  @override
+  late final GeneratedColumn<int> intentos = GeneratedColumn<int>(
+    'intentos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _actualizadoEnMeta = const VerificationMeta(
+    'actualizadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizadoEn =
+      GeneratedColumn<DateTime>(
+        'actualizado_en',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    mensajeId,
+    dispositivo,
+    estado,
+    intentos,
+    actualizadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entregas_nearby';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntregaNearbyFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('mensaje_id')) {
+      context.handle(
+        _mensajeIdMeta,
+        mensajeId.isAcceptableOrUnknown(data['mensaje_id']!, _mensajeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mensajeIdMeta);
+    }
+    if (data.containsKey('dispositivo')) {
+      context.handle(
+        _dispositivoMeta,
+        dispositivo.isAcceptableOrUnknown(
+          data['dispositivo']!,
+          _dispositivoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispositivoMeta);
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_estadoMeta);
+    }
+    if (data.containsKey('intentos')) {
+      context.handle(
+        _intentosMeta,
+        intentos.isAcceptableOrUnknown(data['intentos']!, _intentosMeta),
+      );
+    }
+    if (data.containsKey('actualizado_en')) {
+      context.handle(
+        _actualizadoEnMeta,
+        actualizadoEn.isAcceptableOrUnknown(
+          data['actualizado_en']!,
+          _actualizadoEnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualizadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {mensajeId, dispositivo};
+  @override
+  EntregaNearbyFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntregaNearbyFila(
+      mensajeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mensaje_id'],
+      )!,
+      dispositivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispositivo'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      intentos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intentos'],
+      )!,
+      actualizadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $EntregasNearbyTable createAlias(String alias) {
+    return $EntregasNearbyTable(attachedDatabase, alias);
+  }
+}
+
+class EntregaNearbyFila extends DataClass
+    implements Insertable<EntregaNearbyFila> {
+  final String mensajeId;
+  final String dispositivo;
+
+  /// pendiente | enviado | confirmado | rechazado
+  final String estado;
+  final int intentos;
+  final DateTime actualizadoEn;
+  const EntregaNearbyFila({
+    required this.mensajeId,
+    required this.dispositivo,
+    required this.estado,
+    required this.intentos,
+    required this.actualizadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['mensaje_id'] = Variable<String>(mensajeId);
+    map['dispositivo'] = Variable<String>(dispositivo);
+    map['estado'] = Variable<String>(estado);
+    map['intentos'] = Variable<int>(intentos);
+    map['actualizado_en'] = Variable<DateTime>(actualizadoEn);
+    return map;
+  }
+
+  EntregasNearbyCompanion toCompanion(bool nullToAbsent) {
+    return EntregasNearbyCompanion(
+      mensajeId: Value(mensajeId),
+      dispositivo: Value(dispositivo),
+      estado: Value(estado),
+      intentos: Value(intentos),
+      actualizadoEn: Value(actualizadoEn),
+    );
+  }
+
+  factory EntregaNearbyFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntregaNearbyFila(
+      mensajeId: serializer.fromJson<String>(json['mensajeId']),
+      dispositivo: serializer.fromJson<String>(json['dispositivo']),
+      estado: serializer.fromJson<String>(json['estado']),
+      intentos: serializer.fromJson<int>(json['intentos']),
+      actualizadoEn: serializer.fromJson<DateTime>(json['actualizadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'mensajeId': serializer.toJson<String>(mensajeId),
+      'dispositivo': serializer.toJson<String>(dispositivo),
+      'estado': serializer.toJson<String>(estado),
+      'intentos': serializer.toJson<int>(intentos),
+      'actualizadoEn': serializer.toJson<DateTime>(actualizadoEn),
+    };
+  }
+
+  EntregaNearbyFila copyWith({
+    String? mensajeId,
+    String? dispositivo,
+    String? estado,
+    int? intentos,
+    DateTime? actualizadoEn,
+  }) => EntregaNearbyFila(
+    mensajeId: mensajeId ?? this.mensajeId,
+    dispositivo: dispositivo ?? this.dispositivo,
+    estado: estado ?? this.estado,
+    intentos: intentos ?? this.intentos,
+    actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+  );
+  EntregaNearbyFila copyWithCompanion(EntregasNearbyCompanion data) {
+    return EntregaNearbyFila(
+      mensajeId: data.mensajeId.present ? data.mensajeId.value : this.mensajeId,
+      dispositivo: data.dispositivo.present
+          ? data.dispositivo.value
+          : this.dispositivo,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      intentos: data.intentos.present ? data.intentos.value : this.intentos,
+      actualizadoEn: data.actualizadoEn.present
+          ? data.actualizadoEn.value
+          : this.actualizadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntregaNearbyFila(')
+          ..write('mensajeId: $mensajeId, ')
+          ..write('dispositivo: $dispositivo, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('actualizadoEn: $actualizadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(mensajeId, dispositivo, estado, intentos, actualizadoEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntregaNearbyFila &&
+          other.mensajeId == this.mensajeId &&
+          other.dispositivo == this.dispositivo &&
+          other.estado == this.estado &&
+          other.intentos == this.intentos &&
+          other.actualizadoEn == this.actualizadoEn);
+}
+
+class EntregasNearbyCompanion extends UpdateCompanion<EntregaNearbyFila> {
+  final Value<String> mensajeId;
+  final Value<String> dispositivo;
+  final Value<String> estado;
+  final Value<int> intentos;
+  final Value<DateTime> actualizadoEn;
+  final Value<int> rowid;
+  const EntregasNearbyCompanion({
+    this.mensajeId = const Value.absent(),
+    this.dispositivo = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.actualizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EntregasNearbyCompanion.insert({
+    required String mensajeId,
+    required String dispositivo,
+    required String estado,
+    this.intentos = const Value.absent(),
+    required DateTime actualizadoEn,
+    this.rowid = const Value.absent(),
+  }) : mensajeId = Value(mensajeId),
+       dispositivo = Value(dispositivo),
+       estado = Value(estado),
+       actualizadoEn = Value(actualizadoEn);
+  static Insertable<EntregaNearbyFila> custom({
+    Expression<String>? mensajeId,
+    Expression<String>? dispositivo,
+    Expression<String>? estado,
+    Expression<int>? intentos,
+    Expression<DateTime>? actualizadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (mensajeId != null) 'mensaje_id': mensajeId,
+      if (dispositivo != null) 'dispositivo': dispositivo,
+      if (estado != null) 'estado': estado,
+      if (intentos != null) 'intentos': intentos,
+      if (actualizadoEn != null) 'actualizado_en': actualizadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EntregasNearbyCompanion copyWith({
+    Value<String>? mensajeId,
+    Value<String>? dispositivo,
+    Value<String>? estado,
+    Value<int>? intentos,
+    Value<DateTime>? actualizadoEn,
+    Value<int>? rowid,
+  }) {
+    return EntregasNearbyCompanion(
+      mensajeId: mensajeId ?? this.mensajeId,
+      dispositivo: dispositivo ?? this.dispositivo,
+      estado: estado ?? this.estado,
+      intentos: intentos ?? this.intentos,
+      actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (mensajeId.present) {
+      map['mensaje_id'] = Variable<String>(mensajeId.value);
+    }
+    if (dispositivo.present) {
+      map['dispositivo'] = Variable<String>(dispositivo.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (intentos.present) {
+      map['intentos'] = Variable<int>(intentos.value);
+    }
+    if (actualizadoEn.present) {
+      map['actualizado_en'] = Variable<DateTime>(actualizadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntregasNearbyCompanion(')
+          ..write('mensajeId: $mensajeId, ')
+          ..write('dispositivo: $dispositivo, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AyniDatabase extends GeneratedDatabase {
   _$AyniDatabase(QueryExecutor e) : super(e);
   $AyniDatabaseManager get managers => $AyniDatabaseManager(this);
@@ -4187,6 +5139,8 @@ abstract class _$AyniDatabase extends GeneratedDatabase {
   late final $AccionesPendientesTable accionesPendientes =
       $AccionesPendientesTable(this);
   late final $SyncEstadoTable syncEstado = $SyncEstadoTable(this);
+  late final $MensajesNearbyTable mensajesNearby = $MensajesNearbyTable(this);
+  late final $EntregasNearbyTable entregasNearby = $EntregasNearbyTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4198,6 +5152,8 @@ abstract class _$AyniDatabase extends GeneratedDatabase {
     outbox,
     accionesPendientes,
     syncEstado,
+    mensajesNearby,
+    entregasNearby,
   ];
 }
 
@@ -6254,6 +7210,522 @@ typedef $$SyncEstadoTableProcessedTableManager =
       SyncEstadoFila,
       PrefetchHooks Function()
     >;
+typedef $$MensajesNearbyTableCreateCompanionBuilder =
+    MensajesNearbyCompanion Function({
+      required String id,
+      required String direccion,
+      required String tipo,
+      required String dispositivoOrigen,
+      required String datos,
+      Value<String?> reporteSosId,
+      required DateTime creadoEn,
+      required DateTime expiraEn,
+      Value<DateTime?> recibidoEn,
+      Value<int> rowid,
+    });
+typedef $$MensajesNearbyTableUpdateCompanionBuilder =
+    MensajesNearbyCompanion Function({
+      Value<String> id,
+      Value<String> direccion,
+      Value<String> tipo,
+      Value<String> dispositivoOrigen,
+      Value<String> datos,
+      Value<String?> reporteSosId,
+      Value<DateTime> creadoEn,
+      Value<DateTime> expiraEn,
+      Value<DateTime?> recibidoEn,
+      Value<int> rowid,
+    });
+
+class $$MensajesNearbyTableFilterComposer
+    extends Composer<_$AyniDatabase, $MensajesNearbyTable> {
+  $$MensajesNearbyTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dispositivoOrigen => $composableBuilder(
+    column: $table.dispositivoOrigen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get datos => $composableBuilder(
+    column: $table.datos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reporteSosId => $composableBuilder(
+    column: $table.reporteSosId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MensajesNearbyTableOrderingComposer
+    extends Composer<_$AyniDatabase, $MensajesNearbyTable> {
+  $$MensajesNearbyTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dispositivoOrigen => $composableBuilder(
+    column: $table.dispositivoOrigen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get datos => $composableBuilder(
+    column: $table.datos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reporteSosId => $composableBuilder(
+    column: $table.reporteSosId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MensajesNearbyTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $MensajesNearbyTable> {
+  $$MensajesNearbyTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get direccion =>
+      $composableBuilder(column: $table.direccion, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get dispositivoOrigen => $composableBuilder(
+    column: $table.dispositivoOrigen,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get datos =>
+      $composableBuilder(column: $table.datos, builder: (column) => column);
+
+  GeneratedColumn<String> get reporteSosId => $composableBuilder(
+    column: $table.reporteSosId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiraEn =>
+      $composableBuilder(column: $table.expiraEn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$MensajesNearbyTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $MensajesNearbyTable,
+          MensajeNearbyFila,
+          $$MensajesNearbyTableFilterComposer,
+          $$MensajesNearbyTableOrderingComposer,
+          $$MensajesNearbyTableAnnotationComposer,
+          $$MensajesNearbyTableCreateCompanionBuilder,
+          $$MensajesNearbyTableUpdateCompanionBuilder,
+          (
+            MensajeNearbyFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $MensajesNearbyTable,
+              MensajeNearbyFila
+            >,
+          ),
+          MensajeNearbyFila,
+          PrefetchHooks Function()
+        > {
+  $$MensajesNearbyTableTableManager(
+    _$AyniDatabase db,
+    $MensajesNearbyTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MensajesNearbyTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MensajesNearbyTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MensajesNearbyTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> direccion = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> dispositivoOrigen = const Value.absent(),
+                Value<String> datos = const Value.absent(),
+                Value<String?> reporteSosId = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<DateTime> expiraEn = const Value.absent(),
+                Value<DateTime?> recibidoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesNearbyCompanion(
+                id: id,
+                direccion: direccion,
+                tipo: tipo,
+                dispositivoOrigen: dispositivoOrigen,
+                datos: datos,
+                reporteSosId: reporteSosId,
+                creadoEn: creadoEn,
+                expiraEn: expiraEn,
+                recibidoEn: recibidoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String direccion,
+                required String tipo,
+                required String dispositivoOrigen,
+                required String datos,
+                Value<String?> reporteSosId = const Value.absent(),
+                required DateTime creadoEn,
+                required DateTime expiraEn,
+                Value<DateTime?> recibidoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesNearbyCompanion.insert(
+                id: id,
+                direccion: direccion,
+                tipo: tipo,
+                dispositivoOrigen: dispositivoOrigen,
+                datos: datos,
+                reporteSosId: reporteSosId,
+                creadoEn: creadoEn,
+                expiraEn: expiraEn,
+                recibidoEn: recibidoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MensajesNearbyTable, MensajeNearbyFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $MensajesNearbyTable,
+                    MensajeNearbyFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MensajesNearbyTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $MensajesNearbyTable,
+      MensajeNearbyFila,
+      $$MensajesNearbyTableFilterComposer,
+      $$MensajesNearbyTableOrderingComposer,
+      $$MensajesNearbyTableAnnotationComposer,
+      $$MensajesNearbyTableCreateCompanionBuilder,
+      $$MensajesNearbyTableUpdateCompanionBuilder,
+      (
+        MensajeNearbyFila,
+        BaseReferences<_$AyniDatabase, $MensajesNearbyTable, MensajeNearbyFila>,
+      ),
+      MensajeNearbyFila,
+      PrefetchHooks Function()
+    >;
+typedef $$EntregasNearbyTableCreateCompanionBuilder =
+    EntregasNearbyCompanion Function({
+      required String mensajeId,
+      required String dispositivo,
+      required String estado,
+      Value<int> intentos,
+      required DateTime actualizadoEn,
+      Value<int> rowid,
+    });
+typedef $$EntregasNearbyTableUpdateCompanionBuilder =
+    EntregasNearbyCompanion Function({
+      Value<String> mensajeId,
+      Value<String> dispositivo,
+      Value<String> estado,
+      Value<int> intentos,
+      Value<DateTime> actualizadoEn,
+      Value<int> rowid,
+    });
+
+class $$EntregasNearbyTableFilterComposer
+    extends Composer<_$AyniDatabase, $EntregasNearbyTable> {
+  $$EntregasNearbyTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get mensajeId => $composableBuilder(
+    column: $table.mensajeId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EntregasNearbyTableOrderingComposer
+    extends Composer<_$AyniDatabase, $EntregasNearbyTable> {
+  $$EntregasNearbyTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get mensajeId => $composableBuilder(
+    column: $table.mensajeId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EntregasNearbyTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $EntregasNearbyTable> {
+  $$EntregasNearbyTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get mensajeId =>
+      $composableBuilder(column: $table.mensajeId, builder: (column) => column);
+
+  GeneratedColumn<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<int> get intentos =>
+      $composableBuilder(column: $table.intentos, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$EntregasNearbyTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $EntregasNearbyTable,
+          EntregaNearbyFila,
+          $$EntregasNearbyTableFilterComposer,
+          $$EntregasNearbyTableOrderingComposer,
+          $$EntregasNearbyTableAnnotationComposer,
+          $$EntregasNearbyTableCreateCompanionBuilder,
+          $$EntregasNearbyTableUpdateCompanionBuilder,
+          (
+            EntregaNearbyFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $EntregasNearbyTable,
+              EntregaNearbyFila
+            >,
+          ),
+          EntregaNearbyFila,
+          PrefetchHooks Function()
+        > {
+  $$EntregasNearbyTableTableManager(
+    _$AyniDatabase db,
+    $EntregasNearbyTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntregasNearbyTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntregasNearbyTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntregasNearbyTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> mensajeId = const Value.absent(),
+                Value<String> dispositivo = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<DateTime> actualizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EntregasNearbyCompanion(
+                mensajeId: mensajeId,
+                dispositivo: dispositivo,
+                estado: estado,
+                intentos: intentos,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String mensajeId,
+                required String dispositivo,
+                required String estado,
+                Value<int> intentos = const Value.absent(),
+                required DateTime actualizadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => EntregasNearbyCompanion.insert(
+                mensajeId: mensajeId,
+                dispositivo: dispositivo,
+                estado: estado,
+                intentos: intentos,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EntregasNearbyTable, EntregaNearbyFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $EntregasNearbyTable,
+                    EntregaNearbyFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EntregasNearbyTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $EntregasNearbyTable,
+      EntregaNearbyFila,
+      $$EntregasNearbyTableFilterComposer,
+      $$EntregasNearbyTableOrderingComposer,
+      $$EntregasNearbyTableAnnotationComposer,
+      $$EntregasNearbyTableCreateCompanionBuilder,
+      $$EntregasNearbyTableUpdateCompanionBuilder,
+      (
+        EntregaNearbyFila,
+        BaseReferences<_$AyniDatabase, $EntregasNearbyTable, EntregaNearbyFila>,
+      ),
+      EntregaNearbyFila,
+      PrefetchHooks Function()
+    >;
 
 class $AyniDatabaseManager {
   final _$AyniDatabase _db;
@@ -6270,4 +7742,8 @@ class $AyniDatabaseManager {
       $$AccionesPendientesTableTableManager(_db, _db.accionesPendientes);
   $$SyncEstadoTableTableManager get syncEstado =>
       $$SyncEstadoTableTableManager(_db, _db.syncEstado);
+  $$MensajesNearbyTableTableManager get mensajesNearby =>
+      $$MensajesNearbyTableTableManager(_db, _db.mensajesNearby);
+  $$EntregasNearbyTableTableManager get entregasNearby =>
+      $$EntregasNearbyTableTableManager(_db, _db.entregasNearby);
 }

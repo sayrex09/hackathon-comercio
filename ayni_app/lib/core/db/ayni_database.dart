@@ -127,6 +127,49 @@ class AccionesPendientes extends Table {
   DateTimeColumn get creadoEn => dateTime()();
 }
 
+/// Mensajes Nearby (comunicación directa entre teléfonos, sin internet).
+///
+/// - `saliente`: SOS propio que su autor AUTORIZÓ compartir con cercanos. La
+///   fila es esa autorización; `datos` ya está minimizado (zona aproximada,
+///   sin teléfono ni fotos).
+/// - `entrante`: SOS recibido de un teléfono conectado, ya validado. Nunca se
+///   retransmite (v1 es solo directa).
+///
+/// Se borran al caducar (`expira_en`).
+@DataClassName('MensajeNearbyFila')
+class MensajesNearby extends Table {
+  TextColumn get id => text()(); // uuid del mensaje
+  TextColumn get direccion => text()(); // saliente | entrante
+  TextColumn get tipo => text()(); // sos
+  /// Id aleatorio del teléfono de origen (no es el usuario de Supabase).
+  TextColumn get dispositivoOrigen => text()();
+  TextColumn get datos => text()(); // JSON `d` validado
+  TextColumn get reporteSosId => text().nullable()(); // solo saliente
+  DateTimeColumn get creadoEn => dateTime()();
+  DateTimeColumn get expiraEn => dateTime()();
+  DateTimeColumn get recibidoEn => dateTime().nullable()(); // solo entrante
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Estado de entrega de un mensaje saliente a CADA teléfono con el que se
+/// conectó. Solo describe ese salto directo: «confirmado» significa que la
+/// app Ayni del otro teléfono lo validó y guardó, no que haya llegado a
+/// ayuda ni a nadie más.
+@DataClassName('EntregaNearbyFila')
+class EntregasNearby extends Table {
+  TextColumn get mensajeId => text()();
+  TextColumn get dispositivo => text()(); // id aleatorio del receptor
+  /// pendiente | enviado | confirmado | rechazado
+  TextColumn get estado => text()();
+  IntColumn get intentos => integer().withDefault(const Constant(0))();
+  DateTimeColumn get actualizadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {mensajeId, dispositivo};
+}
+
 /// Estado del motor de sincronización (clave/valor): última sincronización,
 /// última conectividad comprobada, emergencia conocida, ubicación de referencia.
 @DataClassName('SyncEstadoFila')
@@ -161,6 +204,10 @@ enum DatoSync {
 
   /// Radio de búsqueda elegido (metros).
   radioBusqueda,
+
+  /// Id aleatorio (32 hex) de este teléfono para Nearby. No identifica al
+  /// usuario y no se envía a Supabase.
+  idDispositivoNearby,
 }
 
 /// Base local principal (comunidad + cola offline). Cifrada con
@@ -174,13 +221,15 @@ enum DatoSync {
     Outbox,
     AccionesPendientes,
     SyncEstado,
+    MensajesNearby,
+    EntregasNearby,
   ],
 )
 class AyniDatabase extends _$AyniDatabase {
   AyniDatabase(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -192,7 +241,19 @@ class AyniDatabase extends _$AyniDatabase {
       await customStatement(
         'create index acciones_estado_idx on acciones_pendientes (estado, proximo_intento_en)',
       );
+      await _indicesNearby();
     },
+    onUpgrade: (m, desde, hasta) async {
+      if (desde < 2) {
+        await m.createTable(mensajesNearby);
+        await m.createTable(entregasNearby);
+        await _indicesNearby();
+      }
+    },
+  );
+
+  Future<void> _indicesNearby() => customStatement(
+    'create index mensajes_nearby_expira_idx on mensajes_nearby (expira_en)',
   );
 
   // ---- sync_estado -------------------------------------------------------

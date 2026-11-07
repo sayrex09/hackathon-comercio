@@ -5,6 +5,19 @@
          (lib/core/location). Sin ACCESS_BACKGROUND_LOCATION. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+    <!-- Nearby Connections (SOS directo entre teléfonos, sin internet).
+         También los aporta el plugin nearby_connections; se declaran aquí
+         para auditarlos en un solo lugar. Los de Android 12+ no existen en
+         versiones anteriores y allí se ignoran. Ver docs/ayni-2.0/nearby.md. -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>
     <application
         android:label="Ayni"
         android:name="${applicationName}"

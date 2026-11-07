@@ -1,0 +1,6273 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'ayni_database.dart';
+
+// ignore_for_file: type=lint
+class $PublicacionesTable extends Publicaciones
+    with TableInfo<$PublicacionesTable, PublicacionLocal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PublicacionesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _clientIdMeta = const VerificationMeta(
+    'clientId',
+  );
+  @override
+  late final GeneratedColumn<String> clientId = GeneratedColumn<String>(
+    'client_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _autorIdMeta = const VerificationMeta(
+    'autorId',
+  );
+  @override
+  late final GeneratedColumn<String> autorId = GeneratedColumn<String>(
+    'autor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _autorNombreMeta = const VerificationMeta(
+    'autorNombre',
+  );
+  @override
+  late final GeneratedColumn<String> autorNombre = GeneratedColumn<String>(
+    'autor_nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('Vecino'),
+  );
+  static const VerificationMeta _autorVerificadoMeta = const VerificationMeta(
+    'autorVerificado',
+  );
+  @override
+  late final GeneratedColumn<bool> autorVerificado = GeneratedColumn<bool>(
+    'autor_verificado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("autor_verificado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoriaMeta = const VerificationMeta(
+    'categoria',
+  );
+  @override
+  late final GeneratedColumn<String> categoria = GeneratedColumn<String>(
+    'categoria',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('otro'),
+  );
+  static const VerificationMeta _tituloMeta = const VerificationMeta('titulo');
+  @override
+  late final GeneratedColumn<String> titulo = GeneratedColumn<String>(
+    'titulo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descripcionMeta = const VerificationMeta(
+    'descripcion',
+  );
+  @override
+  late final GeneratedColumn<String> descripcion = GeneratedColumn<String>(
+    'descripcion',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _precioRefMeta = const VerificationMeta(
+    'precioRef',
+  );
+  @override
+  late final GeneratedColumn<String> precioRef = GeneratedColumn<String>(
+    'precio_ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactoMeta = const VerificationMeta(
+    'contacto',
+  );
+  @override
+  late final GeneratedColumn<String> contacto = GeneratedColumn<String>(
+    'contacto',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _radioMMeta = const VerificationMeta('radioM');
+  @override
+  late final GeneratedColumn<int> radioM = GeneratedColumn<int>(
+    'radio_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1000),
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('activa'),
+  );
+  static const VerificationMeta _urgenciaMeta = const VerificationMeta(
+    'urgencia',
+  );
+  @override
+  late final GeneratedColumn<int> urgencia = GeneratedColumn<int>(
+    'urgencia',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _emergenciaIdMeta = const VerificationMeta(
+    'emergenciaId',
+  );
+  @override
+  late final GeneratedColumn<String> emergenciaId = GeneratedColumn<String>(
+    'emergencia_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _avalesMeta = const VerificationMeta('avales');
+  @override
+  late final GeneratedColumn<int> avales = GeneratedColumn<int>(
+    'avales',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _avaladoPorMiMeta = const VerificationMeta(
+    'avaladoPorMi',
+  );
+  @override
+  late final GeneratedColumn<bool> avaladoPorMi = GeneratedColumn<bool>(
+    'avalado_por_mi',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("avalado_por_mi" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _esMiaMeta = const VerificationMeta('esMia');
+  @override
+  late final GeneratedColumn<bool> esMia = GeneratedColumn<bool>(
+    'es_mia',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("es_mia" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _pendienteMeta = const VerificationMeta(
+    'pendiente',
+  );
+  @override
+  late final GeneratedColumn<bool> pendiente = GeneratedColumn<bool>(
+    'pendiente',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pendiente" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _sincronizadoEnMeta = const VerificationMeta(
+    'sincronizadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> sincronizadoEn =
+      GeneratedColumn<DateTime>(
+        'sincronizado_en',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    clientId,
+    autorId,
+    autorNombre,
+    autorVerificado,
+    tipo,
+    categoria,
+    titulo,
+    descripcion,
+    precioRef,
+    contacto,
+    lat,
+    lng,
+    radioM,
+    estado,
+    urgencia,
+    emergenciaId,
+    creadoEn,
+    avales,
+    avaladoPorMi,
+    esMia,
+    pendiente,
+    sincronizadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'publicaciones';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PublicacionLocal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('client_id')) {
+      context.handle(
+        _clientIdMeta,
+        clientId.isAcceptableOrUnknown(data['client_id']!, _clientIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clientIdMeta);
+    }
+    if (data.containsKey('autor_id')) {
+      context.handle(
+        _autorIdMeta,
+        autorId.isAcceptableOrUnknown(data['autor_id']!, _autorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_autorIdMeta);
+    }
+    if (data.containsKey('autor_nombre')) {
+      context.handle(
+        _autorNombreMeta,
+        autorNombre.isAcceptableOrUnknown(
+          data['autor_nombre']!,
+          _autorNombreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('autor_verificado')) {
+      context.handle(
+        _autorVerificadoMeta,
+        autorVerificado.isAcceptableOrUnknown(
+          data['autor_verificado']!,
+          _autorVerificadoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('categoria')) {
+      context.handle(
+        _categoriaMeta,
+        categoria.isAcceptableOrUnknown(data['categoria']!, _categoriaMeta),
+      );
+    }
+    if (data.containsKey('titulo')) {
+      context.handle(
+        _tituloMeta,
+        titulo.isAcceptableOrUnknown(data['titulo']!, _tituloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tituloMeta);
+    }
+    if (data.containsKey('descripcion')) {
+      context.handle(
+        _descripcionMeta,
+        descripcion.isAcceptableOrUnknown(
+          data['descripcion']!,
+          _descripcionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('precio_ref')) {
+      context.handle(
+        _precioRefMeta,
+        precioRef.isAcceptableOrUnknown(data['precio_ref']!, _precioRefMeta),
+      );
+    }
+    if (data.containsKey('contacto')) {
+      context.handle(
+        _contactoMeta,
+        contacto.isAcceptableOrUnknown(data['contacto']!, _contactoMeta),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lngMeta);
+    }
+    if (data.containsKey('radio_m')) {
+      context.handle(
+        _radioMMeta,
+        radioM.isAcceptableOrUnknown(data['radio_m']!, _radioMMeta),
+      );
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('urgencia')) {
+      context.handle(
+        _urgenciaMeta,
+        urgencia.isAcceptableOrUnknown(data['urgencia']!, _urgenciaMeta),
+      );
+    }
+    if (data.containsKey('emergencia_id')) {
+      context.handle(
+        _emergenciaIdMeta,
+        emergenciaId.isAcceptableOrUnknown(
+          data['emergencia_id']!,
+          _emergenciaIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    if (data.containsKey('avales')) {
+      context.handle(
+        _avalesMeta,
+        avales.isAcceptableOrUnknown(data['avales']!, _avalesMeta),
+      );
+    }
+    if (data.containsKey('avalado_por_mi')) {
+      context.handle(
+        _avaladoPorMiMeta,
+        avaladoPorMi.isAcceptableOrUnknown(
+          data['avalado_por_mi']!,
+          _avaladoPorMiMeta,
+        ),
+      );
+    }
+    if (data.containsKey('es_mia')) {
+      context.handle(
+        _esMiaMeta,
+        esMia.isAcceptableOrUnknown(data['es_mia']!, _esMiaMeta),
+      );
+    }
+    if (data.containsKey('pendiente')) {
+      context.handle(
+        _pendienteMeta,
+        pendiente.isAcceptableOrUnknown(data['pendiente']!, _pendienteMeta),
+      );
+    }
+    if (data.containsKey('sincronizado_en')) {
+      context.handle(
+        _sincronizadoEnMeta,
+        sincronizadoEn.isAcceptableOrUnknown(
+          data['sincronizado_en']!,
+          _sincronizadoEnMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PublicacionLocal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PublicacionLocal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      clientId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}client_id'],
+      )!,
+      autorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor_id'],
+      )!,
+      autorNombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor_nombre'],
+      )!,
+      autorVerificado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}autor_verificado'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      categoria: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categoria'],
+      )!,
+      titulo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}titulo'],
+      )!,
+      descripcion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descripcion'],
+      ),
+      precioRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}precio_ref'],
+      ),
+      contacto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contacto'],
+      ),
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      )!,
+      radioM: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}radio_m'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      urgencia: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}urgencia'],
+      ),
+      emergenciaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergencia_id'],
+      ),
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+      avales: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}avales'],
+      )!,
+      avaladoPorMi: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}avalado_por_mi'],
+      )!,
+      esMia: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}es_mia'],
+      )!,
+      pendiente: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pendiente'],
+      )!,
+      sincronizadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}sincronizado_en'],
+      ),
+    );
+  }
+
+  @override
+  $PublicacionesTable createAlias(String alias) {
+    return $PublicacionesTable(attachedDatabase, alias);
+  }
+}
+
+class PublicacionLocal extends DataClass
+    implements Insertable<PublicacionLocal> {
+  final String id;
+  final String clientId;
+  final String autorId;
+  final String autorNombre;
+  final bool autorVerificado;
+  final String tipo;
+  final String categoria;
+  final String titulo;
+  final String? descripcion;
+  final String? precioRef;
+
+  /// Solo llega del servidor si el usuario está autorizado a verlo.
+  final String? contacto;
+
+  /// Para publicaciones ajenas, el servidor ya entrega la ubicación aproximada.
+  final double lat;
+  final double lng;
+  final int radioM;
+  final String estado;
+  final int? urgencia;
+  final String? emergenciaId;
+  final DateTime creadoEn;
+  final int avales;
+  final bool avaladoPorMi;
+  final bool esMia;
+  final bool pendiente;
+  final DateTime? sincronizadoEn;
+  const PublicacionLocal({
+    required this.id,
+    required this.clientId,
+    required this.autorId,
+    required this.autorNombre,
+    required this.autorVerificado,
+    required this.tipo,
+    required this.categoria,
+    required this.titulo,
+    this.descripcion,
+    this.precioRef,
+    this.contacto,
+    required this.lat,
+    required this.lng,
+    required this.radioM,
+    required this.estado,
+    this.urgencia,
+    this.emergenciaId,
+    required this.creadoEn,
+    required this.avales,
+    required this.avaladoPorMi,
+    required this.esMia,
+    required this.pendiente,
+    this.sincronizadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['client_id'] = Variable<String>(clientId);
+    map['autor_id'] = Variable<String>(autorId);
+    map['autor_nombre'] = Variable<String>(autorNombre);
+    map['autor_verificado'] = Variable<bool>(autorVerificado);
+    map['tipo'] = Variable<String>(tipo);
+    map['categoria'] = Variable<String>(categoria);
+    map['titulo'] = Variable<String>(titulo);
+    if (!nullToAbsent || descripcion != null) {
+      map['descripcion'] = Variable<String>(descripcion);
+    }
+    if (!nullToAbsent || precioRef != null) {
+      map['precio_ref'] = Variable<String>(precioRef);
+    }
+    if (!nullToAbsent || contacto != null) {
+      map['contacto'] = Variable<String>(contacto);
+    }
+    map['lat'] = Variable<double>(lat);
+    map['lng'] = Variable<double>(lng);
+    map['radio_m'] = Variable<int>(radioM);
+    map['estado'] = Variable<String>(estado);
+    if (!nullToAbsent || urgencia != null) {
+      map['urgencia'] = Variable<int>(urgencia);
+    }
+    if (!nullToAbsent || emergenciaId != null) {
+      map['emergencia_id'] = Variable<String>(emergenciaId);
+    }
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    map['avales'] = Variable<int>(avales);
+    map['avalado_por_mi'] = Variable<bool>(avaladoPorMi);
+    map['es_mia'] = Variable<bool>(esMia);
+    map['pendiente'] = Variable<bool>(pendiente);
+    if (!nullToAbsent || sincronizadoEn != null) {
+      map['sincronizado_en'] = Variable<DateTime>(sincronizadoEn);
+    }
+    return map;
+  }
+
+  PublicacionesCompanion toCompanion(bool nullToAbsent) {
+    return PublicacionesCompanion(
+      id: Value(id),
+      clientId: Value(clientId),
+      autorId: Value(autorId),
+      autorNombre: Value(autorNombre),
+      autorVerificado: Value(autorVerificado),
+      tipo: Value(tipo),
+      categoria: Value(categoria),
+      titulo: Value(titulo),
+      descripcion: descripcion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descripcion),
+      precioRef: precioRef == null && nullToAbsent
+          ? const Value.absent()
+          : Value(precioRef),
+      contacto: contacto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contacto),
+      lat: Value(lat),
+      lng: Value(lng),
+      radioM: Value(radioM),
+      estado: Value(estado),
+      urgencia: urgencia == null && nullToAbsent
+          ? const Value.absent()
+          : Value(urgencia),
+      emergenciaId: emergenciaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergenciaId),
+      creadoEn: Value(creadoEn),
+      avales: Value(avales),
+      avaladoPorMi: Value(avaladoPorMi),
+      esMia: Value(esMia),
+      pendiente: Value(pendiente),
+      sincronizadoEn: sincronizadoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sincronizadoEn),
+    );
+  }
+
+  factory PublicacionLocal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PublicacionLocal(
+      id: serializer.fromJson<String>(json['id']),
+      clientId: serializer.fromJson<String>(json['clientId']),
+      autorId: serializer.fromJson<String>(json['autorId']),
+      autorNombre: serializer.fromJson<String>(json['autorNombre']),
+      autorVerificado: serializer.fromJson<bool>(json['autorVerificado']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      categoria: serializer.fromJson<String>(json['categoria']),
+      titulo: serializer.fromJson<String>(json['titulo']),
+      descripcion: serializer.fromJson<String?>(json['descripcion']),
+      precioRef: serializer.fromJson<String?>(json['precioRef']),
+      contacto: serializer.fromJson<String?>(json['contacto']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lng: serializer.fromJson<double>(json['lng']),
+      radioM: serializer.fromJson<int>(json['radioM']),
+      estado: serializer.fromJson<String>(json['estado']),
+      urgencia: serializer.fromJson<int?>(json['urgencia']),
+      emergenciaId: serializer.fromJson<String?>(json['emergenciaId']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+      avales: serializer.fromJson<int>(json['avales']),
+      avaladoPorMi: serializer.fromJson<bool>(json['avaladoPorMi']),
+      esMia: serializer.fromJson<bool>(json['esMia']),
+      pendiente: serializer.fromJson<bool>(json['pendiente']),
+      sincronizadoEn: serializer.fromJson<DateTime?>(json['sincronizadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'clientId': serializer.toJson<String>(clientId),
+      'autorId': serializer.toJson<String>(autorId),
+      'autorNombre': serializer.toJson<String>(autorNombre),
+      'autorVerificado': serializer.toJson<bool>(autorVerificado),
+      'tipo': serializer.toJson<String>(tipo),
+      'categoria': serializer.toJson<String>(categoria),
+      'titulo': serializer.toJson<String>(titulo),
+      'descripcion': serializer.toJson<String?>(descripcion),
+      'precioRef': serializer.toJson<String?>(precioRef),
+      'contacto': serializer.toJson<String?>(contacto),
+      'lat': serializer.toJson<double>(lat),
+      'lng': serializer.toJson<double>(lng),
+      'radioM': serializer.toJson<int>(radioM),
+      'estado': serializer.toJson<String>(estado),
+      'urgencia': serializer.toJson<int?>(urgencia),
+      'emergenciaId': serializer.toJson<String?>(emergenciaId),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+      'avales': serializer.toJson<int>(avales),
+      'avaladoPorMi': serializer.toJson<bool>(avaladoPorMi),
+      'esMia': serializer.toJson<bool>(esMia),
+      'pendiente': serializer.toJson<bool>(pendiente),
+      'sincronizadoEn': serializer.toJson<DateTime?>(sincronizadoEn),
+    };
+  }
+
+  PublicacionLocal copyWith({
+    String? id,
+    String? clientId,
+    String? autorId,
+    String? autorNombre,
+    bool? autorVerificado,
+    String? tipo,
+    String? categoria,
+    String? titulo,
+    Value<String?> descripcion = const Value.absent(),
+    Value<String?> precioRef = const Value.absent(),
+    Value<String?> contacto = const Value.absent(),
+    double? lat,
+    double? lng,
+    int? radioM,
+    String? estado,
+    Value<int?> urgencia = const Value.absent(),
+    Value<String?> emergenciaId = const Value.absent(),
+    DateTime? creadoEn,
+    int? avales,
+    bool? avaladoPorMi,
+    bool? esMia,
+    bool? pendiente,
+    Value<DateTime?> sincronizadoEn = const Value.absent(),
+  }) => PublicacionLocal(
+    id: id ?? this.id,
+    clientId: clientId ?? this.clientId,
+    autorId: autorId ?? this.autorId,
+    autorNombre: autorNombre ?? this.autorNombre,
+    autorVerificado: autorVerificado ?? this.autorVerificado,
+    tipo: tipo ?? this.tipo,
+    categoria: categoria ?? this.categoria,
+    titulo: titulo ?? this.titulo,
+    descripcion: descripcion.present ? descripcion.value : this.descripcion,
+    precioRef: precioRef.present ? precioRef.value : this.precioRef,
+    contacto: contacto.present ? contacto.value : this.contacto,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    radioM: radioM ?? this.radioM,
+    estado: estado ?? this.estado,
+    urgencia: urgencia.present ? urgencia.value : this.urgencia,
+    emergenciaId: emergenciaId.present ? emergenciaId.value : this.emergenciaId,
+    creadoEn: creadoEn ?? this.creadoEn,
+    avales: avales ?? this.avales,
+    avaladoPorMi: avaladoPorMi ?? this.avaladoPorMi,
+    esMia: esMia ?? this.esMia,
+    pendiente: pendiente ?? this.pendiente,
+    sincronizadoEn: sincronizadoEn.present
+        ? sincronizadoEn.value
+        : this.sincronizadoEn,
+  );
+  PublicacionLocal copyWithCompanion(PublicacionesCompanion data) {
+    return PublicacionLocal(
+      id: data.id.present ? data.id.value : this.id,
+      clientId: data.clientId.present ? data.clientId.value : this.clientId,
+      autorId: data.autorId.present ? data.autorId.value : this.autorId,
+      autorNombre: data.autorNombre.present
+          ? data.autorNombre.value
+          : this.autorNombre,
+      autorVerificado: data.autorVerificado.present
+          ? data.autorVerificado.value
+          : this.autorVerificado,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      categoria: data.categoria.present ? data.categoria.value : this.categoria,
+      titulo: data.titulo.present ? data.titulo.value : this.titulo,
+      descripcion: data.descripcion.present
+          ? data.descripcion.value
+          : this.descripcion,
+      precioRef: data.precioRef.present ? data.precioRef.value : this.precioRef,
+      contacto: data.contacto.present ? data.contacto.value : this.contacto,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      radioM: data.radioM.present ? data.radioM.value : this.radioM,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      urgencia: data.urgencia.present ? data.urgencia.value : this.urgencia,
+      emergenciaId: data.emergenciaId.present
+          ? data.emergenciaId.value
+          : this.emergenciaId,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+      avales: data.avales.present ? data.avales.value : this.avales,
+      avaladoPorMi: data.avaladoPorMi.present
+          ? data.avaladoPorMi.value
+          : this.avaladoPorMi,
+      esMia: data.esMia.present ? data.esMia.value : this.esMia,
+      pendiente: data.pendiente.present ? data.pendiente.value : this.pendiente,
+      sincronizadoEn: data.sincronizadoEn.present
+          ? data.sincronizadoEn.value
+          : this.sincronizadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PublicacionLocal(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('autorId: $autorId, ')
+          ..write('autorNombre: $autorNombre, ')
+          ..write('autorVerificado: $autorVerificado, ')
+          ..write('tipo: $tipo, ')
+          ..write('categoria: $categoria, ')
+          ..write('titulo: $titulo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('precioRef: $precioRef, ')
+          ..write('contacto: $contacto, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('radioM: $radioM, ')
+          ..write('estado: $estado, ')
+          ..write('urgencia: $urgencia, ')
+          ..write('emergenciaId: $emergenciaId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('avales: $avales, ')
+          ..write('avaladoPorMi: $avaladoPorMi, ')
+          ..write('esMia: $esMia, ')
+          ..write('pendiente: $pendiente, ')
+          ..write('sincronizadoEn: $sincronizadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    clientId,
+    autorId,
+    autorNombre,
+    autorVerificado,
+    tipo,
+    categoria,
+    titulo,
+    descripcion,
+    precioRef,
+    contacto,
+    lat,
+    lng,
+    radioM,
+    estado,
+    urgencia,
+    emergenciaId,
+    creadoEn,
+    avales,
+    avaladoPorMi,
+    esMia,
+    pendiente,
+    sincronizadoEn,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PublicacionLocal &&
+          other.id == this.id &&
+          other.clientId == this.clientId &&
+          other.autorId == this.autorId &&
+          other.autorNombre == this.autorNombre &&
+          other.autorVerificado == this.autorVerificado &&
+          other.tipo == this.tipo &&
+          other.categoria == this.categoria &&
+          other.titulo == this.titulo &&
+          other.descripcion == this.descripcion &&
+          other.precioRef == this.precioRef &&
+          other.contacto == this.contacto &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.radioM == this.radioM &&
+          other.estado == this.estado &&
+          other.urgencia == this.urgencia &&
+          other.emergenciaId == this.emergenciaId &&
+          other.creadoEn == this.creadoEn &&
+          other.avales == this.avales &&
+          other.avaladoPorMi == this.avaladoPorMi &&
+          other.esMia == this.esMia &&
+          other.pendiente == this.pendiente &&
+          other.sincronizadoEn == this.sincronizadoEn);
+}
+
+class PublicacionesCompanion extends UpdateCompanion<PublicacionLocal> {
+  final Value<String> id;
+  final Value<String> clientId;
+  final Value<String> autorId;
+  final Value<String> autorNombre;
+  final Value<bool> autorVerificado;
+  final Value<String> tipo;
+  final Value<String> categoria;
+  final Value<String> titulo;
+  final Value<String?> descripcion;
+  final Value<String?> precioRef;
+  final Value<String?> contacto;
+  final Value<double> lat;
+  final Value<double> lng;
+  final Value<int> radioM;
+  final Value<String> estado;
+  final Value<int?> urgencia;
+  final Value<String?> emergenciaId;
+  final Value<DateTime> creadoEn;
+  final Value<int> avales;
+  final Value<bool> avaladoPorMi;
+  final Value<bool> esMia;
+  final Value<bool> pendiente;
+  final Value<DateTime?> sincronizadoEn;
+  final Value<int> rowid;
+  const PublicacionesCompanion({
+    this.id = const Value.absent(),
+    this.clientId = const Value.absent(),
+    this.autorId = const Value.absent(),
+    this.autorNombre = const Value.absent(),
+    this.autorVerificado = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.categoria = const Value.absent(),
+    this.titulo = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.precioRef = const Value.absent(),
+    this.contacto = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.radioM = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.urgencia = const Value.absent(),
+    this.emergenciaId = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.avales = const Value.absent(),
+    this.avaladoPorMi = const Value.absent(),
+    this.esMia = const Value.absent(),
+    this.pendiente = const Value.absent(),
+    this.sincronizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PublicacionesCompanion.insert({
+    required String id,
+    required String clientId,
+    required String autorId,
+    this.autorNombre = const Value.absent(),
+    this.autorVerificado = const Value.absent(),
+    required String tipo,
+    this.categoria = const Value.absent(),
+    required String titulo,
+    this.descripcion = const Value.absent(),
+    this.precioRef = const Value.absent(),
+    this.contacto = const Value.absent(),
+    required double lat,
+    required double lng,
+    this.radioM = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.urgencia = const Value.absent(),
+    this.emergenciaId = const Value.absent(),
+    required DateTime creadoEn,
+    this.avales = const Value.absent(),
+    this.avaladoPorMi = const Value.absent(),
+    this.esMia = const Value.absent(),
+    this.pendiente = const Value.absent(),
+    this.sincronizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       clientId = Value(clientId),
+       autorId = Value(autorId),
+       tipo = Value(tipo),
+       titulo = Value(titulo),
+       lat = Value(lat),
+       lng = Value(lng),
+       creadoEn = Value(creadoEn);
+  static Insertable<PublicacionLocal> custom({
+    Expression<String>? id,
+    Expression<String>? clientId,
+    Expression<String>? autorId,
+    Expression<String>? autorNombre,
+    Expression<bool>? autorVerificado,
+    Expression<String>? tipo,
+    Expression<String>? categoria,
+    Expression<String>? titulo,
+    Expression<String>? descripcion,
+    Expression<String>? precioRef,
+    Expression<String>? contacto,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<int>? radioM,
+    Expression<String>? estado,
+    Expression<int>? urgencia,
+    Expression<String>? emergenciaId,
+    Expression<DateTime>? creadoEn,
+    Expression<int>? avales,
+    Expression<bool>? avaladoPorMi,
+    Expression<bool>? esMia,
+    Expression<bool>? pendiente,
+    Expression<DateTime>? sincronizadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (clientId != null) 'client_id': clientId,
+      if (autorId != null) 'autor_id': autorId,
+      if (autorNombre != null) 'autor_nombre': autorNombre,
+      if (autorVerificado != null) 'autor_verificado': autorVerificado,
+      if (tipo != null) 'tipo': tipo,
+      if (categoria != null) 'categoria': categoria,
+      if (titulo != null) 'titulo': titulo,
+      if (descripcion != null) 'descripcion': descripcion,
+      if (precioRef != null) 'precio_ref': precioRef,
+      if (contacto != null) 'contacto': contacto,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (radioM != null) 'radio_m': radioM,
+      if (estado != null) 'estado': estado,
+      if (urgencia != null) 'urgencia': urgencia,
+      if (emergenciaId != null) 'emergencia_id': emergenciaId,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (avales != null) 'avales': avales,
+      if (avaladoPorMi != null) 'avalado_por_mi': avaladoPorMi,
+      if (esMia != null) 'es_mia': esMia,
+      if (pendiente != null) 'pendiente': pendiente,
+      if (sincronizadoEn != null) 'sincronizado_en': sincronizadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PublicacionesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? clientId,
+    Value<String>? autorId,
+    Value<String>? autorNombre,
+    Value<bool>? autorVerificado,
+    Value<String>? tipo,
+    Value<String>? categoria,
+    Value<String>? titulo,
+    Value<String?>? descripcion,
+    Value<String?>? precioRef,
+    Value<String?>? contacto,
+    Value<double>? lat,
+    Value<double>? lng,
+    Value<int>? radioM,
+    Value<String>? estado,
+    Value<int?>? urgencia,
+    Value<String?>? emergenciaId,
+    Value<DateTime>? creadoEn,
+    Value<int>? avales,
+    Value<bool>? avaladoPorMi,
+    Value<bool>? esMia,
+    Value<bool>? pendiente,
+    Value<DateTime?>? sincronizadoEn,
+    Value<int>? rowid,
+  }) {
+    return PublicacionesCompanion(
+      id: id ?? this.id,
+      clientId: clientId ?? this.clientId,
+      autorId: autorId ?? this.autorId,
+      autorNombre: autorNombre ?? this.autorNombre,
+      autorVerificado: autorVerificado ?? this.autorVerificado,
+      tipo: tipo ?? this.tipo,
+      categoria: categoria ?? this.categoria,
+      titulo: titulo ?? this.titulo,
+      descripcion: descripcion ?? this.descripcion,
+      precioRef: precioRef ?? this.precioRef,
+      contacto: contacto ?? this.contacto,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      radioM: radioM ?? this.radioM,
+      estado: estado ?? this.estado,
+      urgencia: urgencia ?? this.urgencia,
+      emergenciaId: emergenciaId ?? this.emergenciaId,
+      creadoEn: creadoEn ?? this.creadoEn,
+      avales: avales ?? this.avales,
+      avaladoPorMi: avaladoPorMi ?? this.avaladoPorMi,
+      esMia: esMia ?? this.esMia,
+      pendiente: pendiente ?? this.pendiente,
+      sincronizadoEn: sincronizadoEn ?? this.sincronizadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (clientId.present) {
+      map['client_id'] = Variable<String>(clientId.value);
+    }
+    if (autorId.present) {
+      map['autor_id'] = Variable<String>(autorId.value);
+    }
+    if (autorNombre.present) {
+      map['autor_nombre'] = Variable<String>(autorNombre.value);
+    }
+    if (autorVerificado.present) {
+      map['autor_verificado'] = Variable<bool>(autorVerificado.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (categoria.present) {
+      map['categoria'] = Variable<String>(categoria.value);
+    }
+    if (titulo.present) {
+      map['titulo'] = Variable<String>(titulo.value);
+    }
+    if (descripcion.present) {
+      map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (precioRef.present) {
+      map['precio_ref'] = Variable<String>(precioRef.value);
+    }
+    if (contacto.present) {
+      map['contacto'] = Variable<String>(contacto.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (radioM.present) {
+      map['radio_m'] = Variable<int>(radioM.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (urgencia.present) {
+      map['urgencia'] = Variable<int>(urgencia.value);
+    }
+    if (emergenciaId.present) {
+      map['emergencia_id'] = Variable<String>(emergenciaId.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (avales.present) {
+      map['avales'] = Variable<int>(avales.value);
+    }
+    if (avaladoPorMi.present) {
+      map['avalado_por_mi'] = Variable<bool>(avaladoPorMi.value);
+    }
+    if (esMia.present) {
+      map['es_mia'] = Variable<bool>(esMia.value);
+    }
+    if (pendiente.present) {
+      map['pendiente'] = Variable<bool>(pendiente.value);
+    }
+    if (sincronizadoEn.present) {
+      map['sincronizado_en'] = Variable<DateTime>(sincronizadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PublicacionesCompanion(')
+          ..write('id: $id, ')
+          ..write('clientId: $clientId, ')
+          ..write('autorId: $autorId, ')
+          ..write('autorNombre: $autorNombre, ')
+          ..write('autorVerificado: $autorVerificado, ')
+          ..write('tipo: $tipo, ')
+          ..write('categoria: $categoria, ')
+          ..write('titulo: $titulo, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('precioRef: $precioRef, ')
+          ..write('contacto: $contacto, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('radioM: $radioM, ')
+          ..write('estado: $estado, ')
+          ..write('urgencia: $urgencia, ')
+          ..write('emergenciaId: $emergenciaId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('avales: $avales, ')
+          ..write('avaladoPorMi: $avaladoPorMi, ')
+          ..write('esMia: $esMia, ')
+          ..write('pendiente: $pendiente, ')
+          ..write('sincronizadoEn: $sincronizadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $RecursosEmergenciaTable extends RecursosEmergencia
+    with TableInfo<$RecursosEmergenciaTable, RecursoLocal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RecursosEmergenciaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _telefonoMeta = const VerificationMeta(
+    'telefono',
+  );
+  @override
+  late final GeneratedColumn<String> telefono = GeneratedColumn<String>(
+    'telefono',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _direccionMeta = const VerificationMeta(
+    'direccion',
+  );
+  @override
+  late final GeneratedColumn<String> direccion = GeneratedColumn<String>(
+    'direccion',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _zonaMeta = const VerificationMeta('zona');
+  @override
+  late final GeneratedColumn<String> zona = GeneratedColumn<String>(
+    'zona',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ordenMeta = const VerificationMeta('orden');
+  @override
+  late final GeneratedColumn<int> orden = GeneratedColumn<int>(
+    'orden',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(100),
+  );
+  static const VerificationMeta _actualizadoEnMeta = const VerificationMeta(
+    'actualizadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizadoEn =
+      GeneratedColumn<DateTime>(
+        'actualizado_en',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    nombre,
+    tipo,
+    telefono,
+    direccion,
+    zona,
+    lat,
+    lng,
+    orden,
+    actualizadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'recursos_emergencia';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<RecursoLocal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('telefono')) {
+      context.handle(
+        _telefonoMeta,
+        telefono.isAcceptableOrUnknown(data['telefono']!, _telefonoMeta),
+      );
+    }
+    if (data.containsKey('direccion')) {
+      context.handle(
+        _direccionMeta,
+        direccion.isAcceptableOrUnknown(data['direccion']!, _direccionMeta),
+      );
+    }
+    if (data.containsKey('zona')) {
+      context.handle(
+        _zonaMeta,
+        zona.isAcceptableOrUnknown(data['zona']!, _zonaMeta),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    }
+    if (data.containsKey('orden')) {
+      context.handle(
+        _ordenMeta,
+        orden.isAcceptableOrUnknown(data['orden']!, _ordenMeta),
+      );
+    }
+    if (data.containsKey('actualizado_en')) {
+      context.handle(
+        _actualizadoEnMeta,
+        actualizadoEn.isAcceptableOrUnknown(
+          data['actualizado_en']!,
+          _actualizadoEnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualizadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  RecursoLocal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return RecursoLocal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      telefono: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}telefono'],
+      ),
+      direccion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direccion'],
+      ),
+      zona: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}zona'],
+      ),
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      ),
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      ),
+      orden: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}orden'],
+      )!,
+      actualizadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $RecursosEmergenciaTable createAlias(String alias) {
+    return $RecursosEmergenciaTable(attachedDatabase, alias);
+  }
+}
+
+class RecursoLocal extends DataClass implements Insertable<RecursoLocal> {
+  final String id;
+  final String nombre;
+  final String tipo;
+  final String? telefono;
+  final String? direccion;
+  final String? zona;
+  final double? lat;
+  final double? lng;
+  final int orden;
+  final DateTime actualizadoEn;
+  const RecursoLocal({
+    required this.id,
+    required this.nombre,
+    required this.tipo,
+    this.telefono,
+    this.direccion,
+    this.zona,
+    this.lat,
+    this.lng,
+    required this.orden,
+    required this.actualizadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['nombre'] = Variable<String>(nombre);
+    map['tipo'] = Variable<String>(tipo);
+    if (!nullToAbsent || telefono != null) {
+      map['telefono'] = Variable<String>(telefono);
+    }
+    if (!nullToAbsent || direccion != null) {
+      map['direccion'] = Variable<String>(direccion);
+    }
+    if (!nullToAbsent || zona != null) {
+      map['zona'] = Variable<String>(zona);
+    }
+    if (!nullToAbsent || lat != null) {
+      map['lat'] = Variable<double>(lat);
+    }
+    if (!nullToAbsent || lng != null) {
+      map['lng'] = Variable<double>(lng);
+    }
+    map['orden'] = Variable<int>(orden);
+    map['actualizado_en'] = Variable<DateTime>(actualizadoEn);
+    return map;
+  }
+
+  RecursosEmergenciaCompanion toCompanion(bool nullToAbsent) {
+    return RecursosEmergenciaCompanion(
+      id: Value(id),
+      nombre: Value(nombre),
+      tipo: Value(tipo),
+      telefono: telefono == null && nullToAbsent
+          ? const Value.absent()
+          : Value(telefono),
+      direccion: direccion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(direccion),
+      zona: zona == null && nullToAbsent ? const Value.absent() : Value(zona),
+      lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
+      lng: lng == null && nullToAbsent ? const Value.absent() : Value(lng),
+      orden: Value(orden),
+      actualizadoEn: Value(actualizadoEn),
+    );
+  }
+
+  factory RecursoLocal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return RecursoLocal(
+      id: serializer.fromJson<String>(json['id']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      telefono: serializer.fromJson<String?>(json['telefono']),
+      direccion: serializer.fromJson<String?>(json['direccion']),
+      zona: serializer.fromJson<String?>(json['zona']),
+      lat: serializer.fromJson<double?>(json['lat']),
+      lng: serializer.fromJson<double?>(json['lng']),
+      orden: serializer.fromJson<int>(json['orden']),
+      actualizadoEn: serializer.fromJson<DateTime>(json['actualizadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'nombre': serializer.toJson<String>(nombre),
+      'tipo': serializer.toJson<String>(tipo),
+      'telefono': serializer.toJson<String?>(telefono),
+      'direccion': serializer.toJson<String?>(direccion),
+      'zona': serializer.toJson<String?>(zona),
+      'lat': serializer.toJson<double?>(lat),
+      'lng': serializer.toJson<double?>(lng),
+      'orden': serializer.toJson<int>(orden),
+      'actualizadoEn': serializer.toJson<DateTime>(actualizadoEn),
+    };
+  }
+
+  RecursoLocal copyWith({
+    String? id,
+    String? nombre,
+    String? tipo,
+    Value<String?> telefono = const Value.absent(),
+    Value<String?> direccion = const Value.absent(),
+    Value<String?> zona = const Value.absent(),
+    Value<double?> lat = const Value.absent(),
+    Value<double?> lng = const Value.absent(),
+    int? orden,
+    DateTime? actualizadoEn,
+  }) => RecursoLocal(
+    id: id ?? this.id,
+    nombre: nombre ?? this.nombre,
+    tipo: tipo ?? this.tipo,
+    telefono: telefono.present ? telefono.value : this.telefono,
+    direccion: direccion.present ? direccion.value : this.direccion,
+    zona: zona.present ? zona.value : this.zona,
+    lat: lat.present ? lat.value : this.lat,
+    lng: lng.present ? lng.value : this.lng,
+    orden: orden ?? this.orden,
+    actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+  );
+  RecursoLocal copyWithCompanion(RecursosEmergenciaCompanion data) {
+    return RecursoLocal(
+      id: data.id.present ? data.id.value : this.id,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      telefono: data.telefono.present ? data.telefono.value : this.telefono,
+      direccion: data.direccion.present ? data.direccion.value : this.direccion,
+      zona: data.zona.present ? data.zona.value : this.zona,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      orden: data.orden.present ? data.orden.value : this.orden,
+      actualizadoEn: data.actualizadoEn.present
+          ? data.actualizadoEn.value
+          : this.actualizadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecursoLocal(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('tipo: $tipo, ')
+          ..write('telefono: $telefono, ')
+          ..write('direccion: $direccion, ')
+          ..write('zona: $zona, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('orden: $orden, ')
+          ..write('actualizadoEn: $actualizadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    nombre,
+    tipo,
+    telefono,
+    direccion,
+    zona,
+    lat,
+    lng,
+    orden,
+    actualizadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is RecursoLocal &&
+          other.id == this.id &&
+          other.nombre == this.nombre &&
+          other.tipo == this.tipo &&
+          other.telefono == this.telefono &&
+          other.direccion == this.direccion &&
+          other.zona == this.zona &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.orden == this.orden &&
+          other.actualizadoEn == this.actualizadoEn);
+}
+
+class RecursosEmergenciaCompanion extends UpdateCompanion<RecursoLocal> {
+  final Value<String> id;
+  final Value<String> nombre;
+  final Value<String> tipo;
+  final Value<String?> telefono;
+  final Value<String?> direccion;
+  final Value<String?> zona;
+  final Value<double?> lat;
+  final Value<double?> lng;
+  final Value<int> orden;
+  final Value<DateTime> actualizadoEn;
+  final Value<int> rowid;
+  const RecursosEmergenciaCompanion({
+    this.id = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.telefono = const Value.absent(),
+    this.direccion = const Value.absent(),
+    this.zona = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.orden = const Value.absent(),
+    this.actualizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RecursosEmergenciaCompanion.insert({
+    required String id,
+    required String nombre,
+    required String tipo,
+    this.telefono = const Value.absent(),
+    this.direccion = const Value.absent(),
+    this.zona = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.orden = const Value.absent(),
+    required DateTime actualizadoEn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       nombre = Value(nombre),
+       tipo = Value(tipo),
+       actualizadoEn = Value(actualizadoEn);
+  static Insertable<RecursoLocal> custom({
+    Expression<String>? id,
+    Expression<String>? nombre,
+    Expression<String>? tipo,
+    Expression<String>? telefono,
+    Expression<String>? direccion,
+    Expression<String>? zona,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<int>? orden,
+    Expression<DateTime>? actualizadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (nombre != null) 'nombre': nombre,
+      if (tipo != null) 'tipo': tipo,
+      if (telefono != null) 'telefono': telefono,
+      if (direccion != null) 'direccion': direccion,
+      if (zona != null) 'zona': zona,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (orden != null) 'orden': orden,
+      if (actualizadoEn != null) 'actualizado_en': actualizadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RecursosEmergenciaCompanion copyWith({
+    Value<String>? id,
+    Value<String>? nombre,
+    Value<String>? tipo,
+    Value<String?>? telefono,
+    Value<String?>? direccion,
+    Value<String?>? zona,
+    Value<double?>? lat,
+    Value<double?>? lng,
+    Value<int>? orden,
+    Value<DateTime>? actualizadoEn,
+    Value<int>? rowid,
+  }) {
+    return RecursosEmergenciaCompanion(
+      id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
+      tipo: tipo ?? this.tipo,
+      telefono: telefono ?? this.telefono,
+      direccion: direccion ?? this.direccion,
+      zona: zona ?? this.zona,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      orden: orden ?? this.orden,
+      actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (telefono.present) {
+      map['telefono'] = Variable<String>(telefono.value);
+    }
+    if (direccion.present) {
+      map['direccion'] = Variable<String>(direccion.value);
+    }
+    if (zona.present) {
+      map['zona'] = Variable<String>(zona.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (orden.present) {
+      map['orden'] = Variable<int>(orden.value);
+    }
+    if (actualizadoEn.present) {
+      map['actualizado_en'] = Variable<DateTime>(actualizadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RecursosEmergenciaCompanion(')
+          ..write('id: $id, ')
+          ..write('nombre: $nombre, ')
+          ..write('tipo: $tipo, ')
+          ..write('telefono: $telefono, ')
+          ..write('direccion: $direccion, ')
+          ..write('zona: $zona, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('orden: $orden, ')
+          ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReportesSosTable extends ReportesSos
+    with TableInfo<$ReportesSosTable, ReporteSosLocal> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReportesSosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _autorIdMeta = const VerificationMeta(
+    'autorId',
+  );
+  @override
+  late final GeneratedColumn<String> autorId = GeneratedColumn<String>(
+    'autor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoriaMeta = const VerificationMeta(
+    'categoria',
+  );
+  @override
+  late final GeneratedColumn<String> categoria = GeneratedColumn<String>(
+    'categoria',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descripcionMeta = const VerificationMeta(
+    'descripcion',
+  );
+  @override
+  late final GeneratedColumn<String> descripcion = GeneratedColumn<String>(
+    'descripcion',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lngMeta = const VerificationMeta('lng');
+  @override
+  late final GeneratedColumn<double> lng = GeneratedColumn<double>(
+    'lng',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _urgenciaMeta = const VerificationMeta(
+    'urgencia',
+  );
+  @override
+  late final GeneratedColumn<int> urgencia = GeneratedColumn<int>(
+    'urgencia',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(3),
+  );
+  static const VerificationMeta _emergenciaIdMeta = const VerificationMeta(
+    'emergenciaId',
+  );
+  @override
+  late final GeneratedColumn<String> emergenciaId = GeneratedColumn<String>(
+    'emergencia_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pendiente'),
+  );
+  static const VerificationMeta _publicacionIdMeta = const VerificationMeta(
+    'publicacionId',
+  );
+  @override
+  late final GeneratedColumn<String> publicacionId = GeneratedColumn<String>(
+    'publicacion_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enviadoEnMeta = const VerificationMeta(
+    'enviadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> enviadoEn = GeneratedColumn<DateTime>(
+    'enviado_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    autorId,
+    categoria,
+    descripcion,
+    lat,
+    lng,
+    urgencia,
+    emergenciaId,
+    estado,
+    publicacionId,
+    creadoEn,
+    enviadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reportes_sos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReporteSosLocal> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('autor_id')) {
+      context.handle(
+        _autorIdMeta,
+        autorId.isAcceptableOrUnknown(data['autor_id']!, _autorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_autorIdMeta);
+    }
+    if (data.containsKey('categoria')) {
+      context.handle(
+        _categoriaMeta,
+        categoria.isAcceptableOrUnknown(data['categoria']!, _categoriaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoriaMeta);
+    }
+    if (data.containsKey('descripcion')) {
+      context.handle(
+        _descripcionMeta,
+        descripcion.isAcceptableOrUnknown(
+          data['descripcion']!,
+          _descripcionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lat')) {
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lng')) {
+      context.handle(
+        _lngMeta,
+        lng.isAcceptableOrUnknown(data['lng']!, _lngMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lngMeta);
+    }
+    if (data.containsKey('urgencia')) {
+      context.handle(
+        _urgenciaMeta,
+        urgencia.isAcceptableOrUnknown(data['urgencia']!, _urgenciaMeta),
+      );
+    }
+    if (data.containsKey('emergencia_id')) {
+      context.handle(
+        _emergenciaIdMeta,
+        emergenciaId.isAcceptableOrUnknown(
+          data['emergencia_id']!,
+          _emergenciaIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('publicacion_id')) {
+      context.handle(
+        _publicacionIdMeta,
+        publicacionId.isAcceptableOrUnknown(
+          data['publicacion_id']!,
+          _publicacionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    if (data.containsKey('enviado_en')) {
+      context.handle(
+        _enviadoEnMeta,
+        enviadoEn.isAcceptableOrUnknown(data['enviado_en']!, _enviadoEnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReporteSosLocal map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReporteSosLocal(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      autorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor_id'],
+      )!,
+      categoria: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categoria'],
+      )!,
+      descripcion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}descripcion'],
+      ),
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lng: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lng'],
+      )!,
+      urgencia: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}urgencia'],
+      )!,
+      emergenciaId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}emergencia_id'],
+      ),
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      publicacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}publicacion_id'],
+      ),
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+      enviadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}enviado_en'],
+      ),
+    );
+  }
+
+  @override
+  $ReportesSosTable createAlias(String alias) {
+    return $ReportesSosTable(attachedDatabase, alias);
+  }
+}
+
+class ReporteSosLocal extends DataClass implements Insertable<ReporteSosLocal> {
+  final String id;
+  final String autorId;
+  final String categoria;
+  final String? descripcion;
+  final double lat;
+  final double lng;
+  final int urgencia;
+  final String? emergenciaId;
+
+  /// pendiente | enviado | fallido
+  final String estado;
+  final String? publicacionId;
+  final DateTime creadoEn;
+  final DateTime? enviadoEn;
+  const ReporteSosLocal({
+    required this.id,
+    required this.autorId,
+    required this.categoria,
+    this.descripcion,
+    required this.lat,
+    required this.lng,
+    required this.urgencia,
+    this.emergenciaId,
+    required this.estado,
+    this.publicacionId,
+    required this.creadoEn,
+    this.enviadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['autor_id'] = Variable<String>(autorId);
+    map['categoria'] = Variable<String>(categoria);
+    if (!nullToAbsent || descripcion != null) {
+      map['descripcion'] = Variable<String>(descripcion);
+    }
+    map['lat'] = Variable<double>(lat);
+    map['lng'] = Variable<double>(lng);
+    map['urgencia'] = Variable<int>(urgencia);
+    if (!nullToAbsent || emergenciaId != null) {
+      map['emergencia_id'] = Variable<String>(emergenciaId);
+    }
+    map['estado'] = Variable<String>(estado);
+    if (!nullToAbsent || publicacionId != null) {
+      map['publicacion_id'] = Variable<String>(publicacionId);
+    }
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    if (!nullToAbsent || enviadoEn != null) {
+      map['enviado_en'] = Variable<DateTime>(enviadoEn);
+    }
+    return map;
+  }
+
+  ReportesSosCompanion toCompanion(bool nullToAbsent) {
+    return ReportesSosCompanion(
+      id: Value(id),
+      autorId: Value(autorId),
+      categoria: Value(categoria),
+      descripcion: descripcion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(descripcion),
+      lat: Value(lat),
+      lng: Value(lng),
+      urgencia: Value(urgencia),
+      emergenciaId: emergenciaId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(emergenciaId),
+      estado: Value(estado),
+      publicacionId: publicacionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(publicacionId),
+      creadoEn: Value(creadoEn),
+      enviadoEn: enviadoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(enviadoEn),
+    );
+  }
+
+  factory ReporteSosLocal.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReporteSosLocal(
+      id: serializer.fromJson<String>(json['id']),
+      autorId: serializer.fromJson<String>(json['autorId']),
+      categoria: serializer.fromJson<String>(json['categoria']),
+      descripcion: serializer.fromJson<String?>(json['descripcion']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lng: serializer.fromJson<double>(json['lng']),
+      urgencia: serializer.fromJson<int>(json['urgencia']),
+      emergenciaId: serializer.fromJson<String?>(json['emergenciaId']),
+      estado: serializer.fromJson<String>(json['estado']),
+      publicacionId: serializer.fromJson<String?>(json['publicacionId']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+      enviadoEn: serializer.fromJson<DateTime?>(json['enviadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'autorId': serializer.toJson<String>(autorId),
+      'categoria': serializer.toJson<String>(categoria),
+      'descripcion': serializer.toJson<String?>(descripcion),
+      'lat': serializer.toJson<double>(lat),
+      'lng': serializer.toJson<double>(lng),
+      'urgencia': serializer.toJson<int>(urgencia),
+      'emergenciaId': serializer.toJson<String?>(emergenciaId),
+      'estado': serializer.toJson<String>(estado),
+      'publicacionId': serializer.toJson<String?>(publicacionId),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+      'enviadoEn': serializer.toJson<DateTime?>(enviadoEn),
+    };
+  }
+
+  ReporteSosLocal copyWith({
+    String? id,
+    String? autorId,
+    String? categoria,
+    Value<String?> descripcion = const Value.absent(),
+    double? lat,
+    double? lng,
+    int? urgencia,
+    Value<String?> emergenciaId = const Value.absent(),
+    String? estado,
+    Value<String?> publicacionId = const Value.absent(),
+    DateTime? creadoEn,
+    Value<DateTime?> enviadoEn = const Value.absent(),
+  }) => ReporteSosLocal(
+    id: id ?? this.id,
+    autorId: autorId ?? this.autorId,
+    categoria: categoria ?? this.categoria,
+    descripcion: descripcion.present ? descripcion.value : this.descripcion,
+    lat: lat ?? this.lat,
+    lng: lng ?? this.lng,
+    urgencia: urgencia ?? this.urgencia,
+    emergenciaId: emergenciaId.present ? emergenciaId.value : this.emergenciaId,
+    estado: estado ?? this.estado,
+    publicacionId: publicacionId.present
+        ? publicacionId.value
+        : this.publicacionId,
+    creadoEn: creadoEn ?? this.creadoEn,
+    enviadoEn: enviadoEn.present ? enviadoEn.value : this.enviadoEn,
+  );
+  ReporteSosLocal copyWithCompanion(ReportesSosCompanion data) {
+    return ReporteSosLocal(
+      id: data.id.present ? data.id.value : this.id,
+      autorId: data.autorId.present ? data.autorId.value : this.autorId,
+      categoria: data.categoria.present ? data.categoria.value : this.categoria,
+      descripcion: data.descripcion.present
+          ? data.descripcion.value
+          : this.descripcion,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lng: data.lng.present ? data.lng.value : this.lng,
+      urgencia: data.urgencia.present ? data.urgencia.value : this.urgencia,
+      emergenciaId: data.emergenciaId.present
+          ? data.emergenciaId.value
+          : this.emergenciaId,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      publicacionId: data.publicacionId.present
+          ? data.publicacionId.value
+          : this.publicacionId,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+      enviadoEn: data.enviadoEn.present ? data.enviadoEn.value : this.enviadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReporteSosLocal(')
+          ..write('id: $id, ')
+          ..write('autorId: $autorId, ')
+          ..write('categoria: $categoria, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('urgencia: $urgencia, ')
+          ..write('emergenciaId: $emergenciaId, ')
+          ..write('estado: $estado, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('enviadoEn: $enviadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    autorId,
+    categoria,
+    descripcion,
+    lat,
+    lng,
+    urgencia,
+    emergenciaId,
+    estado,
+    publicacionId,
+    creadoEn,
+    enviadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReporteSosLocal &&
+          other.id == this.id &&
+          other.autorId == this.autorId &&
+          other.categoria == this.categoria &&
+          other.descripcion == this.descripcion &&
+          other.lat == this.lat &&
+          other.lng == this.lng &&
+          other.urgencia == this.urgencia &&
+          other.emergenciaId == this.emergenciaId &&
+          other.estado == this.estado &&
+          other.publicacionId == this.publicacionId &&
+          other.creadoEn == this.creadoEn &&
+          other.enviadoEn == this.enviadoEn);
+}
+
+class ReportesSosCompanion extends UpdateCompanion<ReporteSosLocal> {
+  final Value<String> id;
+  final Value<String> autorId;
+  final Value<String> categoria;
+  final Value<String?> descripcion;
+  final Value<double> lat;
+  final Value<double> lng;
+  final Value<int> urgencia;
+  final Value<String?> emergenciaId;
+  final Value<String> estado;
+  final Value<String?> publicacionId;
+  final Value<DateTime> creadoEn;
+  final Value<DateTime?> enviadoEn;
+  final Value<int> rowid;
+  const ReportesSosCompanion({
+    this.id = const Value.absent(),
+    this.autorId = const Value.absent(),
+    this.categoria = const Value.absent(),
+    this.descripcion = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lng = const Value.absent(),
+    this.urgencia = const Value.absent(),
+    this.emergenciaId = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.publicacionId = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.enviadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReportesSosCompanion.insert({
+    required String id,
+    required String autorId,
+    required String categoria,
+    this.descripcion = const Value.absent(),
+    required double lat,
+    required double lng,
+    this.urgencia = const Value.absent(),
+    this.emergenciaId = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.publicacionId = const Value.absent(),
+    required DateTime creadoEn,
+    this.enviadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       autorId = Value(autorId),
+       categoria = Value(categoria),
+       lat = Value(lat),
+       lng = Value(lng),
+       creadoEn = Value(creadoEn);
+  static Insertable<ReporteSosLocal> custom({
+    Expression<String>? id,
+    Expression<String>? autorId,
+    Expression<String>? categoria,
+    Expression<String>? descripcion,
+    Expression<double>? lat,
+    Expression<double>? lng,
+    Expression<int>? urgencia,
+    Expression<String>? emergenciaId,
+    Expression<String>? estado,
+    Expression<String>? publicacionId,
+    Expression<DateTime>? creadoEn,
+    Expression<DateTime>? enviadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (autorId != null) 'autor_id': autorId,
+      if (categoria != null) 'categoria': categoria,
+      if (descripcion != null) 'descripcion': descripcion,
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (urgencia != null) 'urgencia': urgencia,
+      if (emergenciaId != null) 'emergencia_id': emergenciaId,
+      if (estado != null) 'estado': estado,
+      if (publicacionId != null) 'publicacion_id': publicacionId,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (enviadoEn != null) 'enviado_en': enviadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReportesSosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? autorId,
+    Value<String>? categoria,
+    Value<String?>? descripcion,
+    Value<double>? lat,
+    Value<double>? lng,
+    Value<int>? urgencia,
+    Value<String?>? emergenciaId,
+    Value<String>? estado,
+    Value<String?>? publicacionId,
+    Value<DateTime>? creadoEn,
+    Value<DateTime?>? enviadoEn,
+    Value<int>? rowid,
+  }) {
+    return ReportesSosCompanion(
+      id: id ?? this.id,
+      autorId: autorId ?? this.autorId,
+      categoria: categoria ?? this.categoria,
+      descripcion: descripcion ?? this.descripcion,
+      lat: lat ?? this.lat,
+      lng: lng ?? this.lng,
+      urgencia: urgencia ?? this.urgencia,
+      emergenciaId: emergenciaId ?? this.emergenciaId,
+      estado: estado ?? this.estado,
+      publicacionId: publicacionId ?? this.publicacionId,
+      creadoEn: creadoEn ?? this.creadoEn,
+      enviadoEn: enviadoEn ?? this.enviadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (autorId.present) {
+      map['autor_id'] = Variable<String>(autorId.value);
+    }
+    if (categoria.present) {
+      map['categoria'] = Variable<String>(categoria.value);
+    }
+    if (descripcion.present) {
+      map['descripcion'] = Variable<String>(descripcion.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lng.present) {
+      map['lng'] = Variable<double>(lng.value);
+    }
+    if (urgencia.present) {
+      map['urgencia'] = Variable<int>(urgencia.value);
+    }
+    if (emergenciaId.present) {
+      map['emergencia_id'] = Variable<String>(emergenciaId.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (publicacionId.present) {
+      map['publicacion_id'] = Variable<String>(publicacionId.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (enviadoEn.present) {
+      map['enviado_en'] = Variable<DateTime>(enviadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReportesSosCompanion(')
+          ..write('id: $id, ')
+          ..write('autorId: $autorId, ')
+          ..write('categoria: $categoria, ')
+          ..write('descripcion: $descripcion, ')
+          ..write('lat: $lat, ')
+          ..write('lng: $lng, ')
+          ..write('urgencia: $urgencia, ')
+          ..write('emergenciaId: $emergenciaId, ')
+          ..write('estado: $estado, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('enviadoEn: $enviadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OutboxTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  @override
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _opIdMeta = const VerificationMeta('opId');
+  @override
+  late final GeneratedColumn<String> opId = GeneratedColumn<String>(
+    'op_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entidadIdMeta = const VerificationMeta(
+    'entidadId',
+  );
+  @override
+  late final GeneratedColumn<String> entidadId = GeneratedColumn<String>(
+    'entidad_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _autorIdMeta = const VerificationMeta(
+    'autorId',
+  );
+  @override
+  late final GeneratedColumn<String> autorId = GeneratedColumn<String>(
+    'autor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pendiente'),
+  );
+  static const VerificationMeta _intentosMeta = const VerificationMeta(
+    'intentos',
+  );
+  @override
+  late final GeneratedColumn<int> intentos = GeneratedColumn<int>(
+    'intentos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _proximoIntentoEnMeta = const VerificationMeta(
+    'proximoIntentoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> proximoIntentoEn =
+      GeneratedColumn<DateTime>(
+        'proximo_intento_en',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ultimoErrorMeta = const VerificationMeta(
+    'ultimoError',
+  );
+  @override
+  late final GeneratedColumn<String> ultimoError = GeneratedColumn<String>(
+    'ultimo_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    seq,
+    opId,
+    tipo,
+    entidadId,
+    autorId,
+    payload,
+    estado,
+    intentos,
+    proximoIntentoEn,
+    ultimoError,
+    creadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'outbox';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OutboxItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    }
+    if (data.containsKey('op_id')) {
+      context.handle(
+        _opIdMeta,
+        opId.isAcceptableOrUnknown(data['op_id']!, _opIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_opIdMeta);
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('entidad_id')) {
+      context.handle(
+        _entidadIdMeta,
+        entidadId.isAcceptableOrUnknown(data['entidad_id']!, _entidadIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entidadIdMeta);
+    }
+    if (data.containsKey('autor_id')) {
+      context.handle(
+        _autorIdMeta,
+        autorId.isAcceptableOrUnknown(data['autor_id']!, _autorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_autorIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('intentos')) {
+      context.handle(
+        _intentosMeta,
+        intentos.isAcceptableOrUnknown(data['intentos']!, _intentosMeta),
+      );
+    }
+    if (data.containsKey('proximo_intento_en')) {
+      context.handle(
+        _proximoIntentoEnMeta,
+        proximoIntentoEn.isAcceptableOrUnknown(
+          data['proximo_intento_en']!,
+          _proximoIntentoEnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultimo_error')) {
+      context.handle(
+        _ultimoErrorMeta,
+        ultimoError.isAcceptableOrUnknown(
+          data['ultimo_error']!,
+          _ultimoErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seq};
+  @override
+  OutboxItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OutboxItem(
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      )!,
+      opId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}op_id'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      entidadId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entidad_id'],
+      )!,
+      autorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      intentos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intentos'],
+      )!,
+      proximoIntentoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}proximo_intento_en'],
+      ),
+      ultimoError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultimo_error'],
+      ),
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $OutboxTable createAlias(String alias) {
+    return $OutboxTable(attachedDatabase, alias);
+  }
+}
+
+class OutboxItem extends DataClass implements Insertable<OutboxItem> {
+  final int seq;
+
+  /// Clave de idempotencia: el mismo valor viaja como `p_client_id`.
+  final String opId;
+
+  /// publicar | sos
+  final String tipo;
+  final String entidadId;
+
+  /// Solo se envía con la sesión de este usuario (no con la de otro que
+  /// inicie sesión después en el mismo teléfono).
+  final String autorId;
+  final String payload;
+
+  /// pendiente | enviando | fallida
+  final String estado;
+  final int intentos;
+  final DateTime? proximoIntentoEn;
+  final String? ultimoError;
+  final DateTime creadoEn;
+  const OutboxItem({
+    required this.seq,
+    required this.opId,
+    required this.tipo,
+    required this.entidadId,
+    required this.autorId,
+    required this.payload,
+    required this.estado,
+    required this.intentos,
+    this.proximoIntentoEn,
+    this.ultimoError,
+    required this.creadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['seq'] = Variable<int>(seq);
+    map['op_id'] = Variable<String>(opId);
+    map['tipo'] = Variable<String>(tipo);
+    map['entidad_id'] = Variable<String>(entidadId);
+    map['autor_id'] = Variable<String>(autorId);
+    map['payload'] = Variable<String>(payload);
+    map['estado'] = Variable<String>(estado);
+    map['intentos'] = Variable<int>(intentos);
+    if (!nullToAbsent || proximoIntentoEn != null) {
+      map['proximo_intento_en'] = Variable<DateTime>(proximoIntentoEn);
+    }
+    if (!nullToAbsent || ultimoError != null) {
+      map['ultimo_error'] = Variable<String>(ultimoError);
+    }
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    return map;
+  }
+
+  OutboxCompanion toCompanion(bool nullToAbsent) {
+    return OutboxCompanion(
+      seq: Value(seq),
+      opId: Value(opId),
+      tipo: Value(tipo),
+      entidadId: Value(entidadId),
+      autorId: Value(autorId),
+      payload: Value(payload),
+      estado: Value(estado),
+      intentos: Value(intentos),
+      proximoIntentoEn: proximoIntentoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proximoIntentoEn),
+      ultimoError: ultimoError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultimoError),
+      creadoEn: Value(creadoEn),
+    );
+  }
+
+  factory OutboxItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OutboxItem(
+      seq: serializer.fromJson<int>(json['seq']),
+      opId: serializer.fromJson<String>(json['opId']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      entidadId: serializer.fromJson<String>(json['entidadId']),
+      autorId: serializer.fromJson<String>(json['autorId']),
+      payload: serializer.fromJson<String>(json['payload']),
+      estado: serializer.fromJson<String>(json['estado']),
+      intentos: serializer.fromJson<int>(json['intentos']),
+      proximoIntentoEn: serializer.fromJson<DateTime?>(
+        json['proximoIntentoEn'],
+      ),
+      ultimoError: serializer.fromJson<String?>(json['ultimoError']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'seq': serializer.toJson<int>(seq),
+      'opId': serializer.toJson<String>(opId),
+      'tipo': serializer.toJson<String>(tipo),
+      'entidadId': serializer.toJson<String>(entidadId),
+      'autorId': serializer.toJson<String>(autorId),
+      'payload': serializer.toJson<String>(payload),
+      'estado': serializer.toJson<String>(estado),
+      'intentos': serializer.toJson<int>(intentos),
+      'proximoIntentoEn': serializer.toJson<DateTime?>(proximoIntentoEn),
+      'ultimoError': serializer.toJson<String?>(ultimoError),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+    };
+  }
+
+  OutboxItem copyWith({
+    int? seq,
+    String? opId,
+    String? tipo,
+    String? entidadId,
+    String? autorId,
+    String? payload,
+    String? estado,
+    int? intentos,
+    Value<DateTime?> proximoIntentoEn = const Value.absent(),
+    Value<String?> ultimoError = const Value.absent(),
+    DateTime? creadoEn,
+  }) => OutboxItem(
+    seq: seq ?? this.seq,
+    opId: opId ?? this.opId,
+    tipo: tipo ?? this.tipo,
+    entidadId: entidadId ?? this.entidadId,
+    autorId: autorId ?? this.autorId,
+    payload: payload ?? this.payload,
+    estado: estado ?? this.estado,
+    intentos: intentos ?? this.intentos,
+    proximoIntentoEn: proximoIntentoEn.present
+        ? proximoIntentoEn.value
+        : this.proximoIntentoEn,
+    ultimoError: ultimoError.present ? ultimoError.value : this.ultimoError,
+    creadoEn: creadoEn ?? this.creadoEn,
+  );
+  OutboxItem copyWithCompanion(OutboxCompanion data) {
+    return OutboxItem(
+      seq: data.seq.present ? data.seq.value : this.seq,
+      opId: data.opId.present ? data.opId.value : this.opId,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      entidadId: data.entidadId.present ? data.entidadId.value : this.entidadId,
+      autorId: data.autorId.present ? data.autorId.value : this.autorId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      intentos: data.intentos.present ? data.intentos.value : this.intentos,
+      proximoIntentoEn: data.proximoIntentoEn.present
+          ? data.proximoIntentoEn.value
+          : this.proximoIntentoEn,
+      ultimoError: data.ultimoError.present
+          ? data.ultimoError.value
+          : this.ultimoError,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutboxItem(')
+          ..write('seq: $seq, ')
+          ..write('opId: $opId, ')
+          ..write('tipo: $tipo, ')
+          ..write('entidadId: $entidadId, ')
+          ..write('autorId: $autorId, ')
+          ..write('payload: $payload, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('proximoIntentoEn: $proximoIntentoEn, ')
+          ..write('ultimoError: $ultimoError, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    seq,
+    opId,
+    tipo,
+    entidadId,
+    autorId,
+    payload,
+    estado,
+    intentos,
+    proximoIntentoEn,
+    ultimoError,
+    creadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OutboxItem &&
+          other.seq == this.seq &&
+          other.opId == this.opId &&
+          other.tipo == this.tipo &&
+          other.entidadId == this.entidadId &&
+          other.autorId == this.autorId &&
+          other.payload == this.payload &&
+          other.estado == this.estado &&
+          other.intentos == this.intentos &&
+          other.proximoIntentoEn == this.proximoIntentoEn &&
+          other.ultimoError == this.ultimoError &&
+          other.creadoEn == this.creadoEn);
+}
+
+class OutboxCompanion extends UpdateCompanion<OutboxItem> {
+  final Value<int> seq;
+  final Value<String> opId;
+  final Value<String> tipo;
+  final Value<String> entidadId;
+  final Value<String> autorId;
+  final Value<String> payload;
+  final Value<String> estado;
+  final Value<int> intentos;
+  final Value<DateTime?> proximoIntentoEn;
+  final Value<String?> ultimoError;
+  final Value<DateTime> creadoEn;
+  const OutboxCompanion({
+    this.seq = const Value.absent(),
+    this.opId = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.entidadId = const Value.absent(),
+    this.autorId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.proximoIntentoEn = const Value.absent(),
+    this.ultimoError = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+  });
+  OutboxCompanion.insert({
+    this.seq = const Value.absent(),
+    required String opId,
+    required String tipo,
+    required String entidadId,
+    required String autorId,
+    required String payload,
+    this.estado = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.proximoIntentoEn = const Value.absent(),
+    this.ultimoError = const Value.absent(),
+    required DateTime creadoEn,
+  }) : opId = Value(opId),
+       tipo = Value(tipo),
+       entidadId = Value(entidadId),
+       autorId = Value(autorId),
+       payload = Value(payload),
+       creadoEn = Value(creadoEn);
+  static Insertable<OutboxItem> custom({
+    Expression<int>? seq,
+    Expression<String>? opId,
+    Expression<String>? tipo,
+    Expression<String>? entidadId,
+    Expression<String>? autorId,
+    Expression<String>? payload,
+    Expression<String>? estado,
+    Expression<int>? intentos,
+    Expression<DateTime>? proximoIntentoEn,
+    Expression<String>? ultimoError,
+    Expression<DateTime>? creadoEn,
+  }) {
+    return RawValuesInsertable({
+      if (seq != null) 'seq': seq,
+      if (opId != null) 'op_id': opId,
+      if (tipo != null) 'tipo': tipo,
+      if (entidadId != null) 'entidad_id': entidadId,
+      if (autorId != null) 'autor_id': autorId,
+      if (payload != null) 'payload': payload,
+      if (estado != null) 'estado': estado,
+      if (intentos != null) 'intentos': intentos,
+      if (proximoIntentoEn != null) 'proximo_intento_en': proximoIntentoEn,
+      if (ultimoError != null) 'ultimo_error': ultimoError,
+      if (creadoEn != null) 'creado_en': creadoEn,
+    });
+  }
+
+  OutboxCompanion copyWith({
+    Value<int>? seq,
+    Value<String>? opId,
+    Value<String>? tipo,
+    Value<String>? entidadId,
+    Value<String>? autorId,
+    Value<String>? payload,
+    Value<String>? estado,
+    Value<int>? intentos,
+    Value<DateTime?>? proximoIntentoEn,
+    Value<String?>? ultimoError,
+    Value<DateTime>? creadoEn,
+  }) {
+    return OutboxCompanion(
+      seq: seq ?? this.seq,
+      opId: opId ?? this.opId,
+      tipo: tipo ?? this.tipo,
+      entidadId: entidadId ?? this.entidadId,
+      autorId: autorId ?? this.autorId,
+      payload: payload ?? this.payload,
+      estado: estado ?? this.estado,
+      intentos: intentos ?? this.intentos,
+      proximoIntentoEn: proximoIntentoEn ?? this.proximoIntentoEn,
+      ultimoError: ultimoError ?? this.ultimoError,
+      creadoEn: creadoEn ?? this.creadoEn,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (opId.present) {
+      map['op_id'] = Variable<String>(opId.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (entidadId.present) {
+      map['entidad_id'] = Variable<String>(entidadId.value);
+    }
+    if (autorId.present) {
+      map['autor_id'] = Variable<String>(autorId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (intentos.present) {
+      map['intentos'] = Variable<int>(intentos.value);
+    }
+    if (proximoIntentoEn.present) {
+      map['proximo_intento_en'] = Variable<DateTime>(proximoIntentoEn.value);
+    }
+    if (ultimoError.present) {
+      map['ultimo_error'] = Variable<String>(ultimoError.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutboxCompanion(')
+          ..write('seq: $seq, ')
+          ..write('opId: $opId, ')
+          ..write('tipo: $tipo, ')
+          ..write('entidadId: $entidadId, ')
+          ..write('autorId: $autorId, ')
+          ..write('payload: $payload, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('proximoIntentoEn: $proximoIntentoEn, ')
+          ..write('ultimoError: $ultimoError, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AccionesPendientesTable extends AccionesPendientes
+    with TableInfo<$AccionesPendientesTable, AccionPendiente> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AccionesPendientesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  @override
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _opIdMeta = const VerificationMeta('opId');
+  @override
+  late final GeneratedColumn<String> opId = GeneratedColumn<String>(
+    'op_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _tipoMeta = const VerificationMeta('tipo');
+  @override
+  late final GeneratedColumn<String> tipo = GeneratedColumn<String>(
+    'tipo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _publicacionIdMeta = const VerificationMeta(
+    'publicacionId',
+  );
+  @override
+  late final GeneratedColumn<String> publicacionId = GeneratedColumn<String>(
+    'publicacion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _autorIdMeta = const VerificationMeta(
+    'autorId',
+  );
+  @override
+  late final GeneratedColumn<String> autorId = GeneratedColumn<String>(
+    'autor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
+  @override
+  late final GeneratedColumn<String> payload = GeneratedColumn<String>(
+    'payload',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('pendiente'),
+  );
+  static const VerificationMeta _intentosMeta = const VerificationMeta(
+    'intentos',
+  );
+  @override
+  late final GeneratedColumn<int> intentos = GeneratedColumn<int>(
+    'intentos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _proximoIntentoEnMeta = const VerificationMeta(
+    'proximoIntentoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> proximoIntentoEn =
+      GeneratedColumn<DateTime>(
+        'proximo_intento_en',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _ultimoErrorMeta = const VerificationMeta(
+    'ultimoError',
+  );
+  @override
+  late final GeneratedColumn<String> ultimoError = GeneratedColumn<String>(
+    'ultimo_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    seq,
+    opId,
+    tipo,
+    publicacionId,
+    autorId,
+    payload,
+    estado,
+    intentos,
+    proximoIntentoEn,
+    ultimoError,
+    creadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'acciones_pendientes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AccionPendiente> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    }
+    if (data.containsKey('op_id')) {
+      context.handle(
+        _opIdMeta,
+        opId.isAcceptableOrUnknown(data['op_id']!, _opIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_opIdMeta);
+    }
+    if (data.containsKey('tipo')) {
+      context.handle(
+        _tipoMeta,
+        tipo.isAcceptableOrUnknown(data['tipo']!, _tipoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tipoMeta);
+    }
+    if (data.containsKey('publicacion_id')) {
+      context.handle(
+        _publicacionIdMeta,
+        publicacionId.isAcceptableOrUnknown(
+          data['publicacion_id']!,
+          _publicacionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_publicacionIdMeta);
+    }
+    if (data.containsKey('autor_id')) {
+      context.handle(
+        _autorIdMeta,
+        autorId.isAcceptableOrUnknown(data['autor_id']!, _autorIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_autorIdMeta);
+    }
+    if (data.containsKey('payload')) {
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_payloadMeta);
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('intentos')) {
+      context.handle(
+        _intentosMeta,
+        intentos.isAcceptableOrUnknown(data['intentos']!, _intentosMeta),
+      );
+    }
+    if (data.containsKey('proximo_intento_en')) {
+      context.handle(
+        _proximoIntentoEnMeta,
+        proximoIntentoEn.isAcceptableOrUnknown(
+          data['proximo_intento_en']!,
+          _proximoIntentoEnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ultimo_error')) {
+      context.handle(
+        _ultimoErrorMeta,
+        ultimoError.isAcceptableOrUnknown(
+          data['ultimo_error']!,
+          _ultimoErrorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {seq};
+  @override
+  AccionPendiente map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AccionPendiente(
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      )!,
+      opId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}op_id'],
+      )!,
+      tipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tipo'],
+      )!,
+      publicacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}publicacion_id'],
+      )!,
+      autorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor_id'],
+      )!,
+      payload: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}payload'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      intentos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}intentos'],
+      )!,
+      proximoIntentoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}proximo_intento_en'],
+      ),
+      ultimoError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ultimo_error'],
+      ),
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $AccionesPendientesTable createAlias(String alias) {
+    return $AccionesPendientesTable(attachedDatabase, alias);
+  }
+}
+
+class AccionPendiente extends DataClass implements Insertable<AccionPendiente> {
+  final int seq;
+  final String opId;
+
+  /// aval | respuesta | estado
+  final String tipo;
+  final String publicacionId;
+  final String autorId;
+  final String payload;
+  final String estado;
+  final int intentos;
+  final DateTime? proximoIntentoEn;
+  final String? ultimoError;
+  final DateTime creadoEn;
+  const AccionPendiente({
+    required this.seq,
+    required this.opId,
+    required this.tipo,
+    required this.publicacionId,
+    required this.autorId,
+    required this.payload,
+    required this.estado,
+    required this.intentos,
+    this.proximoIntentoEn,
+    this.ultimoError,
+    required this.creadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['seq'] = Variable<int>(seq);
+    map['op_id'] = Variable<String>(opId);
+    map['tipo'] = Variable<String>(tipo);
+    map['publicacion_id'] = Variable<String>(publicacionId);
+    map['autor_id'] = Variable<String>(autorId);
+    map['payload'] = Variable<String>(payload);
+    map['estado'] = Variable<String>(estado);
+    map['intentos'] = Variable<int>(intentos);
+    if (!nullToAbsent || proximoIntentoEn != null) {
+      map['proximo_intento_en'] = Variable<DateTime>(proximoIntentoEn);
+    }
+    if (!nullToAbsent || ultimoError != null) {
+      map['ultimo_error'] = Variable<String>(ultimoError);
+    }
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    return map;
+  }
+
+  AccionesPendientesCompanion toCompanion(bool nullToAbsent) {
+    return AccionesPendientesCompanion(
+      seq: Value(seq),
+      opId: Value(opId),
+      tipo: Value(tipo),
+      publicacionId: Value(publicacionId),
+      autorId: Value(autorId),
+      payload: Value(payload),
+      estado: Value(estado),
+      intentos: Value(intentos),
+      proximoIntentoEn: proximoIntentoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(proximoIntentoEn),
+      ultimoError: ultimoError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ultimoError),
+      creadoEn: Value(creadoEn),
+    );
+  }
+
+  factory AccionPendiente.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AccionPendiente(
+      seq: serializer.fromJson<int>(json['seq']),
+      opId: serializer.fromJson<String>(json['opId']),
+      tipo: serializer.fromJson<String>(json['tipo']),
+      publicacionId: serializer.fromJson<String>(json['publicacionId']),
+      autorId: serializer.fromJson<String>(json['autorId']),
+      payload: serializer.fromJson<String>(json['payload']),
+      estado: serializer.fromJson<String>(json['estado']),
+      intentos: serializer.fromJson<int>(json['intentos']),
+      proximoIntentoEn: serializer.fromJson<DateTime?>(
+        json['proximoIntentoEn'],
+      ),
+      ultimoError: serializer.fromJson<String?>(json['ultimoError']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'seq': serializer.toJson<int>(seq),
+      'opId': serializer.toJson<String>(opId),
+      'tipo': serializer.toJson<String>(tipo),
+      'publicacionId': serializer.toJson<String>(publicacionId),
+      'autorId': serializer.toJson<String>(autorId),
+      'payload': serializer.toJson<String>(payload),
+      'estado': serializer.toJson<String>(estado),
+      'intentos': serializer.toJson<int>(intentos),
+      'proximoIntentoEn': serializer.toJson<DateTime?>(proximoIntentoEn),
+      'ultimoError': serializer.toJson<String?>(ultimoError),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+    };
+  }
+
+  AccionPendiente copyWith({
+    int? seq,
+    String? opId,
+    String? tipo,
+    String? publicacionId,
+    String? autorId,
+    String? payload,
+    String? estado,
+    int? intentos,
+    Value<DateTime?> proximoIntentoEn = const Value.absent(),
+    Value<String?> ultimoError = const Value.absent(),
+    DateTime? creadoEn,
+  }) => AccionPendiente(
+    seq: seq ?? this.seq,
+    opId: opId ?? this.opId,
+    tipo: tipo ?? this.tipo,
+    publicacionId: publicacionId ?? this.publicacionId,
+    autorId: autorId ?? this.autorId,
+    payload: payload ?? this.payload,
+    estado: estado ?? this.estado,
+    intentos: intentos ?? this.intentos,
+    proximoIntentoEn: proximoIntentoEn.present
+        ? proximoIntentoEn.value
+        : this.proximoIntentoEn,
+    ultimoError: ultimoError.present ? ultimoError.value : this.ultimoError,
+    creadoEn: creadoEn ?? this.creadoEn,
+  );
+  AccionPendiente copyWithCompanion(AccionesPendientesCompanion data) {
+    return AccionPendiente(
+      seq: data.seq.present ? data.seq.value : this.seq,
+      opId: data.opId.present ? data.opId.value : this.opId,
+      tipo: data.tipo.present ? data.tipo.value : this.tipo,
+      publicacionId: data.publicacionId.present
+          ? data.publicacionId.value
+          : this.publicacionId,
+      autorId: data.autorId.present ? data.autorId.value : this.autorId,
+      payload: data.payload.present ? data.payload.value : this.payload,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      intentos: data.intentos.present ? data.intentos.value : this.intentos,
+      proximoIntentoEn: data.proximoIntentoEn.present
+          ? data.proximoIntentoEn.value
+          : this.proximoIntentoEn,
+      ultimoError: data.ultimoError.present
+          ? data.ultimoError.value
+          : this.ultimoError,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccionPendiente(')
+          ..write('seq: $seq, ')
+          ..write('opId: $opId, ')
+          ..write('tipo: $tipo, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('autorId: $autorId, ')
+          ..write('payload: $payload, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('proximoIntentoEn: $proximoIntentoEn, ')
+          ..write('ultimoError: $ultimoError, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    seq,
+    opId,
+    tipo,
+    publicacionId,
+    autorId,
+    payload,
+    estado,
+    intentos,
+    proximoIntentoEn,
+    ultimoError,
+    creadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AccionPendiente &&
+          other.seq == this.seq &&
+          other.opId == this.opId &&
+          other.tipo == this.tipo &&
+          other.publicacionId == this.publicacionId &&
+          other.autorId == this.autorId &&
+          other.payload == this.payload &&
+          other.estado == this.estado &&
+          other.intentos == this.intentos &&
+          other.proximoIntentoEn == this.proximoIntentoEn &&
+          other.ultimoError == this.ultimoError &&
+          other.creadoEn == this.creadoEn);
+}
+
+class AccionesPendientesCompanion extends UpdateCompanion<AccionPendiente> {
+  final Value<int> seq;
+  final Value<String> opId;
+  final Value<String> tipo;
+  final Value<String> publicacionId;
+  final Value<String> autorId;
+  final Value<String> payload;
+  final Value<String> estado;
+  final Value<int> intentos;
+  final Value<DateTime?> proximoIntentoEn;
+  final Value<String?> ultimoError;
+  final Value<DateTime> creadoEn;
+  const AccionesPendientesCompanion({
+    this.seq = const Value.absent(),
+    this.opId = const Value.absent(),
+    this.tipo = const Value.absent(),
+    this.publicacionId = const Value.absent(),
+    this.autorId = const Value.absent(),
+    this.payload = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.proximoIntentoEn = const Value.absent(),
+    this.ultimoError = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+  });
+  AccionesPendientesCompanion.insert({
+    this.seq = const Value.absent(),
+    required String opId,
+    required String tipo,
+    required String publicacionId,
+    required String autorId,
+    required String payload,
+    this.estado = const Value.absent(),
+    this.intentos = const Value.absent(),
+    this.proximoIntentoEn = const Value.absent(),
+    this.ultimoError = const Value.absent(),
+    required DateTime creadoEn,
+  }) : opId = Value(opId),
+       tipo = Value(tipo),
+       publicacionId = Value(publicacionId),
+       autorId = Value(autorId),
+       payload = Value(payload),
+       creadoEn = Value(creadoEn);
+  static Insertable<AccionPendiente> custom({
+    Expression<int>? seq,
+    Expression<String>? opId,
+    Expression<String>? tipo,
+    Expression<String>? publicacionId,
+    Expression<String>? autorId,
+    Expression<String>? payload,
+    Expression<String>? estado,
+    Expression<int>? intentos,
+    Expression<DateTime>? proximoIntentoEn,
+    Expression<String>? ultimoError,
+    Expression<DateTime>? creadoEn,
+  }) {
+    return RawValuesInsertable({
+      if (seq != null) 'seq': seq,
+      if (opId != null) 'op_id': opId,
+      if (tipo != null) 'tipo': tipo,
+      if (publicacionId != null) 'publicacion_id': publicacionId,
+      if (autorId != null) 'autor_id': autorId,
+      if (payload != null) 'payload': payload,
+      if (estado != null) 'estado': estado,
+      if (intentos != null) 'intentos': intentos,
+      if (proximoIntentoEn != null) 'proximo_intento_en': proximoIntentoEn,
+      if (ultimoError != null) 'ultimo_error': ultimoError,
+      if (creadoEn != null) 'creado_en': creadoEn,
+    });
+  }
+
+  AccionesPendientesCompanion copyWith({
+    Value<int>? seq,
+    Value<String>? opId,
+    Value<String>? tipo,
+    Value<String>? publicacionId,
+    Value<String>? autorId,
+    Value<String>? payload,
+    Value<String>? estado,
+    Value<int>? intentos,
+    Value<DateTime?>? proximoIntentoEn,
+    Value<String?>? ultimoError,
+    Value<DateTime>? creadoEn,
+  }) {
+    return AccionesPendientesCompanion(
+      seq: seq ?? this.seq,
+      opId: opId ?? this.opId,
+      tipo: tipo ?? this.tipo,
+      publicacionId: publicacionId ?? this.publicacionId,
+      autorId: autorId ?? this.autorId,
+      payload: payload ?? this.payload,
+      estado: estado ?? this.estado,
+      intentos: intentos ?? this.intentos,
+      proximoIntentoEn: proximoIntentoEn ?? this.proximoIntentoEn,
+      ultimoError: ultimoError ?? this.ultimoError,
+      creadoEn: creadoEn ?? this.creadoEn,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (opId.present) {
+      map['op_id'] = Variable<String>(opId.value);
+    }
+    if (tipo.present) {
+      map['tipo'] = Variable<String>(tipo.value);
+    }
+    if (publicacionId.present) {
+      map['publicacion_id'] = Variable<String>(publicacionId.value);
+    }
+    if (autorId.present) {
+      map['autor_id'] = Variable<String>(autorId.value);
+    }
+    if (payload.present) {
+      map['payload'] = Variable<String>(payload.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (intentos.present) {
+      map['intentos'] = Variable<int>(intentos.value);
+    }
+    if (proximoIntentoEn.present) {
+      map['proximo_intento_en'] = Variable<DateTime>(proximoIntentoEn.value);
+    }
+    if (ultimoError.present) {
+      map['ultimo_error'] = Variable<String>(ultimoError.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AccionesPendientesCompanion(')
+          ..write('seq: $seq, ')
+          ..write('opId: $opId, ')
+          ..write('tipo: $tipo, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('autorId: $autorId, ')
+          ..write('payload: $payload, ')
+          ..write('estado: $estado, ')
+          ..write('intentos: $intentos, ')
+          ..write('proximoIntentoEn: $proximoIntentoEn, ')
+          ..write('ultimoError: $ultimoError, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncEstadoTable extends SyncEstado
+    with TableInfo<$SyncEstadoTable, SyncEstadoFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncEstadoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valorMeta = const VerificationMeta('valor');
+  @override
+  late final GeneratedColumn<String> valor = GeneratedColumn<String>(
+    'valor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualizadoEnMeta = const VerificationMeta(
+    'actualizadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizadoEn =
+      GeneratedColumn<DateTime>(
+        'actualizado_en',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [nombre, valor, actualizadoEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_estado';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncEstadoFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('valor')) {
+      context.handle(
+        _valorMeta,
+        valor.isAcceptableOrUnknown(data['valor']!, _valorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valorMeta);
+    }
+    if (data.containsKey('actualizado_en')) {
+      context.handle(
+        _actualizadoEnMeta,
+        actualizadoEn.isAcceptableOrUnknown(
+          data['actualizado_en']!,
+          _actualizadoEnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualizadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {nombre};
+  @override
+  SyncEstadoFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncEstadoFila(
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      )!,
+      valor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}valor'],
+      )!,
+      actualizadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncEstadoTable createAlias(String alias) {
+    return $SyncEstadoTable(attachedDatabase, alias);
+  }
+}
+
+class SyncEstadoFila extends DataClass implements Insertable<SyncEstadoFila> {
+  /// Uno de [DatoSync]; nunca credenciales (la sesión la guarda supabase_flutter).
+  final String nombre;
+  final String valor;
+  final DateTime actualizadoEn;
+  const SyncEstadoFila({
+    required this.nombre,
+    required this.valor,
+    required this.actualizadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['nombre'] = Variable<String>(nombre);
+    map['valor'] = Variable<String>(valor);
+    map['actualizado_en'] = Variable<DateTime>(actualizadoEn);
+    return map;
+  }
+
+  SyncEstadoCompanion toCompanion(bool nullToAbsent) {
+    return SyncEstadoCompanion(
+      nombre: Value(nombre),
+      valor: Value(valor),
+      actualizadoEn: Value(actualizadoEn),
+    );
+  }
+
+  factory SyncEstadoFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncEstadoFila(
+      nombre: serializer.fromJson<String>(json['nombre']),
+      valor: serializer.fromJson<String>(json['valor']),
+      actualizadoEn: serializer.fromJson<DateTime>(json['actualizadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'nombre': serializer.toJson<String>(nombre),
+      'valor': serializer.toJson<String>(valor),
+      'actualizadoEn': serializer.toJson<DateTime>(actualizadoEn),
+    };
+  }
+
+  SyncEstadoFila copyWith({
+    String? nombre,
+    String? valor,
+    DateTime? actualizadoEn,
+  }) => SyncEstadoFila(
+    nombre: nombre ?? this.nombre,
+    valor: valor ?? this.valor,
+    actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+  );
+  SyncEstadoFila copyWithCompanion(SyncEstadoCompanion data) {
+    return SyncEstadoFila(
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      valor: data.valor.present ? data.valor.value : this.valor,
+      actualizadoEn: data.actualizadoEn.present
+          ? data.actualizadoEn.value
+          : this.actualizadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncEstadoFila(')
+          ..write('nombre: $nombre, ')
+          ..write('valor: $valor, ')
+          ..write('actualizadoEn: $actualizadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(nombre, valor, actualizadoEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncEstadoFila &&
+          other.nombre == this.nombre &&
+          other.valor == this.valor &&
+          other.actualizadoEn == this.actualizadoEn);
+}
+
+class SyncEstadoCompanion extends UpdateCompanion<SyncEstadoFila> {
+  final Value<String> nombre;
+  final Value<String> valor;
+  final Value<DateTime> actualizadoEn;
+  final Value<int> rowid;
+  const SyncEstadoCompanion({
+    this.nombre = const Value.absent(),
+    this.valor = const Value.absent(),
+    this.actualizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncEstadoCompanion.insert({
+    required String nombre,
+    required String valor,
+    required DateTime actualizadoEn,
+    this.rowid = const Value.absent(),
+  }) : nombre = Value(nombre),
+       valor = Value(valor),
+       actualizadoEn = Value(actualizadoEn);
+  static Insertable<SyncEstadoFila> custom({
+    Expression<String>? nombre,
+    Expression<String>? valor,
+    Expression<DateTime>? actualizadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (nombre != null) 'nombre': nombre,
+      if (valor != null) 'valor': valor,
+      if (actualizadoEn != null) 'actualizado_en': actualizadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncEstadoCompanion copyWith({
+    Value<String>? nombre,
+    Value<String>? valor,
+    Value<DateTime>? actualizadoEn,
+    Value<int>? rowid,
+  }) {
+    return SyncEstadoCompanion(
+      nombre: nombre ?? this.nombre,
+      valor: valor ?? this.valor,
+      actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (valor.present) {
+      map['valor'] = Variable<String>(valor.value);
+    }
+    if (actualizadoEn.present) {
+      map['actualizado_en'] = Variable<DateTime>(actualizadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncEstadoCompanion(')
+          ..write('nombre: $nombre, ')
+          ..write('valor: $valor, ')
+          ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AyniDatabase extends GeneratedDatabase {
+  _$AyniDatabase(QueryExecutor e) : super(e);
+  $AyniDatabaseManager get managers => $AyniDatabaseManager(this);
+  late final $PublicacionesTable publicaciones = $PublicacionesTable(this);
+  late final $RecursosEmergenciaTable recursosEmergencia =
+      $RecursosEmergenciaTable(this);
+  late final $ReportesSosTable reportesSos = $ReportesSosTable(this);
+  late final $OutboxTable outbox = $OutboxTable(this);
+  late final $AccionesPendientesTable accionesPendientes =
+      $AccionesPendientesTable(this);
+  late final $SyncEstadoTable syncEstado = $SyncEstadoTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    publicaciones,
+    recursosEmergencia,
+    reportesSos,
+    outbox,
+    accionesPendientes,
+    syncEstado,
+  ];
+}
+
+typedef $$PublicacionesTableCreateCompanionBuilder =
+    PublicacionesCompanion Function({
+      required String id,
+      required String clientId,
+      required String autorId,
+      Value<String> autorNombre,
+      Value<bool> autorVerificado,
+      required String tipo,
+      Value<String> categoria,
+      required String titulo,
+      Value<String?> descripcion,
+      Value<String?> precioRef,
+      Value<String?> contacto,
+      required double lat,
+      required double lng,
+      Value<int> radioM,
+      Value<String> estado,
+      Value<int?> urgencia,
+      Value<String?> emergenciaId,
+      required DateTime creadoEn,
+      Value<int> avales,
+      Value<bool> avaladoPorMi,
+      Value<bool> esMia,
+      Value<bool> pendiente,
+      Value<DateTime?> sincronizadoEn,
+      Value<int> rowid,
+    });
+typedef $$PublicacionesTableUpdateCompanionBuilder =
+    PublicacionesCompanion Function({
+      Value<String> id,
+      Value<String> clientId,
+      Value<String> autorId,
+      Value<String> autorNombre,
+      Value<bool> autorVerificado,
+      Value<String> tipo,
+      Value<String> categoria,
+      Value<String> titulo,
+      Value<String?> descripcion,
+      Value<String?> precioRef,
+      Value<String?> contacto,
+      Value<double> lat,
+      Value<double> lng,
+      Value<int> radioM,
+      Value<String> estado,
+      Value<int?> urgencia,
+      Value<String?> emergenciaId,
+      Value<DateTime> creadoEn,
+      Value<int> avales,
+      Value<bool> avaladoPorMi,
+      Value<bool> esMia,
+      Value<bool> pendiente,
+      Value<DateTime?> sincronizadoEn,
+      Value<int> rowid,
+    });
+
+class $$PublicacionesTableFilterComposer
+    extends Composer<_$AyniDatabase, $PublicacionesTable> {
+  $$PublicacionesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorNombre => $composableBuilder(
+    column: $table.autorNombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get autorVerificado => $composableBuilder(
+    column: $table.autorVerificado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoria => $composableBuilder(
+    column: $table.categoria,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get precioRef => $composableBuilder(
+    column: $table.precioRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contacto => $composableBuilder(
+    column: $table.contacto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get radioM => $composableBuilder(
+    column: $table.radioM,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get urgencia => $composableBuilder(
+    column: $table.urgencia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get avales => $composableBuilder(
+    column: $table.avales,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get avaladoPorMi => $composableBuilder(
+    column: $table.avaladoPorMi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get esMia => $composableBuilder(
+    column: $table.esMia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pendiente => $composableBuilder(
+    column: $table.pendiente,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get sincronizadoEn => $composableBuilder(
+    column: $table.sincronizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PublicacionesTableOrderingComposer
+    extends Composer<_$AyniDatabase, $PublicacionesTable> {
+  $$PublicacionesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get clientId => $composableBuilder(
+    column: $table.clientId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorNombre => $composableBuilder(
+    column: $table.autorNombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get autorVerificado => $composableBuilder(
+    column: $table.autorVerificado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoria => $composableBuilder(
+    column: $table.categoria,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titulo => $composableBuilder(
+    column: $table.titulo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get precioRef => $composableBuilder(
+    column: $table.precioRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contacto => $composableBuilder(
+    column: $table.contacto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get radioM => $composableBuilder(
+    column: $table.radioM,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get urgencia => $composableBuilder(
+    column: $table.urgencia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get avales => $composableBuilder(
+    column: $table.avales,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get avaladoPorMi => $composableBuilder(
+    column: $table.avaladoPorMi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get esMia => $composableBuilder(
+    column: $table.esMia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pendiente => $composableBuilder(
+    column: $table.pendiente,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get sincronizadoEn => $composableBuilder(
+    column: $table.sincronizadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PublicacionesTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $PublicacionesTable> {
+  $$PublicacionesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get clientId =>
+      $composableBuilder(column: $table.clientId, builder: (column) => column);
+
+  GeneratedColumn<String> get autorId =>
+      $composableBuilder(column: $table.autorId, builder: (column) => column);
+
+  GeneratedColumn<String> get autorNombre => $composableBuilder(
+    column: $table.autorNombre,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get autorVerificado => $composableBuilder(
+    column: $table.autorVerificado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get categoria =>
+      $composableBuilder(column: $table.categoria, builder: (column) => column);
+
+  GeneratedColumn<String> get titulo =>
+      $composableBuilder(column: $table.titulo, builder: (column) => column);
+
+  GeneratedColumn<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get precioRef =>
+      $composableBuilder(column: $table.precioRef, builder: (column) => column);
+
+  GeneratedColumn<String> get contacto =>
+      $composableBuilder(column: $table.contacto, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<int> get radioM =>
+      $composableBuilder(column: $table.radioM, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<int> get urgencia =>
+      $composableBuilder(column: $table.urgencia, builder: (column) => column);
+
+  GeneratedColumn<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+
+  GeneratedColumn<int> get avales =>
+      $composableBuilder(column: $table.avales, builder: (column) => column);
+
+  GeneratedColumn<bool> get avaladoPorMi => $composableBuilder(
+    column: $table.avaladoPorMi,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get esMia =>
+      $composableBuilder(column: $table.esMia, builder: (column) => column);
+
+  GeneratedColumn<bool> get pendiente =>
+      $composableBuilder(column: $table.pendiente, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get sincronizadoEn => $composableBuilder(
+    column: $table.sincronizadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$PublicacionesTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $PublicacionesTable,
+          PublicacionLocal,
+          $$PublicacionesTableFilterComposer,
+          $$PublicacionesTableOrderingComposer,
+          $$PublicacionesTableAnnotationComposer,
+          $$PublicacionesTableCreateCompanionBuilder,
+          $$PublicacionesTableUpdateCompanionBuilder,
+          (
+            PublicacionLocal,
+            BaseReferences<
+              _$AyniDatabase,
+              $PublicacionesTable,
+              PublicacionLocal
+            >,
+          ),
+          PublicacionLocal,
+          PrefetchHooks Function()
+        > {
+  $$PublicacionesTableTableManager(_$AyniDatabase db, $PublicacionesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PublicacionesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PublicacionesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PublicacionesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> clientId = const Value.absent(),
+                Value<String> autorId = const Value.absent(),
+                Value<String> autorNombre = const Value.absent(),
+                Value<bool> autorVerificado = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> categoria = const Value.absent(),
+                Value<String> titulo = const Value.absent(),
+                Value<String?> descripcion = const Value.absent(),
+                Value<String?> precioRef = const Value.absent(),
+                Value<String?> contacto = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lng = const Value.absent(),
+                Value<int> radioM = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<int?> urgencia = const Value.absent(),
+                Value<String?> emergenciaId = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<int> avales = const Value.absent(),
+                Value<bool> avaladoPorMi = const Value.absent(),
+                Value<bool> esMia = const Value.absent(),
+                Value<bool> pendiente = const Value.absent(),
+                Value<DateTime?> sincronizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PublicacionesCompanion(
+                id: id,
+                clientId: clientId,
+                autorId: autorId,
+                autorNombre: autorNombre,
+                autorVerificado: autorVerificado,
+                tipo: tipo,
+                categoria: categoria,
+                titulo: titulo,
+                descripcion: descripcion,
+                precioRef: precioRef,
+                contacto: contacto,
+                lat: lat,
+                lng: lng,
+                radioM: radioM,
+                estado: estado,
+                urgencia: urgencia,
+                emergenciaId: emergenciaId,
+                creadoEn: creadoEn,
+                avales: avales,
+                avaladoPorMi: avaladoPorMi,
+                esMia: esMia,
+                pendiente: pendiente,
+                sincronizadoEn: sincronizadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String clientId,
+                required String autorId,
+                Value<String> autorNombre = const Value.absent(),
+                Value<bool> autorVerificado = const Value.absent(),
+                required String tipo,
+                Value<String> categoria = const Value.absent(),
+                required String titulo,
+                Value<String?> descripcion = const Value.absent(),
+                Value<String?> precioRef = const Value.absent(),
+                Value<String?> contacto = const Value.absent(),
+                required double lat,
+                required double lng,
+                Value<int> radioM = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<int?> urgencia = const Value.absent(),
+                Value<String?> emergenciaId = const Value.absent(),
+                required DateTime creadoEn,
+                Value<int> avales = const Value.absent(),
+                Value<bool> avaladoPorMi = const Value.absent(),
+                Value<bool> esMia = const Value.absent(),
+                Value<bool> pendiente = const Value.absent(),
+                Value<DateTime?> sincronizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PublicacionesCompanion.insert(
+                id: id,
+                clientId: clientId,
+                autorId: autorId,
+                autorNombre: autorNombre,
+                autorVerificado: autorVerificado,
+                tipo: tipo,
+                categoria: categoria,
+                titulo: titulo,
+                descripcion: descripcion,
+                precioRef: precioRef,
+                contacto: contacto,
+                lat: lat,
+                lng: lng,
+                radioM: radioM,
+                estado: estado,
+                urgencia: urgencia,
+                emergenciaId: emergenciaId,
+                creadoEn: creadoEn,
+                avales: avales,
+                avaladoPorMi: avaladoPorMi,
+                esMia: esMia,
+                pendiente: pendiente,
+                sincronizadoEn: sincronizadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PublicacionesTable, PublicacionLocal>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $PublicacionesTable,
+                    PublicacionLocal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PublicacionesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $PublicacionesTable,
+      PublicacionLocal,
+      $$PublicacionesTableFilterComposer,
+      $$PublicacionesTableOrderingComposer,
+      $$PublicacionesTableAnnotationComposer,
+      $$PublicacionesTableCreateCompanionBuilder,
+      $$PublicacionesTableUpdateCompanionBuilder,
+      (
+        PublicacionLocal,
+        BaseReferences<_$AyniDatabase, $PublicacionesTable, PublicacionLocal>,
+      ),
+      PublicacionLocal,
+      PrefetchHooks Function()
+    >;
+typedef $$RecursosEmergenciaTableCreateCompanionBuilder =
+    RecursosEmergenciaCompanion Function({
+      required String id,
+      required String nombre,
+      required String tipo,
+      Value<String?> telefono,
+      Value<String?> direccion,
+      Value<String?> zona,
+      Value<double?> lat,
+      Value<double?> lng,
+      Value<int> orden,
+      required DateTime actualizadoEn,
+      Value<int> rowid,
+    });
+typedef $$RecursosEmergenciaTableUpdateCompanionBuilder =
+    RecursosEmergenciaCompanion Function({
+      Value<String> id,
+      Value<String> nombre,
+      Value<String> tipo,
+      Value<String?> telefono,
+      Value<String?> direccion,
+      Value<String?> zona,
+      Value<double?> lat,
+      Value<double?> lng,
+      Value<int> orden,
+      Value<DateTime> actualizadoEn,
+      Value<int> rowid,
+    });
+
+class $$RecursosEmergenciaTableFilterComposer
+    extends Composer<_$AyniDatabase, $RecursosEmergenciaTable> {
+  $$RecursosEmergenciaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get telefono => $composableBuilder(
+    column: $table.telefono,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get zona => $composableBuilder(
+    column: $table.zona,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$RecursosEmergenciaTableOrderingComposer
+    extends Composer<_$AyniDatabase, $RecursosEmergenciaTable> {
+  $$RecursosEmergenciaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get telefono => $composableBuilder(
+    column: $table.telefono,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get zona => $composableBuilder(
+    column: $table.zona,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get orden => $composableBuilder(
+    column: $table.orden,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$RecursosEmergenciaTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $RecursosEmergenciaTable> {
+  $$RecursosEmergenciaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get telefono =>
+      $composableBuilder(column: $table.telefono, builder: (column) => column);
+
+  GeneratedColumn<String> get direccion =>
+      $composableBuilder(column: $table.direccion, builder: (column) => column);
+
+  GeneratedColumn<String> get zona =>
+      $composableBuilder(column: $table.zona, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<int> get orden =>
+      $composableBuilder(column: $table.orden, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$RecursosEmergenciaTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $RecursosEmergenciaTable,
+          RecursoLocal,
+          $$RecursosEmergenciaTableFilterComposer,
+          $$RecursosEmergenciaTableOrderingComposer,
+          $$RecursosEmergenciaTableAnnotationComposer,
+          $$RecursosEmergenciaTableCreateCompanionBuilder,
+          $$RecursosEmergenciaTableUpdateCompanionBuilder,
+          (
+            RecursoLocal,
+            BaseReferences<
+              _$AyniDatabase,
+              $RecursosEmergenciaTable,
+              RecursoLocal
+            >,
+          ),
+          RecursoLocal,
+          PrefetchHooks Function()
+        > {
+  $$RecursosEmergenciaTableTableManager(
+    _$AyniDatabase db,
+    $RecursosEmergenciaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RecursosEmergenciaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RecursosEmergenciaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RecursosEmergenciaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> nombre = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String?> telefono = const Value.absent(),
+                Value<String?> direccion = const Value.absent(),
+                Value<String?> zona = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lng = const Value.absent(),
+                Value<int> orden = const Value.absent(),
+                Value<DateTime> actualizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RecursosEmergenciaCompanion(
+                id: id,
+                nombre: nombre,
+                tipo: tipo,
+                telefono: telefono,
+                direccion: direccion,
+                zona: zona,
+                lat: lat,
+                lng: lng,
+                orden: orden,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String nombre,
+                required String tipo,
+                Value<String?> telefono = const Value.absent(),
+                Value<String?> direccion = const Value.absent(),
+                Value<String?> zona = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lng = const Value.absent(),
+                Value<int> orden = const Value.absent(),
+                required DateTime actualizadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => RecursosEmergenciaCompanion.insert(
+                id: id,
+                nombre: nombre,
+                tipo: tipo,
+                telefono: telefono,
+                direccion: direccion,
+                zona: zona,
+                lat: lat,
+                lng: lng,
+                orden: orden,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$RecursosEmergenciaTable, RecursoLocal>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $RecursosEmergenciaTable,
+                    RecursoLocal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$RecursosEmergenciaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $RecursosEmergenciaTable,
+      RecursoLocal,
+      $$RecursosEmergenciaTableFilterComposer,
+      $$RecursosEmergenciaTableOrderingComposer,
+      $$RecursosEmergenciaTableAnnotationComposer,
+      $$RecursosEmergenciaTableCreateCompanionBuilder,
+      $$RecursosEmergenciaTableUpdateCompanionBuilder,
+      (
+        RecursoLocal,
+        BaseReferences<_$AyniDatabase, $RecursosEmergenciaTable, RecursoLocal>,
+      ),
+      RecursoLocal,
+      PrefetchHooks Function()
+    >;
+typedef $$ReportesSosTableCreateCompanionBuilder =
+    ReportesSosCompanion Function({
+      required String id,
+      required String autorId,
+      required String categoria,
+      Value<String?> descripcion,
+      required double lat,
+      required double lng,
+      Value<int> urgencia,
+      Value<String?> emergenciaId,
+      Value<String> estado,
+      Value<String?> publicacionId,
+      required DateTime creadoEn,
+      Value<DateTime?> enviadoEn,
+      Value<int> rowid,
+    });
+typedef $$ReportesSosTableUpdateCompanionBuilder =
+    ReportesSosCompanion Function({
+      Value<String> id,
+      Value<String> autorId,
+      Value<String> categoria,
+      Value<String?> descripcion,
+      Value<double> lat,
+      Value<double> lng,
+      Value<int> urgencia,
+      Value<String?> emergenciaId,
+      Value<String> estado,
+      Value<String?> publicacionId,
+      Value<DateTime> creadoEn,
+      Value<DateTime?> enviadoEn,
+      Value<int> rowid,
+    });
+
+class $$ReportesSosTableFilterComposer
+    extends Composer<_$AyniDatabase, $ReportesSosTable> {
+  $$ReportesSosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categoria => $composableBuilder(
+    column: $table.categoria,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get urgencia => $composableBuilder(
+    column: $table.urgencia,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get enviadoEn => $composableBuilder(
+    column: $table.enviadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReportesSosTableOrderingComposer
+    extends Composer<_$AyniDatabase, $ReportesSosTable> {
+  $$ReportesSosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categoria => $composableBuilder(
+    column: $table.categoria,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get lng => $composableBuilder(
+    column: $table.lng,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get urgencia => $composableBuilder(
+    column: $table.urgencia,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get enviadoEn => $composableBuilder(
+    column: $table.enviadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReportesSosTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $ReportesSosTable> {
+  $$ReportesSosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get autorId =>
+      $composableBuilder(column: $table.autorId, builder: (column) => column);
+
+  GeneratedColumn<String> get categoria =>
+      $composableBuilder(column: $table.categoria, builder: (column) => column);
+
+  GeneratedColumn<String> get descripcion => $composableBuilder(
+    column: $table.descripcion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lng =>
+      $composableBuilder(column: $table.lng, builder: (column) => column);
+
+  GeneratedColumn<int> get urgencia =>
+      $composableBuilder(column: $table.urgencia, builder: (column) => column);
+
+  GeneratedColumn<String> get emergenciaId => $composableBuilder(
+    column: $table.emergenciaId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get enviadoEn =>
+      $composableBuilder(column: $table.enviadoEn, builder: (column) => column);
+}
+
+class $$ReportesSosTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $ReportesSosTable,
+          ReporteSosLocal,
+          $$ReportesSosTableFilterComposer,
+          $$ReportesSosTableOrderingComposer,
+          $$ReportesSosTableAnnotationComposer,
+          $$ReportesSosTableCreateCompanionBuilder,
+          $$ReportesSosTableUpdateCompanionBuilder,
+          (
+            ReporteSosLocal,
+            BaseReferences<_$AyniDatabase, $ReportesSosTable, ReporteSosLocal>,
+          ),
+          ReporteSosLocal,
+          PrefetchHooks Function()
+        > {
+  $$ReportesSosTableTableManager(_$AyniDatabase db, $ReportesSosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReportesSosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReportesSosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReportesSosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> autorId = const Value.absent(),
+                Value<String> categoria = const Value.absent(),
+                Value<String?> descripcion = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lng = const Value.absent(),
+                Value<int> urgencia = const Value.absent(),
+                Value<String?> emergenciaId = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<String?> publicacionId = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<DateTime?> enviadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReportesSosCompanion(
+                id: id,
+                autorId: autorId,
+                categoria: categoria,
+                descripcion: descripcion,
+                lat: lat,
+                lng: lng,
+                urgencia: urgencia,
+                emergenciaId: emergenciaId,
+                estado: estado,
+                publicacionId: publicacionId,
+                creadoEn: creadoEn,
+                enviadoEn: enviadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String autorId,
+                required String categoria,
+                Value<String?> descripcion = const Value.absent(),
+                required double lat,
+                required double lng,
+                Value<int> urgencia = const Value.absent(),
+                Value<String?> emergenciaId = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<String?> publicacionId = const Value.absent(),
+                required DateTime creadoEn,
+                Value<DateTime?> enviadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReportesSosCompanion.insert(
+                id: id,
+                autorId: autorId,
+                categoria: categoria,
+                descripcion: descripcion,
+                lat: lat,
+                lng: lng,
+                urgencia: urgencia,
+                emergenciaId: emergenciaId,
+                estado: estado,
+                publicacionId: publicacionId,
+                creadoEn: creadoEn,
+                enviadoEn: enviadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReportesSosTable, ReporteSosLocal>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $ReportesSosTable,
+                    ReporteSosLocal
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReportesSosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $ReportesSosTable,
+      ReporteSosLocal,
+      $$ReportesSosTableFilterComposer,
+      $$ReportesSosTableOrderingComposer,
+      $$ReportesSosTableAnnotationComposer,
+      $$ReportesSosTableCreateCompanionBuilder,
+      $$ReportesSosTableUpdateCompanionBuilder,
+      (
+        ReporteSosLocal,
+        BaseReferences<_$AyniDatabase, $ReportesSosTable, ReporteSosLocal>,
+      ),
+      ReporteSosLocal,
+      PrefetchHooks Function()
+    >;
+typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
+  Value<int> seq,
+  required String opId,
+  required String tipo,
+  required String entidadId,
+  required String autorId,
+  required String payload,
+  Value<String> estado,
+  Value<int> intentos,
+  Value<DateTime?> proximoIntentoEn,
+  Value<String?> ultimoError,
+  required DateTime creadoEn,
+});
+typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
+  Value<int> seq,
+  Value<String> opId,
+  Value<String> tipo,
+  Value<String> entidadId,
+  Value<String> autorId,
+  Value<String> payload,
+  Value<String> estado,
+  Value<int> intentos,
+  Value<DateTime?> proximoIntentoEn,
+  Value<String?> ultimoError,
+  Value<DateTime> creadoEn,
+});
+
+class $$OutboxTableFilterComposer
+    extends Composer<_$AyniDatabase, $OutboxTable> {
+  $$OutboxTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get opId => $composableBuilder(
+    column: $table.opId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entidadId => $composableBuilder(
+    column: $table.entidadId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OutboxTableOrderingComposer
+    extends Composer<_$AyniDatabase, $OutboxTable> {
+  $$OutboxTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get opId => $composableBuilder(
+    column: $table.opId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entidadId => $composableBuilder(
+    column: $table.entidadId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OutboxTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $OutboxTable> {
+  $$OutboxTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+
+  GeneratedColumn<String> get opId =>
+      $composableBuilder(column: $table.opId, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get entidadId =>
+      $composableBuilder(column: $table.entidadId, builder: (column) => column);
+
+  GeneratedColumn<String> get autorId =>
+      $composableBuilder(column: $table.autorId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<int> get intentos =>
+      $composableBuilder(column: $table.intentos, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+}
+
+class $$OutboxTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $OutboxTable,
+          OutboxItem,
+          $$OutboxTableFilterComposer,
+          $$OutboxTableOrderingComposer,
+          $$OutboxTableAnnotationComposer,
+          $$OutboxTableCreateCompanionBuilder,
+          $$OutboxTableUpdateCompanionBuilder,
+          (
+            OutboxItem,
+            BaseReferences<_$AyniDatabase, $OutboxTable, OutboxItem>,
+          ),
+          OutboxItem,
+          PrefetchHooks Function()
+        > {
+  $$OutboxTableTableManager(_$AyniDatabase db, $OutboxTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OutboxTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OutboxTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                Value<String> opId = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> entidadId = const Value.absent(),
+                Value<String> autorId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<DateTime?> proximoIntentoEn = const Value.absent(),
+                Value<String?> ultimoError = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+              }) => OutboxCompanion(
+                seq: seq,
+                opId: opId,
+                tipo: tipo,
+                entidadId: entidadId,
+                autorId: autorId,
+                payload: payload,
+                estado: estado,
+                intentos: intentos,
+                proximoIntentoEn: proximoIntentoEn,
+                ultimoError: ultimoError,
+                creadoEn: creadoEn,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                required String opId,
+                required String tipo,
+                required String entidadId,
+                required String autorId,
+                required String payload,
+                Value<String> estado = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<DateTime?> proximoIntentoEn = const Value.absent(),
+                Value<String?> ultimoError = const Value.absent(),
+                required DateTime creadoEn,
+              }) => OutboxCompanion.insert(
+                seq: seq,
+                opId: opId,
+                tipo: tipo,
+                entidadId: entidadId,
+                autorId: autorId,
+                payload: payload,
+                estado: estado,
+                intentos: intentos,
+                proximoIntentoEn: proximoIntentoEn,
+                ultimoError: ultimoError,
+                creadoEn: creadoEn,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OutboxTable, OutboxItem>(table),
+                  BaseReferences<_$AyniDatabase, $OutboxTable, OutboxItem>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OutboxTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $OutboxTable,
+      OutboxItem,
+      $$OutboxTableFilterComposer,
+      $$OutboxTableOrderingComposer,
+      $$OutboxTableAnnotationComposer,
+      $$OutboxTableCreateCompanionBuilder,
+      $$OutboxTableUpdateCompanionBuilder,
+      (OutboxItem, BaseReferences<_$AyniDatabase, $OutboxTable, OutboxItem>),
+      OutboxItem,
+      PrefetchHooks Function()
+    >;
+typedef $$AccionesPendientesTableCreateCompanionBuilder =
+    AccionesPendientesCompanion Function({
+      Value<int> seq,
+      required String opId,
+      required String tipo,
+      required String publicacionId,
+      required String autorId,
+      required String payload,
+      Value<String> estado,
+      Value<int> intentos,
+      Value<DateTime?> proximoIntentoEn,
+      Value<String?> ultimoError,
+      required DateTime creadoEn,
+    });
+typedef $$AccionesPendientesTableUpdateCompanionBuilder =
+    AccionesPendientesCompanion Function({
+      Value<int> seq,
+      Value<String> opId,
+      Value<String> tipo,
+      Value<String> publicacionId,
+      Value<String> autorId,
+      Value<String> payload,
+      Value<String> estado,
+      Value<int> intentos,
+      Value<DateTime?> proximoIntentoEn,
+      Value<String?> ultimoError,
+      Value<DateTime> creadoEn,
+    });
+
+class $$AccionesPendientesTableFilterComposer
+    extends Composer<_$AyniDatabase, $AccionesPendientesTable> {
+  $$AccionesPendientesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get opId => $composableBuilder(
+    column: $table.opId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AccionesPendientesTableOrderingComposer
+    extends Composer<_$AyniDatabase, $AccionesPendientesTable> {
+  $$AccionesPendientesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get seq => $composableBuilder(
+    column: $table.seq,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get opId => $composableBuilder(
+    column: $table.opId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tipo => $composableBuilder(
+    column: $table.tipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorId => $composableBuilder(
+    column: $table.autorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intentos => $composableBuilder(
+    column: $table.intentos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AccionesPendientesTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $AccionesPendientesTable> {
+  $$AccionesPendientesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get seq =>
+      $composableBuilder(column: $table.seq, builder: (column) => column);
+
+  GeneratedColumn<String> get opId =>
+      $composableBuilder(column: $table.opId, builder: (column) => column);
+
+  GeneratedColumn<String> get tipo =>
+      $composableBuilder(column: $table.tipo, builder: (column) => column);
+
+  GeneratedColumn<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get autorId =>
+      $composableBuilder(column: $table.autorId, builder: (column) => column);
+
+  GeneratedColumn<String> get payload =>
+      $composableBuilder(column: $table.payload, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<int> get intentos =>
+      $composableBuilder(column: $table.intentos, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get proximoIntentoEn => $composableBuilder(
+    column: $table.proximoIntentoEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get ultimoError => $composableBuilder(
+    column: $table.ultimoError,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+}
+
+class $$AccionesPendientesTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $AccionesPendientesTable,
+          AccionPendiente,
+          $$AccionesPendientesTableFilterComposer,
+          $$AccionesPendientesTableOrderingComposer,
+          $$AccionesPendientesTableAnnotationComposer,
+          $$AccionesPendientesTableCreateCompanionBuilder,
+          $$AccionesPendientesTableUpdateCompanionBuilder,
+          (
+            AccionPendiente,
+            BaseReferences<
+              _$AyniDatabase,
+              $AccionesPendientesTable,
+              AccionPendiente
+            >,
+          ),
+          AccionPendiente,
+          PrefetchHooks Function()
+        > {
+  $$AccionesPendientesTableTableManager(
+    _$AyniDatabase db,
+    $AccionesPendientesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AccionesPendientesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AccionesPendientesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AccionesPendientesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                Value<String> opId = const Value.absent(),
+                Value<String> tipo = const Value.absent(),
+                Value<String> publicacionId = const Value.absent(),
+                Value<String> autorId = const Value.absent(),
+                Value<String> payload = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<DateTime?> proximoIntentoEn = const Value.absent(),
+                Value<String?> ultimoError = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+              }) => AccionesPendientesCompanion(
+                seq: seq,
+                opId: opId,
+                tipo: tipo,
+                publicacionId: publicacionId,
+                autorId: autorId,
+                payload: payload,
+                estado: estado,
+                intentos: intentos,
+                proximoIntentoEn: proximoIntentoEn,
+                ultimoError: ultimoError,
+                creadoEn: creadoEn,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> seq = const Value.absent(),
+                required String opId,
+                required String tipo,
+                required String publicacionId,
+                required String autorId,
+                required String payload,
+                Value<String> estado = const Value.absent(),
+                Value<int> intentos = const Value.absent(),
+                Value<DateTime?> proximoIntentoEn = const Value.absent(),
+                Value<String?> ultimoError = const Value.absent(),
+                required DateTime creadoEn,
+              }) => AccionesPendientesCompanion.insert(
+                seq: seq,
+                opId: opId,
+                tipo: tipo,
+                publicacionId: publicacionId,
+                autorId: autorId,
+                payload: payload,
+                estado: estado,
+                intentos: intentos,
+                proximoIntentoEn: proximoIntentoEn,
+                ultimoError: ultimoError,
+                creadoEn: creadoEn,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AccionesPendientesTable, AccionPendiente>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $AccionesPendientesTable,
+                    AccionPendiente
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AccionesPendientesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $AccionesPendientesTable,
+      AccionPendiente,
+      $$AccionesPendientesTableFilterComposer,
+      $$AccionesPendientesTableOrderingComposer,
+      $$AccionesPendientesTableAnnotationComposer,
+      $$AccionesPendientesTableCreateCompanionBuilder,
+      $$AccionesPendientesTableUpdateCompanionBuilder,
+      (
+        AccionPendiente,
+        BaseReferences<
+          _$AyniDatabase,
+          $AccionesPendientesTable,
+          AccionPendiente
+        >,
+      ),
+      AccionPendiente,
+      PrefetchHooks Function()
+    >;
+typedef $$SyncEstadoTableCreateCompanionBuilder = SyncEstadoCompanion Function({
+  required String nombre,
+  required String valor,
+  required DateTime actualizadoEn,
+  Value<int> rowid,
+});
+typedef $$SyncEstadoTableUpdateCompanionBuilder = SyncEstadoCompanion Function({
+  Value<String> nombre,
+  Value<String> valor,
+  Value<DateTime> actualizadoEn,
+  Value<int> rowid,
+});
+
+class $$SyncEstadoTableFilterComposer
+    extends Composer<_$AyniDatabase, $SyncEstadoTable> {
+  $$SyncEstadoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncEstadoTableOrderingComposer
+    extends Composer<_$AyniDatabase, $SyncEstadoTable> {
+  $$SyncEstadoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valor => $composableBuilder(
+    column: $table.valor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncEstadoTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $SyncEstadoTable> {
+  $$SyncEstadoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<String> get valor =>
+      $composableBuilder(column: $table.valor, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncEstadoTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $SyncEstadoTable,
+          SyncEstadoFila,
+          $$SyncEstadoTableFilterComposer,
+          $$SyncEstadoTableOrderingComposer,
+          $$SyncEstadoTableAnnotationComposer,
+          $$SyncEstadoTableCreateCompanionBuilder,
+          $$SyncEstadoTableUpdateCompanionBuilder,
+          (
+            SyncEstadoFila,
+            BaseReferences<_$AyniDatabase, $SyncEstadoTable, SyncEstadoFila>,
+          ),
+          SyncEstadoFila,
+          PrefetchHooks Function()
+        > {
+  $$SyncEstadoTableTableManager(_$AyniDatabase db, $SyncEstadoTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncEstadoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncEstadoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncEstadoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> nombre = const Value.absent(),
+                Value<String> valor = const Value.absent(),
+                Value<DateTime> actualizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncEstadoCompanion(
+                nombre: nombre,
+                valor: valor,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String nombre,
+                required String valor,
+                required DateTime actualizadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncEstadoCompanion.insert(
+                nombre: nombre,
+                valor: valor,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncEstadoTable, SyncEstadoFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $SyncEstadoTable,
+                    SyncEstadoFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncEstadoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $SyncEstadoTable,
+      SyncEstadoFila,
+      $$SyncEstadoTableFilterComposer,
+      $$SyncEstadoTableOrderingComposer,
+      $$SyncEstadoTableAnnotationComposer,
+      $$SyncEstadoTableCreateCompanionBuilder,
+      $$SyncEstadoTableUpdateCompanionBuilder,
+      (
+        SyncEstadoFila,
+        BaseReferences<_$AyniDatabase, $SyncEstadoTable, SyncEstadoFila>,
+      ),
+      SyncEstadoFila,
+      PrefetchHooks Function()
+    >;
+
+class $AyniDatabaseManager {
+  final _$AyniDatabase _db;
+  $AyniDatabaseManager(this._db);
+  $$PublicacionesTableTableManager get publicaciones =>
+      $$PublicacionesTableTableManager(_db, _db.publicaciones);
+  $$RecursosEmergenciaTableTableManager get recursosEmergencia =>
+      $$RecursosEmergenciaTableTableManager(_db, _db.recursosEmergencia);
+  $$ReportesSosTableTableManager get reportesSos =>
+      $$ReportesSosTableTableManager(_db, _db.reportesSos);
+  $$OutboxTableTableManager get outbox =>
+      $$OutboxTableTableManager(_db, _db.outbox);
+  $$AccionesPendientesTableTableManager get accionesPendientes =>
+      $$AccionesPendientesTableTableManager(_db, _db.accionesPendientes);
+  $$SyncEstadoTableTableManager get syncEstado =>
+      $$SyncEstadoTableTableManager(_db, _db.syncEstado);
+}

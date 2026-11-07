@@ -155,8 +155,12 @@ enum DatoSync {
   /// ISO-8601 de cuándo se consultó la emergencia por última vez.
   emergenciaConsultadaEn,
 
-  /// JSON {lat,lng} de la zona usada para descargar publicaciones.
+  /// JSON {lat,lng,fuente,precision,en} de la zona usada para descargar
+  /// publicaciones. Solo en este teléfono (nunca en el perfil remoto).
   ubicacionRef,
+
+  /// Radio de búsqueda elegido (metros).
+  radioBusqueda,
 }
 
 /// Base local principal (comunidad + cola offline). Cifrada con

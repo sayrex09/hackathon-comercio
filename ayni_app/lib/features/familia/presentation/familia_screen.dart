@@ -4,47 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/familia_providers.dart';
 import '../data/familia_database.dart';
+import '../data/familia_repository.dart';
+import 'familia_comunes.dart';
+import 'familiar_form_screen.dart';
 
 // Este archivo NO importa Supabase, la red ni el motor de sincronización
 // (test/familia/familia_aislamiento_test.dart lo comprueba). Todo lo que se
 // ve y edita aquí vive solo en familia.db, cifrada en el teléfono.
-
-void _avisar(BuildContext c, String t) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(t)));
-
-Future<bool> _confirmar(BuildContext c, String titulo, String texto) async =>
-    await showDialog<bool>(
-      context: c,
-      builder: (d) => AlertDialog(
-        title: Text(titulo),
-        content: Text(texto),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(d, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            key: const Key('confirmar-borrado'),
-            onPressed: () => Navigator.pop(d, true),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
-    ) ??
-    false;
-
-/// Ejecuta una escritura y traduce los errores de validación a un aviso.
-Future<bool> _guardar(BuildContext c, Future<void> Function() f) async {
-  try {
-    await f();
-    return true;
-  } on ArgumentError catch (e) {
-    if (c.mounted) _avisar(c, '${e.message}');
-  } on Object catch (e) {
-    if (c.mounted) _avisar(c, 'No se pudo guardar: $e');
-  }
-  return false;
-}
 
 class FamiliaScreen extends ConsumerWidget {
   const FamiliaScreen({super.key});
@@ -67,7 +33,7 @@ class FamiliaScreen extends ConsumerWidget {
             PopupMenuButton<String>(
               key: const Key('menu-familia'),
               onSelected: (_) async {
-                final si = await _confirmar(
+                final si = await confirmarFamilia(
                   context,
                   '¿Borrar todo "Mi familia"?',
                   'Se eliminan todos los integrantes, contactos y perfiles '
@@ -75,7 +41,7 @@ class FamiliaScreen extends ConsumerWidget {
                       'puede deshacer.',
                 );
                 if (!si || !context.mounted) return;
-                await _guardar(context, () => borrarTodaLaFamilia(ref));
+                await guardarFamilia(context, () => borrarTodaLaFamilia(ref));
               },
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'borrar', child: Text('Borrar todo')),
@@ -90,9 +56,10 @@ class FamiliaScreen extends ConsumerWidget {
               child: Text('No se pudo abrir la base cifrada: $error'),
             ),
           ),
+          // El aviso de privacidad va DENTRO de cada lista (se desplaza con
+          // ella): fijo arriba, con letra al 200 % tapaba la lista entera.
           AsyncData(:final value) => Column(
             children: [
-              const _AvisoPrivacidad(),
               if (value.reiniciada)
                 const MaterialBanner(
                   content: Text(
@@ -101,9 +68,15 @@ class FamiliaScreen extends ConsumerWidget {
                   ),
                   actions: [SizedBox.shrink()],
                 ),
-              const Expanded(
+              Expanded(
                 child: TabBarView(
-                  children: [_Integrantes(), _ListaContactos(miembroId: null)],
+                  children: [
+                    _Integrantes(cifrada: value.cifrada),
+                    ListaContactosFamilia(
+                      miembroId: null,
+                      encabezado: _AvisoPrivacidad(cifrada: value.cifrada),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -116,22 +89,26 @@ class FamiliaScreen extends ConsumerWidget {
 }
 
 class _AvisoPrivacidad extends StatelessWidget {
-  const _AvisoPrivacidad();
+  const _AvisoPrivacidad({required this.cifrada});
+  final bool cifrada;
   @override
   Widget build(BuildContext context) => Container(
     key: const Key('aviso-privacidad-familia'),
     width: double.infinity,
     color: Theme.of(context).colorScheme.surfaceContainerHighest,
     padding: const EdgeInsets.all(8),
-    child: const Row(
+    child: Row(
       children: [
-        Icon(Icons.lock, size: 16),
-        SizedBox(width: 8),
+        Icon(cifrada ? Icons.lock : Icons.phone_android, size: 16),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
-            'Solo en este teléfono, cifrado. No se envía a Ayni ni a otros '
-            'teléfonos. Funciona sin internet.',
-            style: TextStyle(fontSize: 16),
+            cifrada
+                ? 'Solo en este teléfono, cifrado. No se envía a Ayni ni a '
+                      'otros teléfonos. Funciona sin internet.'
+                : 'Solo en este teléfono. No se envía a Ayni ni a otros '
+                      'teléfonos. Funciona sin internet.',
+            style: const TextStyle(fontSize: 16),
           ),
         ),
       ],
@@ -140,275 +117,84 @@ class _AvisoPrivacidad extends StatelessWidget {
 }
 
 class _Integrantes extends ConsumerWidget {
-  const _Integrantes();
+  const _Integrantes({required this.cifrada});
+  final bool cifrada;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final miembros = ref.watch(miembrosProvider).value ?? const <Miembro>[];
+    void agregar() => Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const MiembroScreen()));
+    // Con letra grande el botón con texto no cabe: queda solo el ícono (el
+    // tooltip le da su nombre a TalkBack).
+    final grande = MediaQuery.textScalerOf(context).scale(10) > 15;
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('agregar-integrante'),
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const MiembroScreen())),
-        icon: const Icon(Icons.person_add),
-        label: const Text('Agregar'),
-      ),
-      body: miembros.isEmpty
-          ? const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'Registra a las personas de tu hogar: datos médicos, '
-                  'contactos y un perfil para encontrarlas si se pierden.',
-                  textAlign: TextAlign.center,
+      floatingActionButton: grande
+          ? FloatingActionButton(
+              key: const Key('agregar-integrante'),
+              onPressed: agregar,
+              tooltip: 'Agregar familiar',
+              child: const Icon(Icons.person_add),
+            )
+          : FloatingActionButton.extended(
+              key: const Key('agregar-integrante'),
+              onPressed: agregar,
+              tooltip: 'Agregar familiar',
+              icon: const Icon(Icons.person_add),
+              label: const Text('Agregar'),
+            ),
+      body: ListView(
+        // Espacio final para que el botón flotante no tape a nadie.
+        padding: const EdgeInsets.only(bottom: 112),
+        children: [
+          _AvisoPrivacidad(cifrada: cifrada),
+          if (miembros.isEmpty)
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Registra a las personas de tu hogar: datos médicos, '
+                'contactos y un perfil para encontrarlas si se pierden.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          for (final m in miembros)
+            ListTile(
+              key: Key('miembro-${m.nombre}'),
+              leading: AvatarFamiliar(miembroId: m.id),
+              title: Text(m.nombre),
+              subtitle: Text(
+                [
+                  if (m.parentesco != null) m.parentesco!,
+                  if (FamiliaRepository.edadEn(m, DateTime.now()) case final e?)
+                    '${m.nacimientoAproximado ? '~' : ''}$e años',
+                  if (m.grupoSanguineo != null) m.grupoSanguineo!,
+                ].join(' · '),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => MiembroScreen(id: m.id),
                 ),
               ),
-            )
-          : ListView(
-              padding: const EdgeInsets.only(bottom: 80),
-              children: [
-                for (final m in miembros)
-                  ListTile(
-                    key: Key('miembro-${m.nombre}'),
-                    leading: const CircleAvatar(child: Icon(Icons.person)),
-                    title: Text(m.nombre),
-                    subtitle: Text(
-                      [
-                        if (m.parentesco != null) m.parentesco!,
-                        if (m.anioNacimiento != null)
-                          '${DateTime.now().year - m.anioNacimiento!} años',
-                        if (m.grupoSanguineo != null) m.grupoSanguineo!,
-                      ].join(' · '),
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => MiembroScreen(id: m.id),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-    );
-  }
-}
-
-/// Alta (id nulo) o edición de un integrante, con sus contactos y su
-/// perfil de búsqueda.
-class MiembroScreen extends ConsumerStatefulWidget {
-  const MiembroScreen({this.id, super.key});
-  final String? id;
-
-  @override
-  ConsumerState<MiembroScreen> createState() => _MiembroState();
-}
-
-class _MiembroState extends ConsumerState<MiembroScreen> {
-  final _nombre = TextEditingController();
-  final _parentesco = TextEditingController();
-  final _anio = TextEditingController();
-  final _sangre = TextEditingController();
-  final _condiciones = TextEditingController();
-  final _medicacion = TextEditingController();
-  final _notas = TextEditingController();
-  Miembro? _original;
-  bool _cargado = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.id == null) {
-      _cargado = true;
-    } else {
-      Future.microtask(() async {
-        final repo = await ref.read(familiaRepositorioProvider.future);
-        final m = await repo.miembro(widget.id!);
-        if (!mounted) return;
-        setState(() {
-          _original = m;
-          _cargado = true;
-          if (m != null) {
-            _nombre.text = m.nombre;
-            _parentesco.text = m.parentesco ?? '';
-            _anio.text = m.anioNacimiento?.toString() ?? '';
-            _sangre.text = m.grupoSanguineo ?? '';
-            _condiciones.text = m.condicionesMedicas ?? '';
-            _medicacion.text = m.medicacion ?? '';
-            _notas.text = m.notas ?? '';
-          }
-        });
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final c in [
-      _nombre,
-      _parentesco,
-      _anio,
-      _sangre,
-      _condiciones,
-      _medicacion,
-      _notas,
-    ]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
-
-  String? _t(TextEditingController c) =>
-      c.text.trim().isEmpty ? null : c.text.trim();
-
-  Future<void> _guardarMiembro() async {
-    final anio = int.tryParse(_anio.text.trim());
-    if (_anio.text.trim().isNotEmpty &&
-        (anio == null || anio < 1900 || anio > DateTime.now().year)) {
-      _avisar(context, 'Año de nacimiento inválido');
-      return;
-    }
-    final repo = await ref.read(familiaRepositorioProvider.future);
-    if (!mounted) return;
-    final o = _original;
-    final ok = await _guardar(context, () async {
-      if (o == null) {
-        await repo.agregarMiembro(
-          nombre: _nombre.text,
-          parentesco: _t(_parentesco),
-          anioNacimiento: anio,
-          grupoSanguineo: _t(_sangre),
-          condicionesMedicas: _t(_condiciones),
-          medicacion: _t(_medicacion),
-          notas: _t(_notas),
-        );
-      } else {
-        await repo.actualizarMiembro(
-          o.copyWith(
-            nombre: _nombre.text,
-            parentesco: Value(_t(_parentesco)),
-            anioNacimiento: Value(anio),
-            grupoSanguineo: Value(_t(_sangre)),
-            condicionesMedicas: Value(_t(_condiciones)),
-            medicacion: Value(_t(_medicacion)),
-            notas: Value(_t(_notas)),
-          ),
-        );
-      }
-    });
-    if (ok && mounted) {
-      _avisar(context, 'Guardado en el teléfono.');
-      Navigator.of(context).pop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final o = _original;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.id == null ? 'Nuevo integrante' : 'Integrante'),
-        actions: [
-          if (o != null)
-            IconButton(
-              key: const Key('eliminar-integrante'),
-              tooltip: 'Eliminar',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () async {
-                final si = await _confirmar(
-                  context,
-                  '¿Eliminar a ${o.nombre}?',
-                  'También se eliminan sus contactos y su perfil de búsqueda.',
-                );
-                if (!si || !context.mounted) return;
-                final repo = await ref.read(familiaRepositorioProvider.future);
-                await repo.eliminarMiembro(o.id);
-                if (context.mounted) Navigator.of(context).pop();
-              },
             ),
         ],
       ),
-      body: !_cargado
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                TextField(
-                  key: const Key('m-nombre'),
-                  controller: _nombre,
-                  maxLength: 80,
-                  decoration: const InputDecoration(labelText: 'Nombre *'),
-                ),
-                TextField(
-                  key: const Key('m-parentesco'),
-                  controller: _parentesco,
-                  decoration: const InputDecoration(
-                    labelText: 'Parentesco',
-                    hintText: 'Madre, hijo, abuela…',
-                  ),
-                ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('m-anio'),
-                        controller: _anio,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Año de nacimiento',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: TextField(
-                        controller: _sangre,
-                        decoration: const InputDecoration(
-                          labelText: 'Grupo sanguíneo',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                TextField(
-                  key: const Key('m-condiciones'),
-                  controller: _condiciones,
-                  maxLines: 2,
-                  decoration: const InputDecoration(
-                    labelText: 'Condiciones médicas / alergias',
-                  ),
-                ),
-                TextField(
-                  controller: _medicacion,
-                  decoration: const InputDecoration(labelText: 'Medicación'),
-                ),
-                TextField(
-                  controller: _notas,
-                  maxLines: 2,
-                  decoration: const InputDecoration(labelText: 'Notas'),
-                ),
-                const SizedBox(height: 12),
-                FilledButton(
-                  key: const Key('guardar-integrante'),
-                  onPressed: _guardarMiembro,
-                  child: const Text('Guardar'),
-                ),
-                if (o != null) ...[
-                  const Divider(height: 32),
-                  _ListaContactos(miembroId: o.id, incrustada: true),
-                  const Divider(height: 32),
-                  _PerfilBusquedaForm(miembro: o),
-                ],
-              ],
-            ),
     );
   }
 }
 
-class _ListaContactos extends ConsumerWidget {
-  const _ListaContactos({required this.miembroId, this.incrustada = false});
+class ListaContactosFamilia extends ConsumerWidget {
+  const ListaContactosFamilia({
+    required this.miembroId,
+    this.incrustada = false,
+    this.encabezado,
+    super.key,
+  });
   final String? miembroId;
   final bool incrustada;
+
+  /// Va al inicio de la lista (y se desplaza con ella).
+  final Widget? encabezado;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -416,15 +202,17 @@ class _ListaContactos extends ConsumerWidget {
         ref.watch(contactosProvider(miembroId)).value ??
         const <ContactoEmergencia>[];
     final hijos = [
-      Row(
+      // Wrap: con letra grande y poco ancho, «Agregar» baja de línea en vez
+      // de salirse de la pantalla.
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              miembroId == null
-                  ? 'Contactos de emergencia del hogar'
-                  : 'Contactos de emergencia',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+          Text(
+            miembroId == null
+                ? 'Contactos de emergencia del hogar'
+                : 'Contactos de emergencia',
+            style: Theme.of(context).textTheme.titleMedium,
           ),
           TextButton.icon(
             key: Key('agregar-contacto-${miembroId ?? 'hogar'}'),
@@ -449,7 +237,7 @@ class _ListaContactos extends ConsumerWidget {
             key: Key('eliminar-contacto-${c.nombre}'),
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              final si = await _confirmar(
+              final si = await confirmarFamilia(
                 context,
                 '¿Eliminar a ${c.nombre}?',
                 'Se borra del teléfono.',
@@ -467,7 +255,13 @@ class _ListaContactos extends ConsumerWidget {
         children: hijos,
       );
     }
-    return ListView(padding: const EdgeInsets.all(16), children: hijos);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (encabezado != null) ...[encabezado!, const SizedBox(height: 8)],
+        ...hijos,
+      ],
+    );
   }
 }
 
@@ -587,17 +381,15 @@ const _etiquetasCampo = {
 
 /// Perfil de búsqueda: datos para encontrar al integrante y qué campos
 /// autoriza a incluir en una futura alerta. Hoy NO se envía nada.
-class _PerfilBusquedaForm extends ConsumerStatefulWidget {
-  const _PerfilBusquedaForm({required this.miembro});
+class PerfilBusquedaForm extends ConsumerStatefulWidget {
+  const PerfilBusquedaForm({required this.miembro, super.key});
   final Miembro miembro;
   @override
-  ConsumerState<_PerfilBusquedaForm> createState() => _PerfilState();
+  ConsumerState<PerfilBusquedaForm> createState() => _PerfilState();
 }
 
-class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
-  final _desc = TextEditingController();
+class _PerfilState extends ConsumerState<PerfilBusquedaForm> {
   final _estatura = TextEditingController();
-  final _senas = TextEditingController();
   final _ropa = TextEditingController();
   final _lugares = TextEditingController();
   Set<CampoCompartible> _autorizados = {CampoCompartible.nombre};
@@ -611,9 +403,7 @@ class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
       final p = await repo.perfilBusqueda(widget.miembro.id);
       if (!mounted || p == null) return;
       setState(() {
-        _desc.text = p.descripcionFisica ?? '';
         _estatura.text = p.estaturaCm?.toString() ?? '';
-        _senas.text = p.senasParticulares ?? '';
         _ropa.text = p.ropaHabitual ?? '';
         _lugares.text = p.lugaresFrecuentes ?? '';
         _autorizados = {
@@ -626,7 +416,7 @@ class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
 
   @override
   void dispose() {
-    for (final c in [_desc, _estatura, _senas, _ropa, _lugares]) {
+    for (final c in [_estatura, _ropa, _lugares]) {
       c.dispose();
     }
     super.dispose();
@@ -642,24 +432,14 @@ class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const Text(
-          'Por si se pierde. Se guarda solo aquí; marca qué podría incluirse '
-          'en una alerta futura (nada se envía hoy).',
+          'Más datos por si se pierde. Se guarda solo aquí; marca qué podría '
+          'incluirse en un aviso (nada se envía sin tu confirmación).',
           style: TextStyle(fontSize: 16),
-        ),
-        TextField(
-          key: const Key('pb-descripcion'),
-          controller: _desc,
-          maxLines: 2,
-          decoration: const InputDecoration(labelText: 'Descripción física'),
         ),
         TextField(
           controller: _estatura,
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(labelText: 'Estatura (cm)'),
-        ),
-        TextField(
-          controller: _senas,
-          decoration: const InputDecoration(labelText: 'Señas particulares'),
         ),
         TextField(
           controller: _ropa,
@@ -692,13 +472,13 @@ class _PerfilState extends ConsumerState<_PerfilBusquedaForm> {
             if (!context.mounted) return;
             String? t(TextEditingController c) =>
                 c.text.trim().isEmpty ? null : c.text.trim();
-            final ok = await _guardar(
+            final ok = await guardarFamilia(
               context,
-              () => repo.guardarPerfilBusqueda(
+              // La descripción y las señas se editan arriba (formulario
+              // principal); aquí no se tocan.
+              () => repo.guardarPerfilBusquedaExtra(
                 miembroId: widget.miembro.id,
-                descripcionFisica: t(_desc),
                 estaturaCm: int.tryParse(_estatura.text.trim()),
-                senasParticulares: t(_senas),
                 ropaHabitual: t(_ropa),
                 lugaresFrecuentes: t(_lugares),
                 autorizados: _autorizados,

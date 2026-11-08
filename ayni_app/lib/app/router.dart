@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/cuenta_screen.dart';
 import '../features/auth/presentation/perfil_screen.dart';
+import '../features/busqueda/presentation/reportar_desaparecido_screen.dart';
 import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
@@ -104,7 +105,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/cola', builder: (_, _) => const ColaScreen()),
       GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
       GoRoute(path: '/moderacion', builder: (_, _) => const ModeracionScreen()),
-      GoRoute(path: '/familia', builder: (_, _) => const FamiliaScreen()),
+      GoRoute(
+        path: '/familia',
+        builder: (_, _) => const FamiliaScreen(),
+        routes: [
+          GoRoute(
+            path: 'reportar/:id',
+            builder: (_, s) =>
+                ReportarDesaparecidoScreen(miembroId: s.pathParameters['id']!),
+          ),
+        ],
+      ),
     ],
   );
   ref.onDispose(router.dispose);

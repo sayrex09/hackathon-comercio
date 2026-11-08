@@ -9,8 +9,10 @@ import 'package:ayni_app/features/community/application/comunidad_providers.dart
 import 'package:ayni_app/core/accesibilidad/voz_y_enlaces.dart';
 import 'package:ayni_app/features/familia/application/familia_providers.dart';
 import 'package:ayni_app/features/familia/data/familia_database.dart';
+import 'package:ayni_app/features/familia/data/selector_foto.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +32,7 @@ class AppPrueba {
     String rol = 'vecino',
     bool fallarAuth = false,
     GpsFalso? gps,
+    this.familiaCifrada = false,
   }) : auth = FakeAuthRepository(fallarAlCrear: fallarAuth, rol: rol),
        srv = ServidorFalso(usuario: null),
        api = ApiComunidadFalsa()..moderador = rol == 'moderador',
@@ -58,6 +61,15 @@ class AppPrueba {
   final lector = LectorFalso();
   final enlacesAbiertos = <Uri>[];
 
+  /// «Mi familia» en memoria NO está cifrada; con true se finge que sí,
+  /// solo para probar los textos que dependen de ello.
+  final bool familiaCifrada;
+
+  /// Cámara/galería falsas: cada elección consume la siguiente foto (null =
+  /// la persona canceló) y registra de dónde se pidió.
+  final fotosElegidas = <Uint8List?>[];
+  final origenesFoto = <OrigenFoto>[];
+
   void cambiarRed(bool hay) {
     api.arriba = hay;
     srv.arriba = hay;
@@ -83,8 +95,16 @@ class AppPrueba {
             return true;
           }),
           familiaAbiertaProvider.overrideWith(
-            (_) async => FamiliaAbierta(db: familia, reiniciada: false),
+            (_) async => FamiliaAbierta(
+              db: familia,
+              reiniciada: false,
+              cifrada: familiaCifrada,
+            ),
           ),
+          selectorFotoProvider.overrideWithValue((origen) async {
+            origenesFoto.add(origen);
+            return fotosElegidas.isEmpty ? null : fotosElegidas.removeAt(0);
+          }),
         ],
         child: const AyniApp(),
       ),
@@ -110,6 +130,7 @@ void testApp(
   String rol = 'vecino',
   bool fallarAuth = false,
   GpsFalso Function()? gps,
+  bool familiaCifrada = false,
 }) => testWidgets(timeout: const Timeout(Duration(seconds: 45)), nombre, (
   tester,
 ) async {
@@ -118,6 +139,7 @@ void testApp(
     rol: rol,
     fallarAuth: fallarAuth,
     gps: gps?.call(),
+    familiaCifrada: familiaCifrada,
   );
   await app.arrancar(tester);
   try {

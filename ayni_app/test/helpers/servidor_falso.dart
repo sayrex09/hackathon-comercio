@@ -32,6 +32,14 @@ class ServidorFalso implements ApiRemota {
   /// Retardo artificial de `publicar` (para probar concurrencia).
   Duration retardo = Duration.zero;
 
+  /// Fallo a lanzar en cada descarga de publicaciones / recursos (p. ej. un
+  /// JWT caducado PGRST301 o un corte de red a mitad de la sincronización).
+  ErrorRemoto? errorPublicaciones;
+  ErrorRemoto? errorRecursos;
+
+  /// Simula una política RLS que, sin sesión, devuelve `[]` con HTTP 200.
+  bool zonaVaciaSinSesion = false;
+
   int _sec = 0;
 
   @override
@@ -132,7 +140,13 @@ class ServidorFalso implements ApiRemota {
     required int radioM,
   }) async {
     if (!arriba) throw ErrorRemoto(ClaseError.red, 'sin red');
-    return [for (final f in filas.values) Map.of(f)];
+    final e = errorPublicaciones;
+    if (e != null) throw e;
+    if (zonaVaciaSinSesion && usuario == null) return [];
+    // Como el RPC real: como mucho `p_limite` filas.
+    return [
+      for (final f in filas.values.take(limitePublicacionesCercanas)) Map.of(f),
+    ];
   }
 
   @override
@@ -150,6 +164,8 @@ class ServidorFalso implements ApiRemota {
     required double lng,
   }) async {
     if (!arriba) throw ErrorRemoto(ClaseError.red, 'sin red');
+    final e = errorRecursos;
+    if (e != null) throw e;
     return recursos;
   }
 }

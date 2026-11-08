@@ -494,31 +494,32 @@ class SyncEngine {
       // Se conserva la última conocida.
     }
 
+    // Recursos (hospitales, refugios, teléfonos): son la copia que se usa
+    // SIN red durante un desastre. Se reemplaza solo con una respuesta
+    // completa y válida; una lista vacía no borra lo que ya había.
     try {
       final recursos = await _api.recursosCercanos(lat: u.lat, lng: u.lng);
+      // Se valida todo ANTES de tocar la tabla (una fila rota no la deja a
+      // medias ni vacía).
+      final nuevos = [
+        for (final r in recursos) _recursoDesdeServidor(r, ahora),
+      ];
       await _db.transaction(() async {
+        if (nuevos.isEmpty) {
+          // Una lista vacía puede ser un fallo del servidor, una zona mal
+          // calculada o RLS. Sin datos con los que reemplazarla, se
+          // conserva la última copia buena.
+          return;
+        }
         await _db.delete(_db.recursosEmergencia).go();
-        for (final r in recursos) {
-          await _db
-              .into(_db.recursosEmergencia)
-              .insert(
-                RecursosEmergenciaCompanion.insert(
-                  id: r['id'] as String,
-                  nombre: r['nombre'] as String,
-                  tipo: r['tipo'] as String,
-                  telefono: Value(r['telefono'] as String?),
-                  direccion: Value(r['direccion'] as String?),
-                  zona: Value(r['zona'] as String?),
-                  lat: Value((r['lat'] as num?)?.toDouble()),
-                  lng: Value((r['lng'] as num?)?.toDouble()),
-                  orden: Value((r['orden'] as num?)?.toInt() ?? 100),
-                  actualizadoEn: ahora,
-                ),
-              );
+        for (final c in nuevos) {
+          await _db.into(_db.recursosEmergencia).insert(c);
         }
       });
-      total += recursos.length;
-    } catch (_) {}
+      total += nuevos.length;
+    } catch (_) {
+      // Red caída / sesión caducada / respuesta inválida: copia intacta.
+    }
 
     try {
       final filas = await _api.publicacionesCercanas(
@@ -526,20 +527,12 @@ class SyncEngine {
         lng: u.lng,
         radioM: radioDescargaM,
       );
+      final nuevas = [for (final f in filas) companionDesdeServidor(f, ahora)];
+      final recibidos = [for (final c in nuevas) c.clientId.value];
+      final depurar = _puedeDepurarZona(filas.length);
       await _db.transaction(() async {
-        final recibidos = filas.map((f) => f['client_id'] as String).toList();
-        // Caché de la zona: se reemplaza, salvo lo propio (pendiente o ya
-        // enviado: el historial de mis publicaciones y SOS, cuyo estado se
-        // refresca por id aunque ya no esté activo o en la zona).
-        await (_db.delete(_db.publicaciones)..where(
-              (p) =>
-                  p.pendiente.equals(false) &
-                  p.esMia.equals(false) &
-                  p.clientId.isNotIn(recibidos),
-            ))
-            .go();
-        for (final f in filas) {
-          final c = companionDesdeServidor(f, ahora);
+        // Primero se guarda lo recibido (nunca se pierde por la depuración).
+        for (final c in nuevas) {
           await _db
               .into(_db.publicaciones)
               .insert(
@@ -550,11 +543,58 @@ class SyncEngine {
                 ),
               );
         }
+        if (!depurar) return;
+        // Caché de la zona: se quitan las AJENAS que ya no llegan, nunca lo
+        // propio (pendiente o ya enviado: historial de mis publicaciones y
+        // SOS, cuyo estado se refresca por id). Si la respuesta vino vacía
+        // se conserva la copia previa durante [retencionZonaVacia]: un `[]`
+        // puntual no vacía el tablón.
+        final limite = ahora.subtract(retencionZonaVacia);
+        await (_db.delete(_db.publicaciones)..where(
+              (p) =>
+                  p.pendiente.equals(false) &
+                  p.esMia.equals(false) &
+                  p.clientId.isNotIn(recibidos) &
+                  (nuevas.isEmpty
+                      ? p.sincronizadoEn.isSmallerThanValue(limite)
+                      : const Constant(true)),
+            ))
+            .go();
       });
       total += filas.length;
-    } catch (_) {}
+    } catch (_) {
+      // Red caída / JWT caducado / fila inválida: la caché queda intacta.
+    }
     return total;
   }
+
+  /// Cuánto se conserva la copia previa del tablón si el servidor responde
+  /// `[]` (con sesión válida) antes de darla por vacía de verdad.
+  static const retencionZonaVacia = Duration(hours: 24);
+
+  /// Solo una respuesta FIABLE autoriza borrar publicaciones ajenas:
+  /// - con sesión: sin ella (caducada, cerrada) RLS puede devolver `[]` con
+  ///   HTTP 200 y parecería que la zona se vació;
+  /// - completa: si llegó al tope `p_limite`, lo que falta puede seguir
+  ///   activo más allá del corte.
+  bool _puedeDepurarZona(int recibidas) =>
+      _api.usuarioActual != null && recibidas < limitePublicacionesCercanas;
+
+  static RecursosEmergenciaCompanion _recursoDesdeServidor(
+    Map<String, dynamic> r,
+    DateTime ahora,
+  ) => RecursosEmergenciaCompanion.insert(
+    id: r['id'] as String,
+    nombre: r['nombre'] as String,
+    tipo: r['tipo'] as String,
+    telefono: Value(r['telefono'] as String?),
+    direccion: Value(r['direccion'] as String?),
+    zona: Value(r['zona'] as String?),
+    lat: Value((r['lat'] as num?)?.toDouble()),
+    lng: Value((r['lng'] as num?)?.toDouble()),
+    orden: Value((r['orden'] as num?)?.toInt() ?? 100),
+    actualizadoEn: ahora,
+  );
 
   /// Fila de `publicaciones_cercanas` → caché local. Lo que llega ya viene
   /// filtrado por el servidor (ubicación aproximada y sin contacto si el

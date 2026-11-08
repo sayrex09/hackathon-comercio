@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+/// Máximo de filas que pide `publicaciones_cercanas` (`p_limite`). Si la
+/// respuesta llega al tope está TRUNCADA: lo que falta no se puede dar por
+/// cerrado.
+const limitePublicacionesCercanas = 200;
+
 /// Lo que el motor de sincronización necesita del servidor. La implementación
 /// real es [ApiSupabase]; los tests usan un servidor falso con idempotencia
 /// equivalente a las RPC reales.

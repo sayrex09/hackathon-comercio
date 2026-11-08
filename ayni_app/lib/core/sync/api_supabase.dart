@@ -95,7 +95,7 @@ class ApiSupabase implements ApiRemota {
     'p_lng': lng,
     'p_radio_m': radioM,
     'p_solo_activas': true,
-    'p_limite': 200,
+    'p_limite': limitePublicacionesCercanas,
   });
 
   @override

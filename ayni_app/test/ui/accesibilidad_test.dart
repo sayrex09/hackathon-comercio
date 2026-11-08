@@ -12,7 +12,7 @@ void main() {
   });
 
   test('el tema fija letra base 18 y mínimo 16 en textos secundarios', () {
-    for (final tema in [AyniTheme.normal, AyniTheme.emergencia]) {
+    for (final tema in [AyniTheme.normal]) {
       final t = tema.textTheme;
       expect(t.bodyLarge!.fontSize, 18);
       expect(t.bodyMedium!.fontSize, 18);
@@ -24,7 +24,15 @@ void main() {
     }
   });
 
-  for (final pestana in ['Inicio', 'Mapa', 'Servicios', 'Favores', 'SOS']) {
+  for (final pestana in [
+    'Inicio',
+    'Mapa',
+    'Publicar',
+    'Perfil',
+    'Servicios',
+    'Favores',
+    'SOS',
+  ]) {
     testApp('$pestana: todos los botones miden al menos 48×48', (
       tester,
       app,

@@ -64,6 +64,7 @@ dependencies:
   # integration_test/.
   integration_test:
     sdk: flutter
+  flutter_svg: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -97,9 +98,23 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Logotipo de Inicio (rediseño UI).
+  # Logotipo e íconos del Rediseño v4, exportados de Figma.
   assets:
     - assets/images/ayni_simbolo.png
+    - assets/icons/
+
+  # Figtree (OFL, ver assets/fonts/OFL.txt).
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Figtree-ExtraBold.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

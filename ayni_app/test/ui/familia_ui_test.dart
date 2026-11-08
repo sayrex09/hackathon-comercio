@@ -17,8 +17,7 @@ void main() {
     app,
   ) async {
     final llamadasAntes = app.srv.llamadasPublicar;
-    await tester.tap(find.byKey(const Key('ir-familia')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('ir-familia')));
     expect(find.byKey(const Key('aviso-privacidad-familia')), findsOneWidget);
 
     // Registrar

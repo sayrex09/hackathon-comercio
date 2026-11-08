@@ -1,3 +1,4 @@
+import 'package:ayni_app/app/tokens.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,14 +11,17 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  testApp('sin red: modo local en gris, sin banner de emergencia, '
+  testApp('sin red: banda gris, sin estado de emergencia, '
       'la publicación queda pendiente y se envía al volver la red', (
     tester,
     app,
   ) async {
+    expect(find.text('Sin internet · Red apagada'), findsOneWidget);
+    expect(find.textContaining('Emergencia'), findsNothing);
+
+    await irA(tester, 'Perfil');
+    await ver(tester, find.text('Sin conexión · modo local'));
     expect(find.text('Sin conexión · modo local'), findsOneWidget);
-    expect(find.byKey(const Key('banner-emergencia')), findsNothing);
-    expect(find.byKey(const Key('banda-offline')), findsOneWidget);
 
     await tocar(tester, find.byKey(const Key('nueva-publicacion')));
     await tester.enterText(
@@ -27,15 +31,17 @@ void main() {
     await tester.tap(find.byKey(const Key('publicar-guardar')));
     await tester.pumpAndSettle();
 
+    await ver(tester, find.text('servicio · pendiente'));
     expect(find.text('servicio · pendiente'), findsOneWidget);
     await arriba(tester);
+    await ver(tester, find.textContaining('1 pendientes de enviar'));
     expect(find.textContaining('1 pendientes de enviar'), findsOneWidget);
     expect(app.srv.llamadasPublicar, 0);
 
     app.cambiarRed(true);
     await tester.pumpAndSettle();
     expect(find.text('En línea'), findsOneWidget);
-    expect(find.byKey(const Key('banda-offline')), findsNothing);
+    expect(find.text('Sin internet · Red apagada'), findsNothing);
     expect(find.textContaining('0 pendientes de enviar'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('servicio · enviada'),
@@ -46,8 +52,8 @@ void main() {
     expect(app.srv.filas, hasLength(1), reason: 'sin duplicar');
   }, hayRed: false);
 
-  testApp('emergencia declarada por el servidor: banner rojo, tema rojo y '
-      'acceso rápido a SOS; sin red conserva la última confirmación', (
+  testApp('emergencia declarada por el servidor: estado rojo y acceso a SOS, '
+      'sin teñir el tema; sin red pasa a «sin confirmar», nunca a rojo', (
     tester,
     app,
   ) async {
@@ -59,38 +65,32 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    // Bajo la cuadrícula de Inicio: hay que llevarlo a la vista.
-    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
-    expect(
-      find.text('Emergencia declarada: Huaico en Chosica'),
-      findsOneWidget,
-    );
-    expect(find.text('Confirmada por la red Ayni'), findsOneWidget);
-    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
+    await arriba(tester);
+    final activa = find.text('Emergencia activa: Huaico en Chosica');
+    expect(activa, findsOneWidget);
+    expect(tester.widget<Text>(activa).style?.color, AyniColor.emergencia);
     expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
     final ctx = tester.element(find.byType(NavigationBar));
-    expect(Theme.of(ctx).colorScheme.primary, const Color(0xFFDC2626));
+    expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
 
     app.cambiarRed(false);
     await tester.pumpAndSettle();
-    expect(find.text('Sin conexión · modo local'), findsOneWidget);
+    final sinConfirmar = find.text('Emergencia sin confirmar');
+    expect(sinConfirmar, findsOneWidget);
     expect(
-      find.textContaining('Sin conexión: última confirmación'),
-      findsOneWidget,
+      tester.widget<Text>(sinConfirmar).style?.color,
+      AyniColor.avisoTexto,
     );
-    // Perder la red NO quita el rojo: se conserva lo último confirmado.
-    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
+    expect(activa, findsNothing);
+    expect(find.textContaining('Sin internet no sabemos'), findsOneWidget);
+    expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
   });
 
-  testApp('arranca con sesión anónima y tema de marca', (tester, app) async {
-    expect(find.text('Sesión anónima'), findsOneWidget);
-    expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
+  testApp('arranca con sesión anónima y tema verde', (tester, app) async {
+    expect(find.text('Hola, Vecino'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
-    expect(
-      Theme.of(ctx).colorScheme.primary,
-      const Color(0xFF0F766E),
-    ); // marca AYNI teal-700 del rediseño (5,5:1 con blanco, AA)
+    expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
     expect(find.byKey(const Key('ir-moderacion')), findsNothing);
   });
 
@@ -98,12 +98,14 @@ void main() {
     expect(find.textContaining('Sin sesión'), findsOneWidget);
   }, fallarAuth: true);
 
-  testApp('las 5 pestañas navegan a las pantallas migradas', (
+  testApp('las 4 pestañas y los accesos de Inicio abren sus pantallas', (
     tester,
     app,
   ) async {
     for (final (pestana, clave) in [
       ('Mapa', 'mapa-conteo'),
+      ('Publicar', 'publicar-tipo-servicio'),
+      ('Perfil', 'ir-verificar'),
       ('Servicios', 'publicar-servicios'),
       ('Favores', 'publicar-favores'),
       ('SOS', 'boton-sos'),
@@ -112,7 +114,7 @@ void main() {
       expect(find.byKey(Key(clave)), findsOneWidget, reason: pestana);
     }
     await irA(tester, 'Inicio');
-    expect(find.byKey(const Key('estado-sesion')), findsOneWidget);
+    expect(find.byKey(const Key('ir-sos')), findsOneWidget);
   });
 
   testApp('verificar con correo conserva el id y marca verificado', (
@@ -124,8 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
 
-    await ver(tester, find.byKey(const Key('verificar-nombre')));
-    await tester.enterText(find.byKey(const Key('verificar-nombre')), 'Rosa');
+    await tocar(tester, find.byKey(const Key('ir-verificar')));
     await tester.enterText(
       find.byKey(const Key('verificar-correo')),
       'rosa@ejemplo.pe',
@@ -137,18 +138,18 @@ void main() {
     await tocar(tester, find.byKey(const Key('verificar-enviar')));
 
     expect(app.auth.sesionActual!.usuarioId, idAnonimo);
+    await arriba(tester);
     expect(find.text('Vecino · verificado'), findsOneWidget);
-    expect(find.text('Rosa'), findsOneWidget);
   });
 
   testApp('clave corta se rechaza sin llamar al servidor', (tester, app) async {
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('ingresar-correo')));
+    await tocar(tester, find.byKey(const Key('ir-ingresar')));
     await tester.enterText(find.byKey(const Key('ingresar-correo')), 'a@b.pe');
     await tester.enterText(find.byKey(const Key('ingresar-clave')), '123');
     await tocar(tester, find.byKey(const Key('ingresar-enviar')));
-    expect(find.textContaining('8+ caracteres'), findsOneWidget);
+    expect(find.text('Mínimo 8 letras o números.'), findsOneWidget);
     expect(app.auth.sesionActual!.anonima, isTrue);
   });
 
@@ -159,7 +160,7 @@ void main() {
     final idAnonimo = app.auth.sesionActual!.usuarioId;
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('verificar-correo')));
+    await tocar(tester, find.byKey(const Key('ir-verificar')));
     await tester.enterText(find.byKey(const Key('verificar-correo')), 'x@y.pe');
     await tester.enterText(
       find.byKey(const Key('verificar-clave')),
@@ -169,6 +170,7 @@ void main() {
     await tocar(tester, find.text('Cerrar sesión'));
     expect(app.auth.sesionActual!.anonima, isTrue);
     expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
+    await arriba(tester);
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
   });
 }

@@ -58,30 +58,42 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(
-            child: EncabezadoSeccion(
-              titulo: widget.titulo,
-              icono: _favores ? Icons.volunteer_activism : Icons.storefront,
-              tono: _tono,
-              acciones: [
-                AccionEncabezado(
-                  key: const Key('ir-mapa'),
-                  icono: Icons.map_outlined,
-                  tooltip: 'Ver en el mapa',
-                  onPressed: () => context.go('/mapa'),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList.list(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          widget.titulo,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: const Key('ir-mapa'),
+                      tooltip: 'Ver en el mapa',
+                      icon: const Icon(Icons.map_outlined),
+                      onPressed: () => context.go('/mapa'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                _Buscador(
+                  controller: _buscar,
+                  pista: _favores
+                      ? 'Buscar favor (ej. escalera)'
+                      : 'Buscar servicio (ej. gasfitero)',
+                  onChanged: (s) => setState(() => _texto = s),
+                  onLimpiar: () => setState(() {
+                    _buscar.clear();
+                    _texto = '';
+                  }),
                 ),
               ],
-              debajo: _Buscador(
-                controller: _buscar,
-                pista: _favores
-                    ? 'Buscar favor (ej. escalera)'
-                    : 'Buscar servicio (ej. gasfitero)',
-                onChanged: (s) => setState(() => _texto = s),
-                onLimpiar: () => setState(() {
-                  _buscar.clear();
-                  _texto = '';
-                }),
-              ),
             ),
           ),
           SliverPadding(
@@ -97,7 +109,8 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
                           titulo: 'Pedir un favor',
                           icono: Icons.add_circle_outline,
                           tono: AyniPaleta.favores,
-                          onTap: () => context.push('/nueva?tipo=favor_pide'),
+                          onTap: () =>
+                              context.push('/publicar/nuevo?tipo=favor_pide'),
                         ),
                       ),
                       const SizedBox(width: AyniMedidas.separacion),
@@ -107,7 +120,8 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
                           titulo: 'Ofrecer un favor',
                           icono: Icons.volunteer_activism_outlined,
                           tono: AyniPaleta.favores,
-                          onTap: () => context.push('/nueva?tipo=favor_ofrece'),
+                          onTap: () =>
+                              context.push('/publicar/nuevo?tipo=favor_ofrece'),
                         ),
                       ),
                     ],
@@ -119,7 +133,8 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
                       foregroundColor: _tono.texto,
                       side: BorderSide(color: _tono.texto),
                     ),
-                    onPressed: () => context.push('/nueva?tipo=servicio'),
+                    onPressed: () =>
+                        context.push('/publicar/nuevo?tipo=servicio'),
                     icon: const Icon(Icons.add_business_outlined),
                     label: const Text('Ofrecer mi servicio'),
                   ),
@@ -222,15 +237,6 @@ class _Buscador extends StatelessWidget {
     decoration: InputDecoration(
       prefixIcon: const Icon(Icons.search),
       hintText: pista,
-      helperText: null,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AyniMedidas.radioControl),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(AyniMedidas.radioControl),
-        borderSide: BorderSide.none,
-      ),
       suffixIcon: controller.text.isEmpty
           ? null
           : IconButton(

@@ -49,11 +49,6 @@ class _SosState extends ConsumerState<SosScreen> {
     final listo = ref.watch(sesionProvider).value != null;
     return Column(
       children: [
-        const EncabezadoSeccion(
-          titulo: 'Emergencia',
-          icono: Icons.crisis_alert,
-          tono: AyniPaleta.emergencia,
-        ),
         Expanded(
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -403,7 +398,8 @@ class _BotonSosState extends ConsumerState<_BotonSos>
         ),
         TextButton(
           key: const Key('sos-detallado'),
-          onPressed: () => context.push('/nueva?tipo=emergencia_reporte'),
+          onPressed: () =>
+              context.push('/publicar/nuevo?tipo=emergencia_reporte'),
           child: const Text('Reporte con detalle y urgencia'),
         ),
       ],
@@ -791,7 +787,8 @@ class _RecursosVecinos extends StatelessWidget {
     children: [
       OutlinedButton.icon(
         key: const Key('ofrecer-recurso'),
-        onPressed: () => context.push('/nueva?tipo=emergencia_recurso'),
+        onPressed: () =>
+            context.push('/publicar/nuevo?tipo=emergencia_recurso'),
         icon: const Icon(Icons.volunteer_activism),
         label: const Text('Ofrecer agua, albergue, movilidad…'),
       ),

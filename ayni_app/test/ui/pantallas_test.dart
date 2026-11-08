@@ -36,10 +36,8 @@ Map<String, dynamic> filaAjena({
   'contacto': contacto,
 };
 
-Future<void> sincronizar(WidgetTester tester) async {
-  // Está en Inicio, bajo la cuadrícula de tareas: se lleva a la vista.
-  await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
-}
+/// Tira de Inicio hacia abajo, como haría la persona.
+Future<void> sincronizar(WidgetTester tester) => arriba(tester);
 
 void main() {
   setUpAll(() {
@@ -240,8 +238,7 @@ void main() {
           creadoEn: DateTime.now(),
         ),
       );
-      await tester.tap(find.byKey(const Key('ir-moderacion')));
-      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-moderacion')));
       await tester.tap(find.byKey(const Key('em-tipo-sismo')));
       await tester.enterText(find.byKey(const Key('em-titulo')), 'Sismo 7.0');
       await tocar(tester, find.byKey(const Key('declarar')));
@@ -257,8 +254,7 @@ void main() {
     testApp('si el servidor niega el rol (42501) no se declara nada y se '
         'muestra el error', (tester, app) async {
       app.api.moderador = false; // la UI cree que sí; el servidor no.
-      await tester.tap(find.byKey(const Key('ir-moderacion')));
-      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-moderacion')));
       await tester.enterText(find.byKey(const Key('em-titulo')), 'Falsa');
       await tocar(tester, find.byKey(const Key('declarar')));
       expect(app.api.declaradas, isEmpty);

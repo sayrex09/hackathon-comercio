@@ -11,8 +11,8 @@ import '../helpers/app_prueba.dart';
 import '../helpers/gps_falso.dart';
 
 /// D2: «GPS activo» solo con una lectura de ESTA sesión y permiso vigente.
-/// D1: la barra de conexión + ubicación de Inicio no desborda con pantalla
-/// pequeña ni con letra al 150 % / 200 %, y no expone un «|» al lector.
+/// D1: el indicador de ubicación de Inicio no desborda con pantalla pequeña
+/// ni con letra al 150 % / 200 %, y no expone un «|» al lector.
 void main() {
   setUpAll(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -169,9 +169,7 @@ void main() {
           final handle = tester.ensureSemantics();
           bool enBarra(FlutterErrorDetails e) {
             final s = e.toString();
-            return s.contains('_BarraEstadoCombinada') ||
-                s.contains('_Pastilla') ||
-                s.contains('indicadores.dart');
+            return s.contains('indicadores.dart');
           }
 
           for (final e in errores.where((e) => !enBarra(e))) {
@@ -180,15 +178,10 @@ void main() {
             print('FUERA DE D1 · ${e.exceptionAsString()} · ${donde?[0]}');
           }
           expect(errores.where(enBarra), isEmpty);
-          final conexion = find.byKey(const Key('indicador-conexion'));
-          expect(conexion, findsOneWidget);
           expect(indicador, findsOneWidget);
-          // Ambas pastillas caben dentro de la pantalla.
-          for (final f in [conexion, indicador]) {
-            final r = tester.getRect(f);
-            expect(r.left, greaterThanOrEqualTo(0));
-            expect(r.right, lessThanOrEqualTo(ancho));
-          }
+          final r = tester.getRect(indicador);
+          expect(r.left, greaterThanOrEqualTo(0));
+          expect(r.right, lessThanOrEqualTo(ancho));
           expect(find.text('|'), findsNothing);
           expect(find.bySemanticsLabel('|'), findsNothing);
           handle.dispose();

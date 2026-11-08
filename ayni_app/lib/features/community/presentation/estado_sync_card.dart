@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
-import '../../../core/db/db_providers.dart';
 import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../auth/application/auth_providers.dart';
@@ -24,7 +23,6 @@ class EstadoSyncCard extends ConsumerWidget {
     final modo = ref.watch(modoProvider).value ?? const ModoOperacion();
     final pendientes = ref.watch(pendientesProvider).value ?? 0;
     final fallidas = ref.watch(fallidasProvider).value ?? 0;
-    final reiniciada = ref.watch(baseReiniciadaProvider);
 
     final (icono, color, texto) = switch (modo.conectividad) {
       Conectividad.enLinea => (
@@ -49,76 +47,37 @@ class EstadoSyncCard extends ConsumerWidget {
       ),
     };
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (modo.emergencia case final e?)
-          Card(
-            key: const Key('banner-emergencia'),
-            color: AyniColors.rojo,
-            child: ListTile(
-              leading: const Icon(Icons.warning_amber, color: Colors.white),
-              title: Text(
-                'Emergencia declarada: ${e.titulo}',
-                style: const TextStyle(color: Colors.white),
-              ),
-              subtitle: Text(
-                modo.emergenciaSinConfirmar
-                    ? 'Sin conexión: última confirmación '
-                          '${modo.emergenciaConfirmadaEn == null ? '—' : _hora(modo.emergenciaConfirmadaEn!)}'
-                    : 'Confirmada por la red Ayni',
-                style: const TextStyle(color: Colors.white70),
-              ),
-            ),
-          ),
-        if (reiniciada)
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Se reinició el almacenamiento local'),
-              subtitle: Text(
-                'La clave de cifrado anterior no estaba disponible; '
-                'los datos locales previos no se podían leer.',
-              ),
-            ),
-          ),
-        Card(
-          child: ListTile(
-            key: const Key('estado-conexion'),
-            leading: Icon(icono, color: color),
-            title: Text(texto),
-            subtitle: Text(
-              [
-                '$pendientes pendientes de enviar',
-                if (fallidas > 0) '$fallidas con error',
-                if (modo.ultimoContacto != null)
-                  'último contacto ${_hora(modo.ultimoContacto!)}',
-              ].join(' · '),
-              key: const Key('pendientes'),
-            ),
-            trailing: modo.sincronizando
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : IconButton(
-                    key: const Key('sincronizar-ahora'),
-                    tooltip: 'Sincronizar ahora',
-                    icon: const Icon(Icons.sync),
-                    onPressed: () async {
-                      if (fallidas > 0) {
-                        await ref
-                            .read(colaOfflineProvider)
-                            .reintentarFallidas();
-                      }
-                      await ref
-                          .read(syncEngineProvider)
-                          .sincronizar(forzar: true);
-                    },
-                  ),
-          ),
+    return Card(
+      child: ListTile(
+        key: const Key('estado-conexion'),
+        leading: Icon(icono, color: color),
+        title: Text(texto),
+        subtitle: Text(
+          [
+            '$pendientes pendientes de enviar',
+            if (fallidas > 0) '$fallidas con error',
+            if (modo.ultimoContacto != null)
+              'último contacto ${_hora(modo.ultimoContacto!)}',
+          ].join(' · '),
+          key: const Key('pendientes'),
         ),
-      ],
+        trailing: modo.sincronizando
+            ? const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : IconButton(
+                key: const Key('sincronizar-ahora'),
+                tooltip: 'Sincronizar ahora',
+                icon: const Icon(Icons.sync),
+                onPressed: () async {
+                  if (fallidas > 0) {
+                    await ref.read(colaOfflineProvider).reintentarFallidas();
+                  }
+                  await ref.read(syncEngineProvider).sincronizar(forzar: true);
+                },
+              ),
+      ),
     );
   }
 }

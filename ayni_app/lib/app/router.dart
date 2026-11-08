@@ -1,66 +1,64 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/ingreso_screen.dart';
 import '../features/auth/presentation/perfil_screen.dart';
+import '../features/auth/presentation/verificar_cuenta_screen.dart';
 import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/lista_publicaciones_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
 import '../features/community/presentation/publicar_screen.dart';
+import '../features/community/presentation/publicar_tipo_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
+import '../features/emergencia/presentation/control_nearby.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
+import '../features/onboarding/application/onboarding_providers.dart';
+import '../features/onboarding/presentation/bienvenida_screen.dart';
+import '../features/onboarding/presentation/consentimiento_screen.dart';
+import '../features/onboarding/presentation/permiso_ubicacion_screen.dart';
+import '../features/onboarding/presentation/tutorial_screen.dart';
+import '../shared/widgets/ayni_ui.dart';
 import 'shell.dart';
 
-/// Barra inferior: Inicio | Mapa | Publicar | Perfil.
-///
-/// Servicios, Favores, SOS y Buscar persona cuelgan de Inicio (un toque
-/// desde sus tarjetas): la barra inferior sigue visible y «Volver» regresa
-/// a Inicio. `/nueva?tipo=` es el formulario contextual que abren esas
-/// secciones; la pestaña Publicar es el asistente de 3 pasos.
+/// Barra inferior: Inicio | Mapa | Publicar | Perfil. Servicios, Favores, SOS
+/// y Buscar persona son pantallas interiores que se abren desde Inicio.
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
+    redirect: (_, s) => redirigirPrimerUso(
+      aceptado: ref.read(consentimientoProvider.notifier).vigente,
+      destino: s.uri,
+    ),
     routes: [
+      GoRoute(path: '/bienvenida', builder: (_, _) => const BienvenidaScreen()),
+      GoRoute(path: '/tutorial', builder: (_, _) => const TutorialScreen()),
+      GoRoute(
+        path: '/consentimiento',
+        builder: (_, _) => const ConsentimientoScreen(),
+      ),
+      GoRoute(
+        path: '/permiso-ubicacion',
+        builder: (_, _) => const PermisoUbicacionScreen(),
+      ),
+      GoRoute(
+        path: '/cuenta/verificar',
+        builder: (_, _) => const VerificarCuentaScreen(),
+      ),
+      GoRoute(
+        path: '/cuenta/ingresar',
+        builder: (_, _) => const IngresoScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AyniShell(shell: shell),
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/',
-                builder: (_, _) => const InicioScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'servicios',
-                    builder: (_, _) => const ListaPublicacionesScreen(
-                      grupo: 'servicios',
-                      titulo: 'Servicios',
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'favores',
-                    builder: (_, _) => const ListaPublicacionesScreen(
-                      grupo: 'favores',
-                      titulo: 'Favores',
-                    ),
-                  ),
-                  GoRoute(path: 'sos', builder: (_, _) => const SosScreen()),
-                  GoRoute(
-                    path: 'buscar-persona',
-                    builder: (_, _) => const BuscarPersonaScreen(),
-                  ),
-                  GoRoute(
-                    path: 'nueva',
-                    builder: (_, s) => PublicarScreen(
-                      tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
-                    ),
-                  ),
-                ],
-              ),
+              GoRoute(path: '/', builder: (_, _) => const InicioScreen()),
             ],
           ),
           StatefulShellBranch(
@@ -72,7 +70,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/publicar',
-                builder: (_, _) => const PublicarScreen(asistente: true),
+                builder: (_, _) => const PublicarTipoScreen(),
               ),
             ],
           ),
@@ -82,6 +80,50 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/publicar/nuevo',
+        builder: (_, s) => PublicarScreen(
+          tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
+        ),
+      ),
+      GoRoute(
+        path: '/servicios',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Servicios de tus vecinos.',
+          banda: BandaNearby(),
+          cuerpo: ListaPublicacionesScreen(
+            grupo: 'servicios',
+            titulo: 'Servicios',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/favores',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Cadena de favores entre vecinos.',
+          banda: BandaNearby(),
+          cuerpo: ListaPublicacionesScreen(
+            grupo: 'favores',
+            titulo: 'Cadena de Favores',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/sos',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Pedir ayuda a tus vecinos.',
+          banda: BandaNearby(),
+          cuerpo: SosScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/buscar-persona',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Buscar a una persona o avisar que la encontraste.',
+          banda: BandaNearby(),
+          cuerpo: BuscarPersonaScreen(),
+        ),
       ),
       GoRoute(
         path: '/p/:id',

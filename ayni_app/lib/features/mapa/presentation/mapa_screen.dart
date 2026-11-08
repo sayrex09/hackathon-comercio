@@ -10,7 +10,6 @@ import '../../community/application/comunidad_providers.dart';
 import '../../community/data/comunidad_repository.dart';
 import '../../community/domain/catalogo.dart';
 import '../../community/presentation/widgets.dart';
-import '../../../shared/ui/componentes.dart';
 
 /// Los tiles de OpenStreetMap necesitan red; en pruebas se desactivan.
 /// Sin red los marcadores (de la caché cifrada) siguen visibles sobre fondo
@@ -53,12 +52,6 @@ class _MapaState extends ConsumerState<MapaScreen> {
     });
     return Column(
       children: [
-        const EncabezadoSeccion(
-          titulo: 'Mapa',
-          icono: Icons.map_outlined,
-          tono: AyniPaleta.marca,
-          mostrarVolver: false,
-        ),
         const Padding(
           padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
           child: BarraUbicacion(compacta: true),

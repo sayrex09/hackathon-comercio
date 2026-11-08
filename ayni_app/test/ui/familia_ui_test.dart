@@ -142,8 +142,16 @@ void main() {
 
       expect(find.text('¿Publicar que Juan se perdió?'), findsOneWidget);
       expect(find.textContaining('Diabetes'), findsNothing);
-      await tocar(tester, find.byKey(const Key('perdido-edad')));
-      await tocar(tester, find.byKey(const Key('perdido-confirmar')));
+      // Privacidad por defecto: nada viene marcado y no se puede publicar
+      // hasta que la familia elija qué datos salen.
+      final confirmar = find.byKey(const Key('perdido-confirmar'));
+      await ver(tester, confirmar);
+      await tester.tap(confirmar, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(app.srv.filas, isEmpty);
+      await tocar(tester, find.byKey(const Key('perdido-nombre')));
+      await tocar(tester, find.byKey(const Key('perdido-senasParticulares')));
+      await tocar(tester, confirmar);
       await tester.pumpAndSettle();
 
       final fila = app.srv.filas.values.single;
@@ -177,6 +185,7 @@ void main() {
       await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
       expect(find.byKey(const Key('perdido-nombre')), findsNothing);
       expect(find.textContaining('es menor de edad'), findsOneWidget);
+      await tocar(tester, find.byKey(const Key('perdido-senasParticulares')));
       await tocar(tester, find.byKey(const Key('perdido-confirmar')));
       await tester.pumpAndSettle();
       expect(app.srv.filas.values.single.toString(), isNot(contains('Mateo')));
@@ -196,6 +205,7 @@ void main() {
       await tocar(tester, find.byKey(const Key('ir-familia')));
       await tocar(tester, find.byKey(const Key('miembro-Juan Pérez')));
       await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
+      await tocar(tester, find.byKey(const Key('perdido-nombre')));
       await tocar(tester, find.byKey(const Key('perdido-confirmar')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('familiar-sos-pendiente')), findsOneWidget);
@@ -222,6 +232,7 @@ void main() {
       await tocar(tester, find.byKey(const Key('ir-familia')));
       await tocar(tester, find.byKey(const Key('miembro-Juan Pérez')));
       await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
+      await tocar(tester, find.byKey(const Key('perdido-nombre')));
       await tocar(tester, find.byKey(const Key('perdido-confirmar')));
       await tester.pumpAndSettle();
       await _volver(tester);

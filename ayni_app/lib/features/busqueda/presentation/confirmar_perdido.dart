@@ -56,7 +56,8 @@ class _ContenidoState extends ConsumerState<_Contenido> {
     for (final c in CampoCompartible.values)
       if (widget.ficha[c.name] != null) c,
   ];
-  late final _marcados = _disponibles.toSet();
+  // Privacidad por defecto: nada sale si la familia no lo marca (opt-in).
+  final _marcados = <CampoCompartible>{};
   bool _enviando = false;
 
   Future<void> _publicar() async {
@@ -84,7 +85,7 @@ class _ContenidoState extends ConsumerState<_Contenido> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AyniEspacio.e12,
       children: [
-        Text('Esto verán los vecinos:', style: suave),
+        Text('Marca lo que quieres que vean los vecinos:', style: suave),
         if (_disponibles.isEmpty)
           const AyniAviso(
             'Aún no hay datos que publicar. Agrega sus señas en Editar datos.',

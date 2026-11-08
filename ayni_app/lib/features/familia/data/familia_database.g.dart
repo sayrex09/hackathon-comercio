@@ -1696,6 +1696,952 @@ class PerfilesBusquedaCompanion extends UpdateCompanion<PerfilBusqueda> {
   }
 }
 
+class $SolicitudesBusquedaTable extends SolicitudesBusqueda
+    with TableInfo<$SolicitudesBusquedaTable, SolicitudBusqueda> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SolicitudesBusquedaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _miembroIdMeta = const VerificationMeta(
+    'miembroId',
+  );
+  @override
+  late final GeneratedColumn<String> miembroId = GeneratedColumn<String>(
+    'miembro_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES familia_miembros (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('borrador'),
+  );
+  static const VerificationMeta _fichaJsonMeta = const VerificationMeta(
+    'fichaJson',
+  );
+  @override
+  late final GeneratedColumn<String> fichaJson = GeneratedColumn<String>(
+    'ficha_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _autorizacionIdMeta = const VerificationMeta(
+    'autorizacionId',
+  );
+  @override
+  late final GeneratedColumn<String> autorizacionId = GeneratedColumn<String>(
+    'autorizacion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _publicacionIdMeta = const VerificationMeta(
+    'publicacionId',
+  );
+  @override
+  late final GeneratedColumn<String> publicacionId = GeneratedColumn<String>(
+    'publicacion_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _creadaEnMeta = const VerificationMeta(
+    'creadaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadaEn = GeneratedColumn<DateTime>(
+    'creada_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cerradaEnMeta = const VerificationMeta(
+    'cerradaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cerradaEn = GeneratedColumn<DateTime>(
+    'cerrada_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    miembroId,
+    estado,
+    fichaJson,
+    autorizacionId,
+    publicacionId,
+    creadaEn,
+    cerradaEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'solicitudes_busqueda';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SolicitudBusqueda> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('miembro_id')) {
+      context.handle(
+        _miembroIdMeta,
+        miembroId.isAcceptableOrUnknown(data['miembro_id']!, _miembroIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_miembroIdMeta);
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('ficha_json')) {
+      context.handle(
+        _fichaJsonMeta,
+        fichaJson.isAcceptableOrUnknown(data['ficha_json']!, _fichaJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fichaJsonMeta);
+    }
+    if (data.containsKey('autorizacion_id')) {
+      context.handle(
+        _autorizacionIdMeta,
+        autorizacionId.isAcceptableOrUnknown(
+          data['autorizacion_id']!,
+          _autorizacionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_autorizacionIdMeta);
+    }
+    if (data.containsKey('publicacion_id')) {
+      context.handle(
+        _publicacionIdMeta,
+        publicacionId.isAcceptableOrUnknown(
+          data['publicacion_id']!,
+          _publicacionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('creada_en')) {
+      context.handle(
+        _creadaEnMeta,
+        creadaEn.isAcceptableOrUnknown(data['creada_en']!, _creadaEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadaEnMeta);
+    }
+    if (data.containsKey('cerrada_en')) {
+      context.handle(
+        _cerradaEnMeta,
+        cerradaEn.isAcceptableOrUnknown(data['cerrada_en']!, _cerradaEnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SolicitudBusqueda map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SolicitudBusqueda(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      miembroId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}miembro_id'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      fichaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ficha_json'],
+      )!,
+      autorizacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autorizacion_id'],
+      )!,
+      publicacionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}publicacion_id'],
+      ),
+      creadaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creada_en'],
+      )!,
+      cerradaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cerrada_en'],
+      ),
+    );
+  }
+
+  @override
+  $SolicitudesBusquedaTable createAlias(String alias) {
+    return $SolicitudesBusquedaTable(attachedDatabase, alias);
+  }
+}
+
+class SolicitudBusqueda extends DataClass
+    implements Insertable<SolicitudBusqueda> {
+  final String id;
+  final String miembroId;
+  final String estado;
+  final String fichaJson;
+  final String autorizacionId;
+  final String? publicacionId;
+  final DateTime creadaEn;
+  final DateTime? cerradaEn;
+  const SolicitudBusqueda({
+    required this.id,
+    required this.miembroId,
+    required this.estado,
+    required this.fichaJson,
+    required this.autorizacionId,
+    this.publicacionId,
+    required this.creadaEn,
+    this.cerradaEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['miembro_id'] = Variable<String>(miembroId);
+    map['estado'] = Variable<String>(estado);
+    map['ficha_json'] = Variable<String>(fichaJson);
+    map['autorizacion_id'] = Variable<String>(autorizacionId);
+    if (!nullToAbsent || publicacionId != null) {
+      map['publicacion_id'] = Variable<String>(publicacionId);
+    }
+    map['creada_en'] = Variable<DateTime>(creadaEn);
+    if (!nullToAbsent || cerradaEn != null) {
+      map['cerrada_en'] = Variable<DateTime>(cerradaEn);
+    }
+    return map;
+  }
+
+  SolicitudesBusquedaCompanion toCompanion(bool nullToAbsent) {
+    return SolicitudesBusquedaCompanion(
+      id: Value(id),
+      miembroId: Value(miembroId),
+      estado: Value(estado),
+      fichaJson: Value(fichaJson),
+      autorizacionId: Value(autorizacionId),
+      publicacionId: publicacionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(publicacionId),
+      creadaEn: Value(creadaEn),
+      cerradaEn: cerradaEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cerradaEn),
+    );
+  }
+
+  factory SolicitudBusqueda.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SolicitudBusqueda(
+      id: serializer.fromJson<String>(json['id']),
+      miembroId: serializer.fromJson<String>(json['miembroId']),
+      estado: serializer.fromJson<String>(json['estado']),
+      fichaJson: serializer.fromJson<String>(json['fichaJson']),
+      autorizacionId: serializer.fromJson<String>(json['autorizacionId']),
+      publicacionId: serializer.fromJson<String?>(json['publicacionId']),
+      creadaEn: serializer.fromJson<DateTime>(json['creadaEn']),
+      cerradaEn: serializer.fromJson<DateTime?>(json['cerradaEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'miembroId': serializer.toJson<String>(miembroId),
+      'estado': serializer.toJson<String>(estado),
+      'fichaJson': serializer.toJson<String>(fichaJson),
+      'autorizacionId': serializer.toJson<String>(autorizacionId),
+      'publicacionId': serializer.toJson<String?>(publicacionId),
+      'creadaEn': serializer.toJson<DateTime>(creadaEn),
+      'cerradaEn': serializer.toJson<DateTime?>(cerradaEn),
+    };
+  }
+
+  SolicitudBusqueda copyWith({
+    String? id,
+    String? miembroId,
+    String? estado,
+    String? fichaJson,
+    String? autorizacionId,
+    Value<String?> publicacionId = const Value.absent(),
+    DateTime? creadaEn,
+    Value<DateTime?> cerradaEn = const Value.absent(),
+  }) => SolicitudBusqueda(
+    id: id ?? this.id,
+    miembroId: miembroId ?? this.miembroId,
+    estado: estado ?? this.estado,
+    fichaJson: fichaJson ?? this.fichaJson,
+    autorizacionId: autorizacionId ?? this.autorizacionId,
+    publicacionId: publicacionId.present
+        ? publicacionId.value
+        : this.publicacionId,
+    creadaEn: creadaEn ?? this.creadaEn,
+    cerradaEn: cerradaEn.present ? cerradaEn.value : this.cerradaEn,
+  );
+  SolicitudBusqueda copyWithCompanion(SolicitudesBusquedaCompanion data) {
+    return SolicitudBusqueda(
+      id: data.id.present ? data.id.value : this.id,
+      miembroId: data.miembroId.present ? data.miembroId.value : this.miembroId,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      fichaJson: data.fichaJson.present ? data.fichaJson.value : this.fichaJson,
+      autorizacionId: data.autorizacionId.present
+          ? data.autorizacionId.value
+          : this.autorizacionId,
+      publicacionId: data.publicacionId.present
+          ? data.publicacionId.value
+          : this.publicacionId,
+      creadaEn: data.creadaEn.present ? data.creadaEn.value : this.creadaEn,
+      cerradaEn: data.cerradaEn.present ? data.cerradaEn.value : this.cerradaEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitudBusqueda(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('estado: $estado, ')
+          ..write('fichaJson: $fichaJson, ')
+          ..write('autorizacionId: $autorizacionId, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('creadaEn: $creadaEn, ')
+          ..write('cerradaEn: $cerradaEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    miembroId,
+    estado,
+    fichaJson,
+    autorizacionId,
+    publicacionId,
+    creadaEn,
+    cerradaEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SolicitudBusqueda &&
+          other.id == this.id &&
+          other.miembroId == this.miembroId &&
+          other.estado == this.estado &&
+          other.fichaJson == this.fichaJson &&
+          other.autorizacionId == this.autorizacionId &&
+          other.publicacionId == this.publicacionId &&
+          other.creadaEn == this.creadaEn &&
+          other.cerradaEn == this.cerradaEn);
+}
+
+class SolicitudesBusquedaCompanion extends UpdateCompanion<SolicitudBusqueda> {
+  final Value<String> id;
+  final Value<String> miembroId;
+  final Value<String> estado;
+  final Value<String> fichaJson;
+  final Value<String> autorizacionId;
+  final Value<String?> publicacionId;
+  final Value<DateTime> creadaEn;
+  final Value<DateTime?> cerradaEn;
+  final Value<int> rowid;
+  const SolicitudesBusquedaCompanion({
+    this.id = const Value.absent(),
+    this.miembroId = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.fichaJson = const Value.absent(),
+    this.autorizacionId = const Value.absent(),
+    this.publicacionId = const Value.absent(),
+    this.creadaEn = const Value.absent(),
+    this.cerradaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SolicitudesBusquedaCompanion.insert({
+    required String id,
+    required String miembroId,
+    this.estado = const Value.absent(),
+    required String fichaJson,
+    required String autorizacionId,
+    this.publicacionId = const Value.absent(),
+    required DateTime creadaEn,
+    this.cerradaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       miembroId = Value(miembroId),
+       fichaJson = Value(fichaJson),
+       autorizacionId = Value(autorizacionId),
+       creadaEn = Value(creadaEn);
+  static Insertable<SolicitudBusqueda> custom({
+    Expression<String>? id,
+    Expression<String>? miembroId,
+    Expression<String>? estado,
+    Expression<String>? fichaJson,
+    Expression<String>? autorizacionId,
+    Expression<String>? publicacionId,
+    Expression<DateTime>? creadaEn,
+    Expression<DateTime>? cerradaEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (miembroId != null) 'miembro_id': miembroId,
+      if (estado != null) 'estado': estado,
+      if (fichaJson != null) 'ficha_json': fichaJson,
+      if (autorizacionId != null) 'autorizacion_id': autorizacionId,
+      if (publicacionId != null) 'publicacion_id': publicacionId,
+      if (creadaEn != null) 'creada_en': creadaEn,
+      if (cerradaEn != null) 'cerrada_en': cerradaEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SolicitudesBusquedaCompanion copyWith({
+    Value<String>? id,
+    Value<String>? miembroId,
+    Value<String>? estado,
+    Value<String>? fichaJson,
+    Value<String>? autorizacionId,
+    Value<String?>? publicacionId,
+    Value<DateTime>? creadaEn,
+    Value<DateTime?>? cerradaEn,
+    Value<int>? rowid,
+  }) {
+    return SolicitudesBusquedaCompanion(
+      id: id ?? this.id,
+      miembroId: miembroId ?? this.miembroId,
+      estado: estado ?? this.estado,
+      fichaJson: fichaJson ?? this.fichaJson,
+      autorizacionId: autorizacionId ?? this.autorizacionId,
+      publicacionId: publicacionId ?? this.publicacionId,
+      creadaEn: creadaEn ?? this.creadaEn,
+      cerradaEn: cerradaEn ?? this.cerradaEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (miembroId.present) {
+      map['miembro_id'] = Variable<String>(miembroId.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (fichaJson.present) {
+      map['ficha_json'] = Variable<String>(fichaJson.value);
+    }
+    if (autorizacionId.present) {
+      map['autorizacion_id'] = Variable<String>(autorizacionId.value);
+    }
+    if (publicacionId.present) {
+      map['publicacion_id'] = Variable<String>(publicacionId.value);
+    }
+    if (creadaEn.present) {
+      map['creada_en'] = Variable<DateTime>(creadaEn.value);
+    }
+    if (cerradaEn.present) {
+      map['cerrada_en'] = Variable<DateTime>(cerradaEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SolicitudesBusquedaCompanion(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('estado: $estado, ')
+          ..write('fichaJson: $fichaJson, ')
+          ..write('autorizacionId: $autorizacionId, ')
+          ..write('publicacionId: $publicacionId, ')
+          ..write('creadaEn: $creadaEn, ')
+          ..write('cerradaEn: $cerradaEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AutorizacionesCompartirTable extends AutorizacionesCompartir
+    with TableInfo<$AutorizacionesCompartirTable, AutorizacionCompartir> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AutorizacionesCompartirTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _miembroIdMeta = const VerificationMeta(
+    'miembroId',
+  );
+  @override
+  late final GeneratedColumn<String> miembroId = GeneratedColumn<String>(
+    'miembro_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES familia_miembros (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _finalidadMeta = const VerificationMeta(
+    'finalidad',
+  );
+  @override
+  late final GeneratedColumn<String> finalidad = GeneratedColumn<String>(
+    'finalidad',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _camposMeta = const VerificationMeta('campos');
+  @override
+  late final GeneratedColumn<String> campos = GeneratedColumn<String>(
+    'campos',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _otorgadaEnMeta = const VerificationMeta(
+    'otorgadaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> otorgadaEn = GeneratedColumn<DateTime>(
+    'otorgada_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _revocadaEnMeta = const VerificationMeta(
+    'revocadaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> revocadaEn = GeneratedColumn<DateTime>(
+    'revocada_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    miembroId,
+    finalidad,
+    campos,
+    otorgadaEn,
+    revocadaEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'autorizaciones_compartir';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AutorizacionCompartir> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('miembro_id')) {
+      context.handle(
+        _miembroIdMeta,
+        miembroId.isAcceptableOrUnknown(data['miembro_id']!, _miembroIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_miembroIdMeta);
+    }
+    if (data.containsKey('finalidad')) {
+      context.handle(
+        _finalidadMeta,
+        finalidad.isAcceptableOrUnknown(data['finalidad']!, _finalidadMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finalidadMeta);
+    }
+    if (data.containsKey('campos')) {
+      context.handle(
+        _camposMeta,
+        campos.isAcceptableOrUnknown(data['campos']!, _camposMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_camposMeta);
+    }
+    if (data.containsKey('otorgada_en')) {
+      context.handle(
+        _otorgadaEnMeta,
+        otorgadaEn.isAcceptableOrUnknown(data['otorgada_en']!, _otorgadaEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_otorgadaEnMeta);
+    }
+    if (data.containsKey('revocada_en')) {
+      context.handle(
+        _revocadaEnMeta,
+        revocadaEn.isAcceptableOrUnknown(data['revocada_en']!, _revocadaEnMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AutorizacionCompartir map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AutorizacionCompartir(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      miembroId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}miembro_id'],
+      )!,
+      finalidad: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}finalidad'],
+      )!,
+      campos: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campos'],
+      )!,
+      otorgadaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}otorgada_en'],
+      )!,
+      revocadaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}revocada_en'],
+      ),
+    );
+  }
+
+  @override
+  $AutorizacionesCompartirTable createAlias(String alias) {
+    return $AutorizacionesCompartirTable(attachedDatabase, alias);
+  }
+}
+
+class AutorizacionCompartir extends DataClass
+    implements Insertable<AutorizacionCompartir> {
+  final String id;
+  final String miembroId;
+  final String finalidad;
+  final String campos;
+  final DateTime otorgadaEn;
+  final DateTime? revocadaEn;
+  const AutorizacionCompartir({
+    required this.id,
+    required this.miembroId,
+    required this.finalidad,
+    required this.campos,
+    required this.otorgadaEn,
+    this.revocadaEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['miembro_id'] = Variable<String>(miembroId);
+    map['finalidad'] = Variable<String>(finalidad);
+    map['campos'] = Variable<String>(campos);
+    map['otorgada_en'] = Variable<DateTime>(otorgadaEn);
+    if (!nullToAbsent || revocadaEn != null) {
+      map['revocada_en'] = Variable<DateTime>(revocadaEn);
+    }
+    return map;
+  }
+
+  AutorizacionesCompartirCompanion toCompanion(bool nullToAbsent) {
+    return AutorizacionesCompartirCompanion(
+      id: Value(id),
+      miembroId: Value(miembroId),
+      finalidad: Value(finalidad),
+      campos: Value(campos),
+      otorgadaEn: Value(otorgadaEn),
+      revocadaEn: revocadaEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(revocadaEn),
+    );
+  }
+
+  factory AutorizacionCompartir.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AutorizacionCompartir(
+      id: serializer.fromJson<String>(json['id']),
+      miembroId: serializer.fromJson<String>(json['miembroId']),
+      finalidad: serializer.fromJson<String>(json['finalidad']),
+      campos: serializer.fromJson<String>(json['campos']),
+      otorgadaEn: serializer.fromJson<DateTime>(json['otorgadaEn']),
+      revocadaEn: serializer.fromJson<DateTime?>(json['revocadaEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'miembroId': serializer.toJson<String>(miembroId),
+      'finalidad': serializer.toJson<String>(finalidad),
+      'campos': serializer.toJson<String>(campos),
+      'otorgadaEn': serializer.toJson<DateTime>(otorgadaEn),
+      'revocadaEn': serializer.toJson<DateTime?>(revocadaEn),
+    };
+  }
+
+  AutorizacionCompartir copyWith({
+    String? id,
+    String? miembroId,
+    String? finalidad,
+    String? campos,
+    DateTime? otorgadaEn,
+    Value<DateTime?> revocadaEn = const Value.absent(),
+  }) => AutorizacionCompartir(
+    id: id ?? this.id,
+    miembroId: miembroId ?? this.miembroId,
+    finalidad: finalidad ?? this.finalidad,
+    campos: campos ?? this.campos,
+    otorgadaEn: otorgadaEn ?? this.otorgadaEn,
+    revocadaEn: revocadaEn.present ? revocadaEn.value : this.revocadaEn,
+  );
+  AutorizacionCompartir copyWithCompanion(
+    AutorizacionesCompartirCompanion data,
+  ) {
+    return AutorizacionCompartir(
+      id: data.id.present ? data.id.value : this.id,
+      miembroId: data.miembroId.present ? data.miembroId.value : this.miembroId,
+      finalidad: data.finalidad.present ? data.finalidad.value : this.finalidad,
+      campos: data.campos.present ? data.campos.value : this.campos,
+      otorgadaEn: data.otorgadaEn.present
+          ? data.otorgadaEn.value
+          : this.otorgadaEn,
+      revocadaEn: data.revocadaEn.present
+          ? data.revocadaEn.value
+          : this.revocadaEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutorizacionCompartir(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('finalidad: $finalidad, ')
+          ..write('campos: $campos, ')
+          ..write('otorgadaEn: $otorgadaEn, ')
+          ..write('revocadaEn: $revocadaEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, miembroId, finalidad, campos, otorgadaEn, revocadaEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AutorizacionCompartir &&
+          other.id == this.id &&
+          other.miembroId == this.miembroId &&
+          other.finalidad == this.finalidad &&
+          other.campos == this.campos &&
+          other.otorgadaEn == this.otorgadaEn &&
+          other.revocadaEn == this.revocadaEn);
+}
+
+class AutorizacionesCompartirCompanion
+    extends UpdateCompanion<AutorizacionCompartir> {
+  final Value<String> id;
+  final Value<String> miembroId;
+  final Value<String> finalidad;
+  final Value<String> campos;
+  final Value<DateTime> otorgadaEn;
+  final Value<DateTime?> revocadaEn;
+  final Value<int> rowid;
+  const AutorizacionesCompartirCompanion({
+    this.id = const Value.absent(),
+    this.miembroId = const Value.absent(),
+    this.finalidad = const Value.absent(),
+    this.campos = const Value.absent(),
+    this.otorgadaEn = const Value.absent(),
+    this.revocadaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AutorizacionesCompartirCompanion.insert({
+    required String id,
+    required String miembroId,
+    required String finalidad,
+    required String campos,
+    required DateTime otorgadaEn,
+    this.revocadaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       miembroId = Value(miembroId),
+       finalidad = Value(finalidad),
+       campos = Value(campos),
+       otorgadaEn = Value(otorgadaEn);
+  static Insertable<AutorizacionCompartir> custom({
+    Expression<String>? id,
+    Expression<String>? miembroId,
+    Expression<String>? finalidad,
+    Expression<String>? campos,
+    Expression<DateTime>? otorgadaEn,
+    Expression<DateTime>? revocadaEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (miembroId != null) 'miembro_id': miembroId,
+      if (finalidad != null) 'finalidad': finalidad,
+      if (campos != null) 'campos': campos,
+      if (otorgadaEn != null) 'otorgada_en': otorgadaEn,
+      if (revocadaEn != null) 'revocada_en': revocadaEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AutorizacionesCompartirCompanion copyWith({
+    Value<String>? id,
+    Value<String>? miembroId,
+    Value<String>? finalidad,
+    Value<String>? campos,
+    Value<DateTime>? otorgadaEn,
+    Value<DateTime?>? revocadaEn,
+    Value<int>? rowid,
+  }) {
+    return AutorizacionesCompartirCompanion(
+      id: id ?? this.id,
+      miembroId: miembroId ?? this.miembroId,
+      finalidad: finalidad ?? this.finalidad,
+      campos: campos ?? this.campos,
+      otorgadaEn: otorgadaEn ?? this.otorgadaEn,
+      revocadaEn: revocadaEn ?? this.revocadaEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (miembroId.present) {
+      map['miembro_id'] = Variable<String>(miembroId.value);
+    }
+    if (finalidad.present) {
+      map['finalidad'] = Variable<String>(finalidad.value);
+    }
+    if (campos.present) {
+      map['campos'] = Variable<String>(campos.value);
+    }
+    if (otorgadaEn.present) {
+      map['otorgada_en'] = Variable<DateTime>(otorgadaEn.value);
+    }
+    if (revocadaEn.present) {
+      map['revocada_en'] = Variable<DateTime>(revocadaEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AutorizacionesCompartirCompanion(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('finalidad: $finalidad, ')
+          ..write('campos: $campos, ')
+          ..write('otorgadaEn: $otorgadaEn, ')
+          ..write('revocadaEn: $revocadaEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$FamiliaDatabase extends GeneratedDatabase {
   _$FamiliaDatabase(QueryExecutor e) : super(e);
   $FamiliaDatabaseManager get managers => $FamiliaDatabaseManager(this);
@@ -1707,6 +2653,10 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
   late final $PerfilesBusquedaTable perfilesBusqueda = $PerfilesBusquedaTable(
     this,
   );
+  late final $SolicitudesBusquedaTable solicitudesBusqueda =
+      $SolicitudesBusquedaTable(this);
+  late final $AutorizacionesCompartirTable autorizacionesCompartir =
+      $AutorizacionesCompartirTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1715,6 +2665,8 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
     familiaMiembros,
     contactosEmergencia,
     perfilesBusqueda,
+    solicitudesBusqueda,
+    autorizacionesCompartir,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1731,6 +2683,22 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('perfiles_busqueda', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'familia_miembros',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('solicitudes_busqueda', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'familia_miembros',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('autorizaciones_compartir', kind: UpdateKind.delete),
+      ],
     ),
   ]);
 }
@@ -1811,6 +2779,52 @@ final class $$FamiliaMiembrosTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _perfilesBusquedaRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SolicitudesBusquedaTable, List<SolicitudBusqueda>>
+  _solicitudesBusquedaRefsTable(_$FamiliaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.solicitudesBusqueda,
+        aliasName: 'familia_miembros__id__solicitudes_busqueda__miembro_id',
+      );
+
+  $$SolicitudesBusquedaTableProcessedTableManager get solicitudesBusquedaRefs {
+    final manager = $$SolicitudesBusquedaTableTableManager(
+      $_db,
+      $_db.solicitudesBusqueda,
+    ).filter((f) => f.miembroId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _solicitudesBusquedaRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $AutorizacionesCompartirTable,
+    List<AutorizacionCompartir>
+  >
+  _autorizacionesCompartirRefsTable(_$FamiliaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.autorizacionesCompartir,
+        aliasName: 'familia_miembros__id__autorizaciones_compartir__miembro_id',
+      );
+
+  $$AutorizacionesCompartirTableProcessedTableManager
+  get autorizacionesCompartirRefs {
+    final manager = $$AutorizacionesCompartirTableTableManager(
+      $_db,
+      $_db.autorizacionesCompartir,
+    ).filter((f) => f.miembroId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _autorizacionesCompartirRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -1924,6 +2938,57 @@ class $$FamiliaMiembrosTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> solicitudesBusquedaRefs(
+    Expression<bool> Function($$SolicitudesBusquedaTableFilterComposer f) f,
+  ) {
+    final $$SolicitudesBusquedaTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.solicitudesBusqueda,
+      getReferencedColumn: (t) => t.miembroId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SolicitudesBusquedaTableFilterComposer(
+            $db: $db,
+            $table: $db.solicitudesBusqueda,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> autorizacionesCompartirRefs(
+    Expression<bool> Function($$AutorizacionesCompartirTableFilterComposer f) f,
+  ) {
+    final $$AutorizacionesCompartirTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.autorizacionesCompartir,
+          getReferencedColumn: (t) => t.miembroId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AutorizacionesCompartirTableFilterComposer(
+                $db: $db,
+                $table: $db.autorizacionesCompartir,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -2089,6 +3154,59 @@ class $$FamiliaMiembrosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> solicitudesBusquedaRefs<T extends Object>(
+    Expression<T> Function($$SolicitudesBusquedaTableAnnotationComposer a) f,
+  ) {
+    final $$SolicitudesBusquedaTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.solicitudesBusqueda,
+          getReferencedColumn: (t) => t.miembroId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SolicitudesBusquedaTableAnnotationComposer(
+                $db: $db,
+                $table: $db.solicitudesBusqueda,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> autorizacionesCompartirRefs<T extends Object>(
+    Expression<T> Function($$AutorizacionesCompartirTableAnnotationComposer a)
+    f,
+  ) {
+    final $$AutorizacionesCompartirTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.autorizacionesCompartir,
+          getReferencedColumn: (t) => t.miembroId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$AutorizacionesCompartirTableAnnotationComposer(
+                $db: $db,
+                $table: $db.autorizacionesCompartir,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$FamiliaMiembrosTableTableManager
@@ -2107,6 +3225,8 @@ class $$FamiliaMiembrosTableTableManager
           PrefetchHooks Function({
             bool contactosEmergenciaRefs,
             bool perfilesBusquedaRefs,
+            bool solicitudesBusquedaRefs,
+            bool autorizacionesCompartirRefs,
           })
         > {
   $$FamiliaMiembrosTableTableManager(
@@ -2186,12 +3306,16 @@ class $$FamiliaMiembrosTableTableManager
               ({
                 contactosEmergenciaRefs = false,
                 perfilesBusquedaRefs = false,
+                solicitudesBusquedaRefs = false,
+                autorizacionesCompartirRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (contactosEmergenciaRefs) db.contactosEmergencia,
                     if (perfilesBusquedaRefs) db.perfilesBusqueda,
+                    if (solicitudesBusquedaRefs) db.solicitudesBusqueda,
+                    if (autorizacionesCompartirRefs) db.autorizacionesCompartir,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2236,6 +3360,46 @@ class $$FamiliaMiembrosTableTableManager
                           referencedColumn: 'miembro_id',
                           typedResults: items,
                         ),
+                      if (solicitudesBusquedaRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Miembro,
+                          $FamiliaMiembrosTable,
+                          SolicitudBusqueda,
+                          $SolicitudesBusquedaTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FamiliaMiembrosTableReferences
+                              ._solicitudesBusquedaRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FamiliaMiembrosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).solicitudesBusquedaRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'miembro_id',
+                          typedResults: items,
+                        ),
+                      if (autorizacionesCompartirRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Miembro,
+                          $FamiliaMiembrosTable,
+                          AutorizacionCompartir,
+                          $AutorizacionesCompartirTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FamiliaMiembrosTableReferences
+                              ._autorizacionesCompartirRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FamiliaMiembrosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).autorizacionesCompartirRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'miembro_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2259,6 +3423,8 @@ typedef $$FamiliaMiembrosTableProcessedTableManager =
       PrefetchHooks Function({
         bool contactosEmergenciaRefs,
         bool perfilesBusquedaRefs,
+        bool solicitudesBusquedaRefs,
+        bool autorizacionesCompartirRefs,
       })
     >;
 typedef $$ContactosEmergenciaTableCreateCompanionBuilder =
@@ -3032,6 +4198,767 @@ typedef $$PerfilesBusquedaTableProcessedTableManager =
       PerfilBusqueda,
       PrefetchHooks Function({bool miembroId})
     >;
+typedef $$SolicitudesBusquedaTableCreateCompanionBuilder =
+    SolicitudesBusquedaCompanion Function({
+      required String id,
+      required String miembroId,
+      Value<String> estado,
+      required String fichaJson,
+      required String autorizacionId,
+      Value<String?> publicacionId,
+      required DateTime creadaEn,
+      Value<DateTime?> cerradaEn,
+      Value<int> rowid,
+    });
+typedef $$SolicitudesBusquedaTableUpdateCompanionBuilder =
+    SolicitudesBusquedaCompanion Function({
+      Value<String> id,
+      Value<String> miembroId,
+      Value<String> estado,
+      Value<String> fichaJson,
+      Value<String> autorizacionId,
+      Value<String?> publicacionId,
+      Value<DateTime> creadaEn,
+      Value<DateTime?> cerradaEn,
+      Value<int> rowid,
+    });
+
+final class $$SolicitudesBusquedaTableReferences
+    extends
+        BaseReferences<
+          _$FamiliaDatabase,
+          $SolicitudesBusquedaTable,
+          SolicitudBusqueda
+        > {
+  $$SolicitudesBusquedaTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FamiliaMiembrosTable _miembroIdTable(_$FamiliaDatabase db) => db
+      .familiaMiembros
+      .createAlias('solicitudes_busqueda__miembro_id__familia_miembros__id');
+
+  $$FamiliaMiembrosTableProcessedTableManager get miembroId {
+    final $_column = $_itemColumn<String>('miembro_id')!;
+
+    final manager = $$FamiliaMiembrosTableTableManager(
+      $_db,
+      $_db.familiaMiembros,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_miembroIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SolicitudesBusquedaTableFilterComposer
+    extends Composer<_$FamiliaDatabase, $SolicitudesBusquedaTable> {
+  $$SolicitudesBusquedaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fichaJson => $composableBuilder(
+    column: $table.fichaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autorizacionId => $composableBuilder(
+    column: $table.autorizacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadaEn => $composableBuilder(
+    column: $table.creadaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cerradaEn => $composableBuilder(
+    column: $table.cerradaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FamiliaMiembrosTableFilterComposer get miembroId {
+    final $$FamiliaMiembrosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableFilterComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitudesBusquedaTableOrderingComposer
+    extends Composer<_$FamiliaDatabase, $SolicitudesBusquedaTable> {
+  $$SolicitudesBusquedaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fichaJson => $composableBuilder(
+    column: $table.fichaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autorizacionId => $composableBuilder(
+    column: $table.autorizacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadaEn => $composableBuilder(
+    column: $table.creadaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cerradaEn => $composableBuilder(
+    column: $table.cerradaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FamiliaMiembrosTableOrderingComposer get miembroId {
+    final $$FamiliaMiembrosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableOrderingComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitudesBusquedaTableAnnotationComposer
+    extends Composer<_$FamiliaDatabase, $SolicitudesBusquedaTable> {
+  $$SolicitudesBusquedaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<String> get fichaJson =>
+      $composableBuilder(column: $table.fichaJson, builder: (column) => column);
+
+  GeneratedColumn<String> get autorizacionId => $composableBuilder(
+    column: $table.autorizacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get publicacionId => $composableBuilder(
+    column: $table.publicacionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadaEn =>
+      $composableBuilder(column: $table.creadaEn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get cerradaEn =>
+      $composableBuilder(column: $table.cerradaEn, builder: (column) => column);
+
+  $$FamiliaMiembrosTableAnnotationComposer get miembroId {
+    final $$FamiliaMiembrosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SolicitudesBusquedaTableTableManager
+    extends
+        RootTableManager<
+          _$FamiliaDatabase,
+          $SolicitudesBusquedaTable,
+          SolicitudBusqueda,
+          $$SolicitudesBusquedaTableFilterComposer,
+          $$SolicitudesBusquedaTableOrderingComposer,
+          $$SolicitudesBusquedaTableAnnotationComposer,
+          $$SolicitudesBusquedaTableCreateCompanionBuilder,
+          $$SolicitudesBusquedaTableUpdateCompanionBuilder,
+          (SolicitudBusqueda, $$SolicitudesBusquedaTableReferences),
+          SolicitudBusqueda,
+          PrefetchHooks Function({bool miembroId})
+        > {
+  $$SolicitudesBusquedaTableTableManager(
+    _$FamiliaDatabase db,
+    $SolicitudesBusquedaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SolicitudesBusquedaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SolicitudesBusquedaTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SolicitudesBusquedaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> miembroId = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<String> fichaJson = const Value.absent(),
+                Value<String> autorizacionId = const Value.absent(),
+                Value<String?> publicacionId = const Value.absent(),
+                Value<DateTime> creadaEn = const Value.absent(),
+                Value<DateTime?> cerradaEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SolicitudesBusquedaCompanion(
+                id: id,
+                miembroId: miembroId,
+                estado: estado,
+                fichaJson: fichaJson,
+                autorizacionId: autorizacionId,
+                publicacionId: publicacionId,
+                creadaEn: creadaEn,
+                cerradaEn: cerradaEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String miembroId,
+                Value<String> estado = const Value.absent(),
+                required String fichaJson,
+                required String autorizacionId,
+                Value<String?> publicacionId = const Value.absent(),
+                required DateTime creadaEn,
+                Value<DateTime?> cerradaEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SolicitudesBusquedaCompanion.insert(
+                id: id,
+                miembroId: miembroId,
+                estado: estado,
+                fichaJson: fichaJson,
+                autorizacionId: autorizacionId,
+                publicacionId: publicacionId,
+                creadaEn: creadaEn,
+                cerradaEn: cerradaEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SolicitudesBusquedaTable, SolicitudBusqueda>(
+                    table,
+                  ),
+                  $$SolicitudesBusquedaTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({miembroId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (miembroId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.miembroId,
+                        referencedTable: $$SolicitudesBusquedaTableReferences
+                            ._miembroIdTable(db),
+                        referencedColumn: $$SolicitudesBusquedaTableReferences
+                            ._miembroIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SolicitudesBusquedaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FamiliaDatabase,
+      $SolicitudesBusquedaTable,
+      SolicitudBusqueda,
+      $$SolicitudesBusquedaTableFilterComposer,
+      $$SolicitudesBusquedaTableOrderingComposer,
+      $$SolicitudesBusquedaTableAnnotationComposer,
+      $$SolicitudesBusquedaTableCreateCompanionBuilder,
+      $$SolicitudesBusquedaTableUpdateCompanionBuilder,
+      (SolicitudBusqueda, $$SolicitudesBusquedaTableReferences),
+      SolicitudBusqueda,
+      PrefetchHooks Function({bool miembroId})
+    >;
+typedef $$AutorizacionesCompartirTableCreateCompanionBuilder =
+    AutorizacionesCompartirCompanion Function({
+      required String id,
+      required String miembroId,
+      required String finalidad,
+      required String campos,
+      required DateTime otorgadaEn,
+      Value<DateTime?> revocadaEn,
+      Value<int> rowid,
+    });
+typedef $$AutorizacionesCompartirTableUpdateCompanionBuilder =
+    AutorizacionesCompartirCompanion Function({
+      Value<String> id,
+      Value<String> miembroId,
+      Value<String> finalidad,
+      Value<String> campos,
+      Value<DateTime> otorgadaEn,
+      Value<DateTime?> revocadaEn,
+      Value<int> rowid,
+    });
+
+final class $$AutorizacionesCompartirTableReferences
+    extends
+        BaseReferences<
+          _$FamiliaDatabase,
+          $AutorizacionesCompartirTable,
+          AutorizacionCompartir
+        > {
+  $$AutorizacionesCompartirTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FamiliaMiembrosTable _miembroIdTable(_$FamiliaDatabase db) =>
+      db.familiaMiembros.createAlias(
+        'autorizaciones_compartir__miembro_id__familia_miembros__id',
+      );
+
+  $$FamiliaMiembrosTableProcessedTableManager get miembroId {
+    final $_column = $_itemColumn<String>('miembro_id')!;
+
+    final manager = $$FamiliaMiembrosTableTableManager(
+      $_db,
+      $_db.familiaMiembros,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_miembroIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AutorizacionesCompartirTableFilterComposer
+    extends Composer<_$FamiliaDatabase, $AutorizacionesCompartirTable> {
+  $$AutorizacionesCompartirTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get finalidad => $composableBuilder(
+    column: $table.finalidad,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get campos => $composableBuilder(
+    column: $table.campos,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get otorgadaEn => $composableBuilder(
+    column: $table.otorgadaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get revocadaEn => $composableBuilder(
+    column: $table.revocadaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FamiliaMiembrosTableFilterComposer get miembroId {
+    final $$FamiliaMiembrosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableFilterComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AutorizacionesCompartirTableOrderingComposer
+    extends Composer<_$FamiliaDatabase, $AutorizacionesCompartirTable> {
+  $$AutorizacionesCompartirTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get finalidad => $composableBuilder(
+    column: $table.finalidad,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get campos => $composableBuilder(
+    column: $table.campos,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get otorgadaEn => $composableBuilder(
+    column: $table.otorgadaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get revocadaEn => $composableBuilder(
+    column: $table.revocadaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FamiliaMiembrosTableOrderingComposer get miembroId {
+    final $$FamiliaMiembrosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableOrderingComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AutorizacionesCompartirTableAnnotationComposer
+    extends Composer<_$FamiliaDatabase, $AutorizacionesCompartirTable> {
+  $$AutorizacionesCompartirTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get finalidad =>
+      $composableBuilder(column: $table.finalidad, builder: (column) => column);
+
+  GeneratedColumn<String> get campos =>
+      $composableBuilder(column: $table.campos, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get otorgadaEn => $composableBuilder(
+    column: $table.otorgadaEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get revocadaEn => $composableBuilder(
+    column: $table.revocadaEn,
+    builder: (column) => column,
+  );
+
+  $$FamiliaMiembrosTableAnnotationComposer get miembroId {
+    final $$FamiliaMiembrosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AutorizacionesCompartirTableTableManager
+    extends
+        RootTableManager<
+          _$FamiliaDatabase,
+          $AutorizacionesCompartirTable,
+          AutorizacionCompartir,
+          $$AutorizacionesCompartirTableFilterComposer,
+          $$AutorizacionesCompartirTableOrderingComposer,
+          $$AutorizacionesCompartirTableAnnotationComposer,
+          $$AutorizacionesCompartirTableCreateCompanionBuilder,
+          $$AutorizacionesCompartirTableUpdateCompanionBuilder,
+          (AutorizacionCompartir, $$AutorizacionesCompartirTableReferences),
+          AutorizacionCompartir,
+          PrefetchHooks Function({bool miembroId})
+        > {
+  $$AutorizacionesCompartirTableTableManager(
+    _$FamiliaDatabase db,
+    $AutorizacionesCompartirTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AutorizacionesCompartirTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AutorizacionesCompartirTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AutorizacionesCompartirTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> miembroId = const Value.absent(),
+                Value<String> finalidad = const Value.absent(),
+                Value<String> campos = const Value.absent(),
+                Value<DateTime> otorgadaEn = const Value.absent(),
+                Value<DateTime?> revocadaEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AutorizacionesCompartirCompanion(
+                id: id,
+                miembroId: miembroId,
+                finalidad: finalidad,
+                campos: campos,
+                otorgadaEn: otorgadaEn,
+                revocadaEn: revocadaEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String miembroId,
+                required String finalidad,
+                required String campos,
+                required DateTime otorgadaEn,
+                Value<DateTime?> revocadaEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AutorizacionesCompartirCompanion.insert(
+                id: id,
+                miembroId: miembroId,
+                finalidad: finalidad,
+                campos: campos,
+                otorgadaEn: otorgadaEn,
+                revocadaEn: revocadaEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AutorizacionesCompartirTable,
+                    AutorizacionCompartir
+                  >(table),
+                  $$AutorizacionesCompartirTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({miembroId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (miembroId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.miembroId,
+                        referencedTable:
+                            $$AutorizacionesCompartirTableReferences
+                                ._miembroIdTable(db),
+                        referencedColumn:
+                            $$AutorizacionesCompartirTableReferences
+                                ._miembroIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AutorizacionesCompartirTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FamiliaDatabase,
+      $AutorizacionesCompartirTable,
+      AutorizacionCompartir,
+      $$AutorizacionesCompartirTableFilterComposer,
+      $$AutorizacionesCompartirTableOrderingComposer,
+      $$AutorizacionesCompartirTableAnnotationComposer,
+      $$AutorizacionesCompartirTableCreateCompanionBuilder,
+      $$AutorizacionesCompartirTableUpdateCompanionBuilder,
+      (AutorizacionCompartir, $$AutorizacionesCompartirTableReferences),
+      AutorizacionCompartir,
+      PrefetchHooks Function({bool miembroId})
+    >;
 
 class $FamiliaDatabaseManager {
   final _$FamiliaDatabase _db;
@@ -3042,4 +4969,11 @@ class $FamiliaDatabaseManager {
       $$ContactosEmergenciaTableTableManager(_db, _db.contactosEmergencia);
   $$PerfilesBusquedaTableTableManager get perfilesBusqueda =>
       $$PerfilesBusquedaTableTableManager(_db, _db.perfilesBusqueda);
+  $$SolicitudesBusquedaTableTableManager get solicitudesBusqueda =>
+      $$SolicitudesBusquedaTableTableManager(_db, _db.solicitudesBusqueda);
+  $$AutorizacionesCompartirTableTableManager get autorizacionesCompartir =>
+      $$AutorizacionesCompartirTableTableManager(
+        _db,
+        _db.autorizacionesCompartir,
+      );
 }

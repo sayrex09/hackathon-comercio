@@ -9,6 +9,7 @@ import { pedirGPS, UBICACION_DEMO, type Ubicacion } from "@/lib/geo";
 import { alCambiar, apagarNearby, encenderNearby, esNativo, iniciarRedCercana } from "@/lib/red-cercana";
 import { contarPendientes, emergenciaActivaEn, recursosEmergencia, sincronizar, type Emergencia } from "@/lib/publicaciones";
 import type { Tipo } from "@/lib/tipos";
+import { borrarEmergenciaLocal, comoEmergencia, guardarEmergenciaLocal, leerEmergenciaLocal, type EmergenciaLocal } from "@/lib/sismo-local";
 
 export interface Perfil {
   id: string;
@@ -42,9 +43,13 @@ export interface AppState {
   pendientes: number;
   sincronizarAhora: () => Promise<void>;
   // emergencia
+  /** la del servidor (oficial) o, si no hay, la que la persona activó en este celular */
   emergencia: Emergencia | null;
   modoEmergencia: boolean;
   revisarEmergencia: () => Promise<void>;
+  /** el usuario confirmó una sacudida: modo emergencia local (sin servidor), 6 h */
+  activarEmergenciaLocal: () => Promise<void>;
+  terminarEmergenciaLocal: () => Promise<void>;
   // publicar
   publicarAbierto: boolean;
   /** cambia en cada apertura → remonta el formulario limpio */
@@ -79,7 +84,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const onlineRef = React.useRef(true);
   const [pendientes, setPendientes] = React.useState(0);
 
-  const [emergencia, setEmergencia] = React.useState<Emergencia | null>(null);
+  const [emergenciaServidor, setEmergencia] = React.useState<Emergencia | null>(null);
+  const [local, setLocal] = React.useState<EmergenciaLocal | null>(null);
+  const emergencia = React.useMemo<Emergencia | null>(() => emergenciaServidor ?? (local ? comoEmergencia(local) : null), [emergenciaServidor, local]);
 
   const [publicarAbierto, setPublicarAbierto] = React.useState(false);
   const [publicarVersion, setPublicarVersion] = React.useState(0);
@@ -310,6 +317,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [session, revisarEmergencia]);
 
+  // ---------------- emergencia local (la persona confirmó una sacudida en su celular)
+  React.useEffect(() => {
+    let vivo = true;
+    const cargar = () => leerEmergenciaLocal().then((e) => vivo && setLocal(e));
+    cargar();
+    const iv = setInterval(cargar, 60_000); // expira sola a las 6 h
+    return () => {
+      vivo = false;
+      clearInterval(iv);
+    };
+  }, []);
+  const activarEmergenciaLocal = React.useCallback(async () => {
+    setLocal(await guardarEmergenciaLocal(ubicacion));
+  }, [ubicacion]);
+  const terminarEmergenciaLocal = React.useCallback(async () => {
+    await borrarEmergenciaLocal();
+    setLocal(null);
+  }, []);
+
   // ---------------- publicar
   const abrirPublicar = React.useCallback((tipo?: Tipo) => {
     setTipoPre(tipo ?? null);
@@ -337,6 +363,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       emergencia,
       modoEmergencia: !!emergencia,
       revisarEmergencia,
+      activarEmergenciaLocal,
+      terminarEmergenciaLocal,
       publicarAbierto,
       publicarVersion,
       tipoPreseleccionado,
@@ -345,7 +373,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       version,
       bump,
     }),
-    [session, perfil, cargandoSesion, recargarPerfil, ubicacion, estadoUbicacion, actualizarUbicacion, fijarUbicacion, radio_m, setRadio, online, sinConexionDesde, pendientes, sincronizarAhora, emergencia, revisarEmergencia, publicarAbierto, publicarVersion, tipoPreseleccionado, abrirPublicar, cerrarPublicar, version, bump],
+    [session, perfil, cargandoSesion, recargarPerfil, ubicacion, estadoUbicacion, actualizarUbicacion, fijarUbicacion, radio_m, setRadio, online, sinConexionDesde, pendientes, sincronizarAhora, emergencia, revisarEmergencia, activarEmergenciaLocal, terminarEmergenciaLocal, publicarAbierto, publicarVersion, tipoPreseleccionado, abrirPublicar, cerrarPublicar, version, bump],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

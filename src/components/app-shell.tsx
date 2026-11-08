@@ -4,7 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/components/app-provider";
+import { DetectorSismo } from "@/components/detector-sismo";
 import { PublicarSheet } from "@/components/publicar-sheet";
+import { esEmergenciaLocal } from "@/lib/sismo-local";
 import { cn } from "@/lib/utils";
 import { Home, Map, Wrench, HeartHandshake, Siren, Plus, WifiOff, Wifi, CircleHelp, User, Loader2 } from "lucide-react";
 
@@ -55,6 +57,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             🚨 Emergencia activa: {app.emergencia.titulo} — toca para ver el tablero
           </Link>
         )}
+        {esEmergenciaLocal(app.emergencia) && (
+          <div className="flex items-center justify-between gap-2 bg-red-900 px-4 py-1 text-xs text-white">
+            <span>Activada por ti en este celular (sin confirmación oficial)</span>
+            <button type="button" onClick={() => void app.terminarEmergenciaLocal()} className="rounded border border-white/60 px-2 py-0.5 font-semibold">
+              Terminar
+            </button>
+          </div>
+        )}
       </header>
 
       {!app.online && (
@@ -69,6 +79,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <main className="mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-28">{children}</main>
+      <DetectorSismo />
 
       {/* FAB: toque 1 de "publicar en 3 toques" */}
       <button

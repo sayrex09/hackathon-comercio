@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useApp } from "@/components/app-provider";
+import { DetectorSismoPanel } from "@/components/detector-sismo";
 import { FamiliaSeccion } from "@/components/familia-seccion";
 import { VerificarCuenta } from "@/components/verificar-cuenta";
 import { PublicacionCard } from "@/components/publicacion-card";
@@ -97,6 +98,7 @@ export default function PerfilPage() {
       </section>
 
       <FamiliaSeccion />
+      <DetectorSismoPanel />
 
       <section className="rounded-2xl border bg-card p-4">
         <h2 className="mb-2 font-semibold">Mi zona</h2>

@@ -1,0 +1,22 @@
+# Ingesta de sismos reales (USGS + EMSC) → emergencias automáticas. Ver README, sección "Sismos".
+# Requiere los secretos SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY (la service_role key solo vive aquí, nunca en la app).
+name: sismos
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+concurrency: sismos
+jobs:
+  ingestar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sismos.mjs
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

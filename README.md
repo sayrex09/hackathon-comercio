@@ -130,6 +130,56 @@ Se accede desde **Perfil → Prueba de reconocimiento facial**.
 - **Límites:** los SOS recibidos por la red **no están firmados** (cualquiera podría fabricar uno); un SOS resuelto sigue circulando hasta que vence
   (48 h); Android puede detener Nearby con la app en segundo plano (falta un servicio en primer plano); solo Android (iOS no tiene Nearby Connections).
 
+## Sismos: emergencia automática (USGS + EMSC) y detector en el celular
+
+> **Esto NO es una alerta temprana.** Ninguna de las dos partes predice un sismo ni avisa antes de que ocurra. La primera registra un sismo real minutos después; la segunda detecta una sacudida que ya está pasando. (El *Android Earthquake Alerts System* de Google avisa con segundos de adelanto, pero es una función del sistema y no tiene SDK para apps.)
+
+### 1. Servidor: sismos reales → emergencia pública
+`scripts/sismos.mjs` consulta los catálogos públicos USGS y EMSC y crea/cierra emergencias automáticas (`origen='sismo_auto'`). Un sismo solo activa el modo emergencia si pasa **todos** estos filtros (`src/lib/sismos-fuentes.ts`):
+
+- es un terremoto (no explosión/cantera) dentro de la zona (Perú por defecto; `SISMOS_ZONA="latMin,latMax,lngMin,lngMax"`);
+- M ≥ 5,0 y profundidad ≤ 70 km, o M ≥ 6,0 a cualquier profundidad;
+- **confirmado**: revisado por un analista del USGS, **o** dos catálogos independientes coinciden (±2 min, ≤ 150 km, ±0,8 de magnitud). Un reporte automático aislado nunca activa nada (evita "sismos fantasma").
+
+Además: es idempotente, una réplica cercana no duplica la emergencia, una emergencia cerrada a mano no se reabre, se cierra sola a las 48 h o si el catálogo la retira, y **si un catálogo no responde no se cierra nada por ausencia**. Solo el servidor puede llamar `ingestar_sismo` (revocada a anon/authenticated; el script usa la `service_role` key, que nunca va en la app).
+
+```bash
+SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/sismos.mjs        # una pasada
+node scripts/sismos.mjs --dry                                              # solo muestra qué haría
+```
+Programarlo cada 5 min (cron del servidor, GitHub Actions, etc.). Pruebas: `node scripts/prueba-sismos.mjs` (34 casos, incluye el servidor local).
+
+Limitación: llega con minutos de retraso y necesita internet (justo lo que falla en un terremoto); por eso existe la parte 2.
+
+### 2. Celular: detector de sacudidas (siempre con confirmación) — también en segundo plano
+Con el acelerómetro, si el celular **apoyado y quieto** siente una sacudida fuerte de ≥ 3 s, aparece "¿Sentiste un sismo?". Solo si la persona confirma se activa el modo emergencia **en ese celular** (SOS, directorio, Nearby; 6 h o hasta "Terminar"). No crea nada en el servidor, así nadie puede disparar una emergencia pública falsa; si el servidor confirma un sismo real, ese manda. Sin respuesta en 45 s se descarta solo. Se prueba y se apaga desde **Perfil → Detector de sacudidas** (incluye un simulacro).
+
+Cómo limita los falsos positivos (`src/lib/detector-sismo.ts`): solo se arma con el celular en reposo ≥ 10 s; exige duración ≥ 3 s, que la gravedad no cambie de dirección (levantarlo o inclinarlo lo descarta), señal oscilante y no un impulso, ≥ 75 % de ventanas activas (un zumbido intermitente no cuenta) y se desarma al tocar la pantalla.
+
+**Segundo plano (solo app Android).** Un WebView se pausa al salir de la app, así que la vigilancia la hace un **servicio nativo en primer plano** (`android/.../SismoService.java`) que sigue leyendo el acelerómetro con la pantalla apagada o la app cerrada:
+
+| | Navegador / PWA | App Android (Capacitor) |
+|---|---|---|
+| App abierta | ✅ `DeviceMotion` | ✅ servicio nativo (aviso dentro de la app) |
+| Segundo plano / pantalla apagada | ❌ no es posible | ✅ servicio + notificación "¿Sentiste un sismo?" con botones **Sí / No** (visible en pantalla bloqueada) |
+| Tras reiniciar el teléfono | ❌ | ✅ se retoma (`SismoBootReceiver`) si estaba activado |
+| iPhone | ❌ (no se puede vigilar en segundo plano) | — |
+
+- Corre **el mismo detector**: `DetectorSacudidas.java` es un port exacto de `detector-sismo.ts`. `node scripts/prueba-detector-java.mjs` (con `JAVA_HOME` apuntando a un JDK) lo verifica contra la versión TypeScript: 38 escenarios, 185 000 muestras, **0 diferencias**.
+- **Batería:** usa el acelerómetro *wake-up* con lotes de 1 s, de modo que el procesador duerme entre lotes. Solo si el teléfono no lo tiene cae a un `WakeLock` parcial (consume más). Mientras vigila hay una notificación fija con botón "Desactivar".
+- Con la pantalla encendida y la app fuera de primer plano no se arma (no se pueden ver los toques en otras apps); en la app, tocar la pantalla desarma 10 s.
+- Android 13+: pide el permiso de **notificaciones** (sin él no puede preguntar en segundo plano; el panel lo avisa). Android 14+: servicio tipo `specialUse`. Hay un botón "Ajustes de batería" porque algunos fabricantes (Xiaomi, Huawei, Samsung, Oppo…) matan los servicios para ahorrar energía.
+- Si la persona toca **"Sí"** en la notificación, la app abre y activa el modo emergencia local sin volver a preguntar; si toca el cuerpo de la notificación, muestra la pregunta; **"No"** la cierra.
+
+**Qué está probado y qué no**
+- ✅ Lógica del detector (`node scripts/prueba-detector.mjs`, 25 casos con señales **sintéticas**: sismos de 0,5–4 m/s² y 0,8–12 Hz detectados; golpes, vibrador, caminar, vehículo, mano, levantar o deslizar el celular → no; 150 h simuladas de reposo con 0 falsos).
+- ✅ Equivalencia Java ↔ TypeScript (ver arriba) y flujo web de extremo a extremo en navegador.
+- ✅ La parte web del modo nativo con el *bridge* real de Capacitor y un plugin simulado (eventos del servicio, botones de la notificación, permiso de notificaciones, interruptor).
+- ✅ El APK compila con el servicio, el receptor de arranque, los permisos y el tipo de servicio en el manifest.
+- ❌ **No probado en un celular real**: el servicio, las lecturas reales del acelerómetro, la notificación en pantalla bloqueada, el consumo de batería, el arranque tras reiniciar ni el comportamiento en cada fabricante. Para probar: instalar el APK, activar el detector, bloquear el teléfono apoyado en una mesa 15 s y sacudir la mesa de forma sostenida unos segundos.
+- ❌ No calibrado con sismos reales: una vibración sostenida sobre una mesa (p. ej. una alarma con vibración continua) aún puede mostrar la pregunta, y por eso nunca se activa nada sin confirmar. Las sacudidas débiles (intensidad baja) se ignoran a propósito.
+- ❌ En iPhone no hay vigilancia en segundo plano ni se probó el permiso de movimiento.
+
 ## Estructura
 
 ```

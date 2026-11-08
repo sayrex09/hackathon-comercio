@@ -13,6 +13,7 @@ import '../features/community/presentation/publicar_screen.dart';
 import '../features/community/presentation/publicar_tipo_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
 import '../features/emergencia/presentation/control_nearby.dart';
+import '../features/emergencia/presentation/sos_recibido_screen.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
@@ -134,6 +135,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/cola', builder: (_, _) => const ColaScreen()),
       GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
+      GoRoute(
+        path: '/cerca/recibido/:id',
+        builder: (_, s) => SosRecibidoScreen(id: s.pathParameters['id']!),
+      ),
       GoRoute(path: '/moderacion', builder: (_, _) => const ModeracionScreen()),
       GoRoute(
         path: '/moderacion/declarar',

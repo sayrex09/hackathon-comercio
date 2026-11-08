@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0, 1, 2 y 3 hechas. Siguiente: Etapa 4 (red cercana). |
+| **Estado** | En curso: etapas 0 a 4 hechas. Siguiente: Etapa 5 (Servicios y Favores). |
 
 ## Estado de avance
 
@@ -17,8 +17,8 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 1 | Primer uso, cuenta y ubicación | ✅ Hecha | `d6e92bb` |
 | 2 | Inicio según modo y rol | ✅ Hecha | `1524e6b` |
 | 3 | Moderación | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108040000_resumen_emergencia` |
-| 4 | Red cercana | ⏭ Siguiente | Se hace la UI; la prueba entre dos teléfonos físicos queda pendiente |
-| 5 | Servicios y Favores | Pendiente | D3 decidida |
+| 4 | Red cercana | ✅ Hecha, sin prueba física | Falta probar Nearby entre dos teléfonos físicos |
+| 5 | Servicios y Favores | ⏭ Siguiente | D3 decidida |
 | 6 | Publicar con plantillas | Pendiente | D3 decidida |
 | 7 | SOS | Pendiente | D1 y D4 decididas |
 | 8A | Mi familia sin rostro | Pendiente | D5 decidida |
@@ -349,12 +349,14 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Resuelto:** los contadores no están en la caché, así que se añadió el RPC `resumen_emergencia` (`20261108040000`), con rollback y pgTAP. Solo cuenta los reportes con `emergencia_id`: un SOS enviado antes de que el teléfono supiera de la emergencia no aparece en los totales.
 
-### Etapa 4 · Flujo 4: red cercana (M) · ⏭ Siguiente
+### Etapa 4 · Flujo 4: red cercana (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/emergencia/presentation/{emparejar,sos_recibido}_screen.dart` |
 | Modificar | `features/emergencia/presentation/{cerca_screen,control_nearby}.dart`, `lib/app/router.dart`, `test/ui/nearby_ui_test.dart` |
+
+**Diferencias con Figma:** el código se muestra según el estado, sin ruta propia, porque la petición puede llegar de otro celular en cualquier momento. Se muestra el alias aleatorio en lugar de un nombre (Nearby nunca lo envía). No hay botón «Voy» en el SOS recibido, porque sin servidor no se puede responder. Se conserva el aviso de prototipo hasta hacer la prueba física.
 
 **Riesgo:** Nearby no se ha probado entre dos teléfonos físicos. El defecto de `hola` antes de `conectado` ya está corregido en código (`0791980`), pero solo se verificó con un transporte falso; la prueba real se describe en `docs/ayni-2.0/prueba-fisica-nearby.md`. Aplica D6.
 

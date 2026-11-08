@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme.dart';
 import '../../../core/modos/modo_app.dart';
 import '../../../core/modos/modos_providers.dart';
 import '../../../core/nearby/activacion_nearby.dart';
@@ -84,96 +83,14 @@ Future<void> activarNearbyDesdeUi(BuildContext context, WidgetRef ref) async {
   }
 }
 
-/// (icono, texto, color) de cada fase. Siempre hay texto: el color nunca
-/// es la única señal.
-(IconData, String, Color) aspectoFase(EstadoNearby e) => switch (e.fase) {
-  FaseNearby.desactivado => (
-    Icons.portable_wifi_off,
-    'Nearby desactivado',
-    Colors.grey.shade700,
-  ),
-  FaseNearby.buscando => (
-    Icons.wifi_tethering,
-    'Nearby: buscando teléfonos…',
-    Colors.blue.shade800,
-  ),
-  FaseNearby.conectado => (
-    Icons.link,
-    'Nearby: conectado a ${e.conectados} '
-        '${e.conectados == 1 ? 'teléfono' : 'teléfonos'}',
-    AyniColors.verde,
-  ),
-  FaseNearby.transmitiendo => (
-    Icons.cell_tower,
-    'Nearby: transmitiendo SOS…',
-    Colors.deepOrange.shade800,
-  ),
-};
-
-/// Estado + interruptor manual de Nearby. Va en la banda del shell y en
-/// «Teléfonos cercanos».
-class ControlNearby extends ConsumerWidget {
-  const ControlNearby({this.oscuro = false, super.key});
-
-  /// Sobre fondo oscuro/rojo (bandas del shell).
-  final bool oscuro;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final e = ref.watch(estadoNearbyProvider).value ?? const EstadoNearby();
-    final directa = ref.watch(reconexionDirectaProvider).value ?? false;
-    final (icono, texto, color) = aspectoFase(e);
-    final fg = oscuro ? Colors.white : color;
-    return Row(
-      key: Key('nearby-fase-${e.fase.name}'),
-      children: [
-        Icon(icono, color: fg, semanticLabel: ''),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            texto,
-            key: const Key('nearby-fase-texto'),
-            style: TextStyle(
-              color: fg,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-        ),
-        if (e.activo)
-          OutlinedButton(
-            key: const Key('nearby-apagar'),
-            style: oscuro
-                ? OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white),
-                  )
-                : null,
-            onPressed: () => ref.read(activacionNearbyProvider).desactivar(),
-            child: const Text('Apagar'),
-          )
-        else
-          FilledButton(
-            key: const Key('nearby-encender'),
-            style: oscuro
-                ? FilledButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.black,
-                  )
-                : null,
-            onPressed: () => activarNearbyDesdeUi(context, ref),
-            // «Reconectar» cuando es un toque; «Activar» si hará preguntas.
-            child: Text(directa ? 'Reconectar' : 'Activar'),
-          ),
-      ],
-    );
-  }
-}
-
 /// Banda de estado sin internet o en emergencia, o con la red cercana
 /// encendida. En modo normal y con la red apagada no ocupa espacio.
 class BandaNearby extends ConsumerWidget {
-  const BandaNearby({super.key});
+  const BandaNearby({this.enCerca = false, super.key});
+
+  /// En la propia pantalla de la red: sin acción ni enlace, porque ya los
+  /// ofrece su pie.
+  final bool enCerca;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -203,12 +120,16 @@ class BandaNearby extends ConsumerWidget {
       texto,
       key: const Key('banda-nearby'),
       tono: tono,
-      textoAccion: e.activo ? 'Apagar' : 'Encender',
-      claveAccion: Key(e.activo ? 'nearby-apagar' : 'nearby-encender'),
-      alAccionar: e.activo
+      textoAccion: enCerca ? null : (e.activo ? 'Apagar' : 'Encender'),
+      claveAccion: enCerca
+          ? null
+          : Key(e.activo ? 'nearby-apagar' : 'nearby-encender'),
+      alAccionar: enCerca
+          ? null
+          : e.activo
           ? () => ref.read(activacionNearbyProvider).desactivar()
           : () => activarNearbyDesdeUi(context, ref),
-      alTocar: () => context.push('/cerca'),
+      alTocar: enCerca ? null : () => context.push('/cerca'),
     );
   }
 }

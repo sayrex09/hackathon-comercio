@@ -240,6 +240,7 @@ void main() {
         '/bienvenida',
         '/sos',
         '/cerca',
+        '/cerca/recibido/abc',
         '/p/abc',
         '/publicar/nuevo?tipo=emergencia_reporte',
       ]) {

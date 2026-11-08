@@ -71,6 +71,7 @@ bool _permitidaSinConsentimiento(Uri destino) {
   final tipo = destino.queryParameters['tipo'] ?? '';
   return rutas.contains(destino.path) ||
       destino.path.startsWith('/p/') ||
+      destino.path.startsWith('/cerca/') ||
       (destino.path == '/publicar/nuevo' && tipo.startsWith('emergencia_'));
 }
 

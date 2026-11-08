@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/ingreso_screen.dart';
 import '../features/auth/presentation/perfil_screen.dart';
+import '../features/auth/presentation/verificar_cuenta_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/lista_publicaciones_screen.dart';
@@ -13,6 +15,11 @@ import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
+import '../features/onboarding/application/onboarding_providers.dart';
+import '../features/onboarding/presentation/bienvenida_screen.dart';
+import '../features/onboarding/presentation/consentimiento_screen.dart';
+import '../features/onboarding/presentation/permiso_ubicacion_screen.dart';
+import '../features/onboarding/presentation/tutorial_screen.dart';
 import '../shared/widgets/ayni_ui.dart';
 import 'bandas_estado.dart';
 import 'shell.dart';
@@ -20,7 +27,29 @@ import 'shell.dart';
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
+    redirect: (_, s) => redirigirPrimerUso(
+      aceptado: ref.read(consentimientoProvider.notifier).vigente,
+      destino: s.uri,
+    ),
     routes: [
+      GoRoute(path: '/bienvenida', builder: (_, _) => const BienvenidaScreen()),
+      GoRoute(path: '/tutorial', builder: (_, _) => const TutorialScreen()),
+      GoRoute(
+        path: '/consentimiento',
+        builder: (_, _) => const ConsentimientoScreen(),
+      ),
+      GoRoute(
+        path: '/permiso-ubicacion',
+        builder: (_, _) => const PermisoUbicacionScreen(),
+      ),
+      GoRoute(
+        path: '/cuenta/verificar',
+        builder: (_, _) => const VerificarCuentaScreen(),
+      ),
+      GoRoute(
+        path: '/cuenta/ingresar',
+        builder: (_, _) => const IngresoScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AyniShell(shell: shell),
         branches: [

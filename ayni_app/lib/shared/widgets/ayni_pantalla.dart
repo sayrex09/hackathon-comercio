@@ -18,6 +18,7 @@ class AyniPantalla extends StatelessWidget {
     this.separacion = AyniEspacio.e16,
     this.centrado = false,
     this.alVolver,
+    this.saludo,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class AyniPantalla extends StatelessWidget {
   /// Centra [hijos] en vertical; siguen haciendo scroll si no caben.
   final bool centrado;
   final VoidCallback? alVolver;
+
+  /// Con valor, el encabezado muestra este título en lugar de Volver.
+  final String? saludo;
 
   Widget _contenido() => LayoutBuilder(
     builder: (_, c) => SingleChildScrollView(
@@ -64,13 +68,16 @@ class AyniPantalla extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ?banda,
-          AyniEncabezado.interior(lectura: lectura, alVolver: alVolver),
+          if (saludo case final s?)
+            AyniEncabezado.inicio(saludo: s, lectura: lectura)
+          else
+            AyniEncabezado.interior(lectura: lectura, alVolver: alVolver),
           Expanded(child: cuerpo ?? _contenido()),
           if (pie.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AyniEspacio.e16,
-                AyniEspacio.e8,
+                0,
                 AyniEspacio.e16,
                 AyniEspacio.e24,
               ),

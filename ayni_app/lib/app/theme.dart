@@ -73,6 +73,7 @@ abstract final class AyniTheme {
     );
     OutlineInputBorder borde(Color color, {double ancho = 1}) =>
         OutlineInputBorder(
+          gapPadding: 0,
           borderRadius: BorderRadius.circular(AyniRadio.r16),
           borderSide: BorderSide(color: color, width: ancho),
         );
@@ -110,6 +111,8 @@ abstract final class AyniTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          disabledBackgroundColor: AyniColor.neutroSuave,
+          disabledForegroundColor: AyniColor.textoSec,
           minimumSize: altoBoton,
           padding: relleno,
           shape: forma,
@@ -161,7 +164,11 @@ abstract final class AyniTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AyniColor.superficie,
-        contentPadding: const EdgeInsets.all(AyniEspacio.e16),
+        // 17 + 26 de línea + 17: la caja mide 60, como en Figma.
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AyniEspacio.e16,
+          vertical: 17,
+        ),
         border: borde(AyniColor.separador),
         enabledBorder: borde(AyniColor.separador),
         focusedBorder: borde(AyniColor.primario, ancho: 2),

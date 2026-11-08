@@ -9,12 +9,16 @@ class AyniProtagonista extends StatelessWidget {
     required this.icono,
     required this.titulo,
     this.texto,
+    this.nota,
     super.key,
   });
 
   final Icono icono;
   final String titulo;
   final String? texto;
+
+  /// Aclaración en letra secundaria, debajo de [texto].
+  final String? nota;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -41,6 +45,12 @@ class AyniProtagonista extends StatelessWidget {
           texto!,
           textAlign: TextAlign.center,
           style: AyniTexto.cuerpo.copyWith(color: AyniColor.textoSec),
+        ),
+      if (nota != null)
+        Text(
+          nota!,
+          textAlign: TextAlign.center,
+          style: AyniTexto.secundario.copyWith(color: AyniColor.textoSec),
         ),
     ],
   );

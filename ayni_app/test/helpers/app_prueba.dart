@@ -10,10 +10,12 @@ import 'package:ayni_app/core/accesibilidad/voz_y_enlaces.dart';
 import 'package:ayni_app/features/familia/application/familia_providers.dart';
 import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
+import 'package:ayni_app/features/onboarding/application/onboarding_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_comunidad_falsa.dart';
 import 'fake_auth_repository.dart';
@@ -30,6 +32,7 @@ class AppPrueba {
     String rol = 'vecino',
     bool fallarAuth = false,
     GpsFalso? gps,
+    this.primerUso = false,
   }) : auth = FakeAuthRepository(fallarAlCrear: fallarAuth, rol: rol),
        srv = ServidorFalso(usuario: null),
        api = ApiComunidadFalsa()..moderador = rol == 'moderador',
@@ -40,6 +43,10 @@ class AppPrueba {
     api.arriba = hayRed;
     srv.arriba = hayRed;
   }
+
+  /// Falso (lo normal en las pruebas): el consentimiento ya está aceptado.
+  final bool primerUso;
+  late final SharedPreferences preferencias;
 
   final FakeAuthRepository auth;
   final ServidorFalso srv;
@@ -65,9 +72,19 @@ class AppPrueba {
   }
 
   Future<void> arrancar(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(
+      primerUso
+          ? const {}
+          : const {
+              claveVersionConsentimiento: versionConsentimiento,
+              claveFechaConsentimiento: '2026-11-08T00:00:00.000Z',
+            },
+    );
+    preferencias = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          preferenciasProvider.overrideWithValue(preferencias),
           authRepositoryProvider.overrideWithValue(auth),
           ayniDatabaseProvider.overrideWithValue(db),
           apiRemotaProvider.overrideWithValue(srv),
@@ -110,6 +127,7 @@ void testApp(
   String rol = 'vecino',
   bool fallarAuth = false,
   GpsFalso Function()? gps,
+  bool primerUso = false,
 }) => testWidgets(timeout: const Timeout(Duration(seconds: 45)), nombre, (
   tester,
 ) async {
@@ -118,6 +136,7 @@ void testApp(
     rol: rol,
     fallarAuth: fallarAuth,
     gps: gps?.call(),
+    primerUso: primerUso,
   );
   await app.arrancar(tester);
   try {

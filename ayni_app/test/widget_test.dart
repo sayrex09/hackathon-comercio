@@ -106,7 +106,7 @@ void main() {
     for (final (pestana, clave) in [
       ('Mapa', 'mapa-conteo'),
       ('Publicar', 'publicar-tipo-servicio'),
-      ('Perfil', 'verificar-nombre'),
+      ('Perfil', 'ir-verificar'),
       ('Servicios', 'publicar-servicios'),
       ('Favores', 'publicar-favores'),
       ('SOS', 'boton-sos'),
@@ -127,8 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
 
-    await ver(tester, find.byKey(const Key('verificar-nombre')));
-    await tester.enterText(find.byKey(const Key('verificar-nombre')), 'Rosa');
+    await tocar(tester, find.byKey(const Key('ir-verificar')));
     await tester.enterText(
       find.byKey(const Key('verificar-correo')),
       'rosa@ejemplo.pe',
@@ -141,17 +140,16 @@ void main() {
 
     expect(app.auth.sesionActual!.usuarioId, idAnonimo);
     expect(find.text('Vecino · verificado'), findsOneWidget);
-    expect(find.text('Rosa'), findsOneWidget);
   });
 
   testApp('clave corta se rechaza sin llamar al servidor', (tester, app) async {
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('ingresar-correo')));
+    await tocar(tester, find.byKey(const Key('ir-ingresar')));
     await tester.enterText(find.byKey(const Key('ingresar-correo')), 'a@b.pe');
     await tester.enterText(find.byKey(const Key('ingresar-clave')), '123');
     await tocar(tester, find.byKey(const Key('ingresar-enviar')));
-    expect(find.textContaining('8+ caracteres'), findsOneWidget);
+    expect(find.text('Mínimo 8 letras o números.'), findsOneWidget);
     expect(app.auth.sesionActual!.anonima, isTrue);
   });
 
@@ -162,7 +160,7 @@ void main() {
     final idAnonimo = app.auth.sesionActual!.usuarioId;
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('verificar-correo')));
+    await tocar(tester, find.byKey(const Key('ir-verificar')));
     await tester.enterText(find.byKey(const Key('verificar-correo')), 'x@y.pe');
     await tester.enterText(
       find.byKey(const Key('verificar-clave')),

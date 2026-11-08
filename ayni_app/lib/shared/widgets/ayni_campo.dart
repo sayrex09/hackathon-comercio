@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../app/tokens.dart';
 
-/// V4 · Campo: etiqueta arriba, caja de radio 16 y ayuda o error debajo.
+/// V4 · Campo: etiqueta arriba, caja de radio 16 y ayuda o error debajo,
+/// alineados con el borde de la caja.
 class AyniCampo extends StatelessWidget {
   const AyniCampo({
     required this.etiqueta,
@@ -10,7 +11,6 @@ class AyniCampo extends StatelessWidget {
     this.pista,
     this.ayuda,
     this.error,
-    this.validador,
     this.alCambiar,
     this.teclado,
     this.oculto = false,
@@ -23,9 +23,8 @@ class AyniCampo extends StatelessWidget {
   final String? pista;
   final String? ayuda;
 
-  /// Error ya conocido (p. ej. devuelto por el servidor). Pinta el borde.
+  /// Con valor, pinta el borde en rojo y sustituye a [ayuda].
   final String? error;
-  final FormFieldValidator<String>? validador;
   final ValueChanged<String>? alCambiar;
   final TextInputType? teclado;
   final bool oculto;
@@ -34,29 +33,40 @@ class AyniCampo extends StatelessWidget {
   final Key? claveCampo;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(
-        etiqueta,
-        style: AyniTexto.cuerpoFuerte.copyWith(color: AyniColor.texto),
-      ),
-      const SizedBox(height: AyniEspacio.e8),
-      TextFormField(
-        key: claveCampo,
-        controller: controlador,
-        validator: validador,
-        onChanged: alCambiar,
-        keyboardType: teclado,
-        obscureText: oculto,
-        style: AyniTexto.cuerpo.copyWith(color: AyniColor.texto),
-        decoration: InputDecoration(
-          hintText: pista,
-          helperText: ayuda,
-          errorText: error,
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context).inputDecorationTheme;
+    final debajo = error ?? ayuda;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: AyniEspacio.e8,
+      children: [
+        Text(
+          etiqueta,
+          style: AyniTexto.cuerpoFuerte.copyWith(color: AyniColor.texto),
         ),
-      ),
-    ],
-  );
+        TextField(
+          key: claveCampo,
+          controller: controlador,
+          onChanged: alCambiar,
+          keyboardType: teclado,
+          obscureText: oculto,
+          autocorrect: !oculto && teclado != TextInputType.emailAddress,
+          style: AyniTexto.cuerpo.copyWith(color: AyniColor.texto),
+          decoration: InputDecoration(
+            hintText: pista,
+            enabledBorder: error == null ? null : tema.errorBorder,
+            focusedBorder: error == null ? null : tema.focusedErrorBorder,
+          ),
+        ),
+        if (debajo != null)
+          Text(
+            debajo,
+            style: AyniTexto.secundario.copyWith(
+              color: error == null ? AyniColor.textoSec : AyniColor.emergencia,
+            ),
+          ),
+      ],
+    );
+  }
 }

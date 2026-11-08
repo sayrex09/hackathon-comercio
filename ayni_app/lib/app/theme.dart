@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Colores tomados de la PWA (`manifest.ts` theme_color y app-shell).
+import 'tokens.dart';
+
+/// Alias de los colores anteriores, mientras se migran las pantallas al
+/// Rediseño v4. Código nuevo: usar [AyniColor].
 abstract final class AyniColors {
-  /// emerald-700: con texto blanco da 5,5:1 (WCAG AA). El emerald-600 de la
-  /// PWA daba 3,8:1 y no llegaba al 4,5:1 exigido para texto normal.
-  static const verde = Color(0xFF047857);
-  static const rojo = Color(0xFFDC2626); // red-600 (4,8:1 con blanco)
-  static const rojoOscuro = Color(0xFFB91C1C); // red-700, banda de emergencia
+  static const verde = AyniColor.primario;
+  static const rojo = AyniColor.emergencia;
+  static const rojoOscuro = AyniColor.emergencia;
 }
 
 /// Tamaños mínimos de accesibilidad (RNF-02, pensado en adultos mayores).
@@ -21,55 +22,193 @@ abstract final class AyniA11y {
   static const toqueMinimo = 48.0;
 }
 
-/// Dos temas independientes del estado de red: la pérdida de conexión
-/// nunca activa el rojo (ver docs/ayni-2.0/01-auditoria-y-matriz.md §7).
+/// Tema único del Rediseño v4. La emergencia ya no tiñe toda la app: el rojo
+/// aparece solo en los elementos que la comunican.
 abstract final class AyniTheme {
-  static final normal = _build(AyniColors.verde);
-  static final emergencia = _build(AyniColors.rojo);
+  static final normal = _build();
 
-  static ThemeData _build(Color seed) {
-    final base = ThemeData(
+  static ThemeData _build() {
+    final esquema = ColorScheme.fromSeed(seedColor: AyniColor.primario)
+        .copyWith(
+          primary: AyniColor.primario,
+          onPrimary: AyniColor.sobreColor,
+          primaryContainer: AyniColor.primarioSuave,
+          onPrimaryContainer: AyniColor.primario,
+          secondary: AyniColor.primario,
+          onSecondary: AyniColor.sobreColor,
+          secondaryContainer: AyniColor.primarioSuave,
+          onSecondaryContainer: AyniColor.primario,
+          surface: AyniColor.superficie,
+          onSurface: AyniColor.texto,
+          onSurfaceVariant: AyniColor.textoSec,
+          surfaceTint: Colors.transparent,
+          outline: AyniColor.separador,
+          outlineVariant: AyniColor.separador,
+          error: AyniColor.emergencia,
+          onError: AyniColor.sobreColor,
+          errorContainer: AyniColor.emergenciaSuave,
+          onErrorContainer: AyniColor.emergencia,
+        );
+
+    final textos = const TextTheme(
+      displayLarge: AyniTexto.protagonista,
+      headlineLarge: AyniTexto.titulo,
+      headlineMedium: AyniTexto.titulo,
+      headlineSmall: AyniTexto.titulo,
+      titleLarge: AyniTexto.seccion,
+      titleMedium: AyniTexto.cuerpoFuerte,
+      titleSmall: AyniTexto.cuerpoFuerte,
+      bodyLarge: AyniTexto.cuerpo,
+      bodyMedium: AyniTexto.cuerpo,
+      bodySmall: AyniTexto.secundario,
+      labelLarge: AyniTexto.cuerpoFuerte,
+      labelMedium: AyniTexto.secundarioFuerte,
+      labelSmall: AyniTexto.secundario,
+    ).apply(bodyColor: AyniColor.texto, displayColor: AyniColor.texto);
+
+    const altoBoton = Size(AyniA11y.toqueMinimo, 56);
+    const relleno = EdgeInsets.symmetric(horizontal: AyniEspacio.e24);
+    final forma = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AyniRadio.r16),
+    );
+    OutlineInputBorder borde(Color color, {double ancho = 1}) =>
+        OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AyniRadio.r16),
+          borderSide: BorderSide(color: color, width: ancho),
+        );
+
+    return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: seed, primary: seed),
+      colorScheme: esquema,
+      fontFamily: AyniTexto.fuente,
+      textTheme: textos,
+      scaffoldBackgroundColor: AyniColor.fondo,
+      canvasColor: AyniColor.fondo,
       // Áreas táctiles de 48 aunque el dibujo del control sea menor.
       materialTapTargetSize: MaterialTapTargetSize.padded,
       visualDensity: VisualDensity.standard,
-    );
-    final t = base.textTheme;
-    TextStyle? tam(TextStyle? s, double size) => s?.copyWith(fontSize: size);
-    const minimo = Size(AyniA11y.toqueMinimo, AyniA11y.toqueMinimo);
-    const texto = TextStyle(fontSize: AyniA11y.letraBase);
-    return base.copyWith(
-      textTheme: t.copyWith(
-        bodyLarge: tam(t.bodyLarge, AyniA11y.letraBase),
-        bodyMedium: tam(t.bodyMedium, AyniA11y.letraBase),
-        bodySmall: tam(t.bodySmall, AyniA11y.letraMinima),
-        titleLarge: tam(t.titleLarge, 24),
-        titleMedium: tam(t.titleMedium, 20),
-        titleSmall: tam(t.titleSmall, AyniA11y.letraBase),
-        labelLarge: tam(t.labelLarge, AyniA11y.letraBase),
-        labelMedium: tam(t.labelMedium, AyniA11y.letraMinima),
-        labelSmall: tam(t.labelSmall, AyniA11y.letraMinima),
+      appBarTheme: AppBarTheme(
+        backgroundColor: AyniColor.fondo,
+        foregroundColor: AyniColor.texto,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        titleTextStyle: AyniTexto.seccion.copyWith(color: AyniColor.texto),
+      ),
+      cardTheme: CardThemeData(
+        color: AyniColor.superficie,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AyniRadio.r20),
+        ),
+      ),
+      dividerTheme: const DividerThemeData(
+        color: AyniColor.separador,
+        thickness: 1,
+        space: 1,
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: minimo, textStyle: texto),
+        style: FilledButton.styleFrom(
+          minimumSize: altoBoton,
+          padding: relleno,
+          shape: forma,
+          textStyle: AyniTexto.cuerpoFuerte,
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(minimumSize: minimo, textStyle: texto),
+        style: OutlinedButton.styleFrom(
+          minimumSize: altoBoton,
+          padding: relleno,
+          shape: forma,
+          foregroundColor: AyniColor.texto,
+          backgroundColor: AyniColor.superficie,
+          side: const BorderSide(color: AyniColor.separador),
+          textStyle: AyniTexto.cuerpoFuerte,
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(minimumSize: minimo, textStyle: texto),
+        style: TextButton.styleFrom(
+          minimumSize: const Size(AyniA11y.toqueMinimo, AyniA11y.toqueMinimo),
+          foregroundColor: AyniColor.primario,
+          textStyle: AyniTexto.cuerpoFuerte,
+        ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(minimumSize: minimo, textStyle: texto),
+        style: ElevatedButton.styleFrom(
+          minimumSize: altoBoton,
+          padding: relleno,
+          shape: forma,
+          elevation: 0,
+          textStyle: AyniTexto.cuerpoFuerte,
+        ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: minimo),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(AyniA11y.toqueMinimo, AyniA11y.toqueMinimo),
+        ),
       ),
       listTileTheme: const ListTileThemeData(minTileHeight: 56),
+      chipTheme: ChipThemeData(
+        backgroundColor: AyniColor.superficie,
+        selectedColor: AyniColor.primarioSuave,
+        side: const BorderSide(color: AyniColor.separador),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AyniRadio.r16),
+        ),
+        labelStyle: AyniTexto.secundario.copyWith(color: AyniColor.texto),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: AyniColor.superficie,
+        contentPadding: const EdgeInsets.all(AyniEspacio.e16),
+        border: borde(AyniColor.separador),
+        enabledBorder: borde(AyniColor.separador),
+        focusedBorder: borde(AyniColor.primario, ancho: 2),
+        errorBorder: borde(AyniColor.emergencia, ancho: 2),
+        focusedErrorBorder: borde(AyniColor.emergencia, ancho: 2),
+        hintStyle: AyniTexto.cuerpo.copyWith(color: AyniColor.textoSec),
+        helperStyle: AyniTexto.secundario.copyWith(color: AyniColor.textoSec),
+        helperMaxLines: 3,
+        errorStyle: AyniTexto.secundario.copyWith(color: AyniColor.emergencia),
+        errorMaxLines: 3,
+      ),
       navigationBarTheme: NavigationBarThemeData(
-        labelTextStyle: WidgetStatePropertyAll(
-          tam(t.labelMedium, AyniA11y.letraMinima),
+        height: 83,
+        elevation: 0,
+        backgroundColor: AyniColor.superficie,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AyniColor.primarioSuave,
+        indicatorShape: const StadiumBorder(),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (e) => e.contains(WidgetState.selected)
+              ? AyniTexto.secundarioFuerte.copyWith(color: AyniColor.primario)
+              : AyniTexto.secundario.copyWith(color: AyniColor.textoSec),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (e) => IconThemeData(
+            size: 24,
+            color: e.contains(WidgetState.selected)
+                ? AyniColor.primario
+                : AyniColor.textoSec,
+          ),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AyniColor.superficie,
+        surfaceTintColor: Colors.transparent,
+        modalBarrierColor: AyniColor.texto.withValues(alpha: 0.5),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AyniRadio.r20),
+          ),
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AyniColor.superficie,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AyniRadio.r20),
         ),
       ),
     );

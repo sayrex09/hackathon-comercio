@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme.dart';
+import '../../../app/tokens.dart';
 import '../../../core/sync/sync_providers.dart';
+import '../../../shared/widgets/ayni_ui.dart';
 import '../../auth/application/auth_providers.dart';
 import 'estado_sync_card.dart';
 import 'widgets.dart';
@@ -24,8 +25,46 @@ class InicioScreen extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () => ref.read(syncEngineProvider).sincronizar(forzar: true),
       child: ListView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(
+          AyniEspacio.e16,
+          0,
+          AyniEspacio.e16,
+          AyniEspacio.e16,
+        ),
         children: [
+          AyniMosaicoSos(
+            key: Key(emergencia ? 'acceso-sos' : 'ir-sos'),
+            titulo: emergencia ? 'Pedir ayuda (SOS)' : 'Emergencia (SOS)',
+            detalle: 'Pide ayuda a tus vecinos',
+            alTocar: () => context.push('/sos'),
+          ),
+          const SizedBox(height: AyniEspacio.e24),
+          AyniLista(
+            hijos: [
+              AyniFila(
+                key: const Key('ir-servicios'),
+                icono: Icono.wrench,
+                titulo: 'Servicios',
+                detalle: 'Vecinos que ofrecen su oficio',
+                alTocar: () => context.push('/servicios'),
+              ),
+              AyniFila(
+                key: const Key('ir-favores'),
+                icono: Icono.heart,
+                titulo: 'Favores',
+                detalle: 'Pide u ofrece una mano',
+                alTocar: () => context.push('/favores'),
+              ),
+              AyniFila(
+                key: const Key('ir-familia'),
+                icono: Icono.users,
+                titulo: 'Mi familia',
+                detalle: 'Los tuyos, en este teléfono',
+                alTocar: () => context.push('/familia'),
+              ),
+            ],
+          ),
+          const SizedBox(height: AyniEspacio.e24),
           Card(
             child: ListTile(
               key: const Key('estado-sesion'),
@@ -60,20 +99,6 @@ class InicioScreen extends ConsumerWidget {
                   : null,
             ),
           ),
-          if (emergencia)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: FilledButton.icon(
-                key: const Key('acceso-sos'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AyniColors.rojo,
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: () => context.go('/sos'),
-                icon: const Icon(Icons.sos),
-                label: const Text('Ir a SOS y recursos'),
-              ),
-            ),
           const SizedBox(height: 8),
           const EstadoSyncCard(),
           const SizedBox(height: 8),

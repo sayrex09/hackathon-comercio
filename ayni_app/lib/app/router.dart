@@ -7,11 +7,14 @@ import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/lista_publicaciones_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
 import '../features/community/presentation/publicar_screen.dart';
+import '../features/community/presentation/publicar_tipo_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
+import '../shared/widgets/ayni_ui.dart';
+import 'bandas_estado.dart';
 import 'shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -34,37 +37,52 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/servicios',
-                builder: (_, _) => const ListaPublicacionesScreen(
-                  grupo: 'servicios',
-                  titulo: 'Servicios',
-                ),
+                path: '/publicar',
+                builder: (_, _) => const PublicarTipoScreen(),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/favores',
-                builder: (_, _) => const ListaPublicacionesScreen(
-                  grupo: 'favores',
-                  titulo: 'Cadena de Favores',
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/sos', builder: (_, _) => const SosScreen()),
+              GoRoute(path: '/perfil', builder: (_, _) => const PerfilScreen()),
             ],
           ),
         ],
       ),
-      GoRoute(path: '/perfil', builder: (_, _) => const PerfilScreen()),
       GoRoute(
-        path: '/publicar',
+        path: '/publicar/nuevo',
         builder: (_, s) => PublicarScreen(
           tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
+        ),
+      ),
+      GoRoute(
+        path: '/servicios',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Servicios de tus vecinos.',
+          banda: AyniBandasEstado(),
+          cuerpo: ListaPublicacionesScreen(
+            grupo: 'servicios',
+            titulo: 'Servicios',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/favores',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Cadena de favores entre vecinos.',
+          banda: AyniBandasEstado(),
+          cuerpo: ListaPublicacionesScreen(
+            grupo: 'favores',
+            titulo: 'Cadena de Favores',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/sos',
+        builder: (_, _) => const AyniPantalla(
+          lectura: 'Pedir ayuda a tus vecinos.',
+          banda: AyniBandasEstado(enlazarSos: false),
+          cuerpo: SosScreen(),
         ),
       ),
       GoRoute(

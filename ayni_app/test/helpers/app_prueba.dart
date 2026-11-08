@@ -137,15 +137,35 @@ Future<void> arriba(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Cambia de pestaña en la barra inferior.
-Future<void> irA(WidgetTester tester, String pestana) async {
+/// Secciones que no están en la barra inferior: se abren desde Inicio.
+const _accesosDesdeInicio = {
+  'Servicios': ['ir-servicios'],
+  'Favores': ['ir-favores'],
+  'SOS': ['ir-sos', 'acceso-sos'],
+};
+
+/// Va a una pestaña de la barra inferior o a una sección que se abre desde
+/// Inicio, volviendo antes de cualquier pantalla interior.
+Future<void> irA(WidgetTester tester, String destino) async {
+  final volver = find.byKey(const Key('encabezado-volver'));
+  while (volver.evaluate().isNotEmpty) {
+    await tester.tap(volver);
+    await tester.pumpAndSettle();
+  }
+  final claves = _accesosDesdeInicio[destino];
   await tester.tap(
     find.descendant(
       of: find.byType(NavigationBar),
-      matching: find.text(pestana),
+      matching: find.text(claves == null ? destino : 'Inicio'),
     ),
   );
   await tester.pumpAndSettle();
+  if (claves == null) return;
+  await arriba(tester);
+  final acceso = claves
+      .map((c) => find.byKey(Key(c)))
+      .firstWhere((f) => f.evaluate().isNotEmpty);
+  await tocar(tester, acceso);
 }
 
 /// Hace scroll (también en listas perezosas) hasta dejar el widget

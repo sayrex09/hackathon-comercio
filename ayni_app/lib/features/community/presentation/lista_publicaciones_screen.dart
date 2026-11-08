@@ -51,7 +51,8 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         key: Key('publicar-${widget.grupo}'),
-        onPressed: () => context.push('/publicar?tipo=${tiposGrupo.first}'),
+        onPressed: () =>
+            context.push('/publicar/nuevo?tipo=${tiposGrupo.first}'),
         icon: const Icon(Icons.add),
         label: Text(widget.grupo == 'favores' ? 'Pedir u ofrecer' : 'Publicar'),
       ),

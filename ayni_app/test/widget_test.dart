@@ -1,3 +1,4 @@
+import 'package:ayni_app/app/tokens.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ void main() {
     tester,
     app,
   ) async {
+    await ver(tester, find.text('Sin conexión · modo local'));
     expect(find.text('Sin conexión · modo local'), findsOneWidget);
     expect(find.byKey(const Key('banner-emergencia')), findsNothing);
     expect(find.byKey(const Key('banda-offline')), findsOneWidget);
@@ -27,8 +29,10 @@ void main() {
     await tester.tap(find.byKey(const Key('publicar-guardar')));
     await tester.pumpAndSettle();
 
+    await ver(tester, find.text('servicio · pendiente'));
     expect(find.text('servicio · pendiente'), findsOneWidget);
     await arriba(tester);
+    await ver(tester, find.textContaining('1 pendientes de enviar'));
     expect(find.textContaining('1 pendientes de enviar'), findsOneWidget);
     expect(app.srv.llamadasPublicar, 0);
 
@@ -46,8 +50,8 @@ void main() {
     expect(app.srv.filas, hasLength(1), reason: 'sin duplicar');
   }, hayRed: false);
 
-  testApp('emergencia declarada por el servidor: banner rojo, tema rojo y '
-      'acceso rápido a SOS; sin red conserva la última confirmación', (
+  testApp('emergencia declarada por el servidor: banner rojo y acceso rápido '
+      'a SOS, sin teñir el tema; sin red conserva la última confirmación', (
     tester,
     app,
   ) async {
@@ -59,17 +63,15 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tester.tap(find.byKey(const Key('sincronizar-ahora')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
     expect(
       find.text('Emergencia declarada: Huaico en Chosica'),
       findsOneWidget,
     );
     expect(find.text('Confirmada por la red Ayni'), findsOneWidget);
     expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
-    expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
     final ctx = tester.element(find.byType(NavigationBar));
-    expect(Theme.of(ctx).colorScheme.primary, const Color(0xFFDC2626));
+    expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
 
     app.cambiarRed(false);
     await tester.pumpAndSettle();
@@ -80,6 +82,8 @@ void main() {
     );
     // Perder la red NO quita el rojo: se conserva lo último confirmado.
     expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
+    await arriba(tester);
+    expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
   });
 
   testApp('arranca con sesión anónima y tema verde', (tester, app) async {
@@ -87,10 +91,7 @@ void main() {
     expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
-    expect(
-      Theme.of(ctx).colorScheme.primary,
-      const Color(0xFF047857),
-    ); // emerald-700, AA
+    expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
     expect(find.byKey(const Key('ir-moderacion')), findsNothing);
   });
 
@@ -98,12 +99,14 @@ void main() {
     expect(find.textContaining('Sin sesión'), findsOneWidget);
   }, fallarAuth: true);
 
-  testApp('las 5 pestañas navegan a las pantallas migradas', (
+  testApp('las 4 pestañas y los accesos de Inicio abren sus pantallas', (
     tester,
     app,
   ) async {
     for (final (pestana, clave) in [
       ('Mapa', 'mapa-conteo'),
+      ('Publicar', 'publicar-tipo-servicio'),
+      ('Perfil', 'verificar-nombre'),
       ('Servicios', 'publicar-servicios'),
       ('Favores', 'publicar-favores'),
       ('SOS', 'boton-sos'),

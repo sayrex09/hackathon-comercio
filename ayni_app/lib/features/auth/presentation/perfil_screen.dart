@@ -14,7 +14,6 @@ class PerfilScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(miPerfilProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
       body: switch (perfil) {
         AsyncValue(:final value?) => _Contenido(perfil: value),
         AsyncValue(hasError: true) => const Center(

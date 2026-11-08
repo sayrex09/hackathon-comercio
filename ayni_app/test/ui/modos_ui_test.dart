@@ -87,8 +87,7 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tester.tap(find.byKey(const Key('sincronizar-ahora')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
     final emerg = find.byKey(const Key('banda-emergencia'));
     expect(emerg, findsOneWidget);
     expect(banda, findsOneWidget);
@@ -97,6 +96,7 @@ void main() {
       lessThan(tester.getTopLeft(banda).dy),
       reason: 'el SOS va antes que Nearby',
     );
+    await arriba(tester);
     expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
     expect(
       find.textContaining('Emergencia: conéctate con teléfonos'),

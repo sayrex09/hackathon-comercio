@@ -283,7 +283,7 @@ class SeccionPublicaciones extends ConsumerWidget {
             ),
             if (verTodo != null && items.length > maximo)
               TextButton(
-                onPressed: () => context.go(verTodo!),
+                onPressed: () => context.push(verTodo!),
                 child: const Text('Ver todo'),
               ),
           ],

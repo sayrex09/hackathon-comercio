@@ -37,8 +37,7 @@ Map<String, dynamic> filaAjena({
 };
 
 Future<void> sincronizar(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('sincronizar-ahora')));
-  await tester.pumpAndSettle();
+  await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
 }
 
 void main() {

@@ -52,7 +52,18 @@ dependencies:
   shared_preferences: ^2.5.6
   nearby_connections: ^4.3.0
   permission_handler: ^12.0.1
-  flutter_tts: ^4.2.5
+  # Copia local de flutter_tts 4.2.5 (MIT) con android/build.gradle migrado a
+  # Built-in Kotlin (AGP 9). iOS/Dart idénticos al original. Ver
+  # third_party/flutter_tts/VENDORED.md. Volver a `flutter_tts: ^x.y.z` cuando
+  # pub.dev publique una versión sin KGP.
+  flutter_tts:
+    path: third_party/flutter_tts
+  # Flutter 3.47 registra los plugins Android de las dependencias declaradas
+  # al generar GeneratedPluginRegistrant.java. Se mantiene aquí para que el
+  # APK release tenga el classpath del plugin; las pruebas siguen en
+  # integration_test/.
+  integration_test:
+    sdk: flutter
 
 dev_dependencies:
   flutter_test:
@@ -66,8 +77,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.2
   build_runner: ^2.17.1
-  integration_test:
-    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

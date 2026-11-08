@@ -12,7 +12,8 @@ import 'tokens.dart';
 
 /// Navegación principal del Rediseño v4: cuatro pestañas, con bandas de
 /// estado y encabezado comunes. Servicios, Favores y SOS se abren desde
-/// Inicio, como pantallas interiores.
+/// Inicio, como pantallas interiores; el SOS además está a un toque en el
+/// encabezado de Mapa, Publicar y Perfil.
 class AyniShell extends ConsumerWidget {
   const AyniShell({required this.shell, super.key});
 
@@ -40,7 +41,11 @@ class AyniShell extends ConsumerWidget {
             if (shell.currentIndex == 0)
               AyniEncabezado.marca(lectura: lectura)
             else
-              AyniEncabezado.inicio(saludo: titulo, lectura: lectura),
+              AyniEncabezado.inicio(
+                saludo: titulo,
+                lectura: lectura,
+                sos: true,
+              ),
             Expanded(child: shell),
           ],
         ),

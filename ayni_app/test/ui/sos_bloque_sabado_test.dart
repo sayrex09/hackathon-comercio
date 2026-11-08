@@ -20,6 +20,8 @@ void main() {
     testApp('dice que Ayni no los reemplaza y cada botón marca su número '
         'sin llamar solo', (tester, app) async {
       await irA(tester, 'SOS');
+      // Va bajo «¿Qué pasa?» (los tipos ya incluyen Bomberos y Policía).
+      await ver(tester, find.byKey(const Key('aviso-oficial')));
       expect(find.byKey(const Key('aviso-oficial')), findsOneWidget);
       expect(find.textContaining('no reemplaza'), findsOneWidget);
       for (final n in ['105', '116', '106', '115']) {
@@ -31,6 +33,24 @@ void main() {
         'tel:106',
         'tel:115',
       ]);
+    });
+
+    testApp('con lector de pantalla, el doble toque también marca', (
+      tester,
+      app,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await irA(tester, 'SOS');
+      await ver(tester, find.byKey(const Key('llamar-105')));
+      final etiqueta = RegExp(r'^Llamar a .*105$');
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(etiqueta)),
+        isSemantics(hasTapAction: true, isButton: true),
+      );
+      tester.semantics.tap(find.semantics.byLabel(etiqueta));
+      await tester.pump();
+      expect(app.enlacesAbiertos.map((u) => u.toString()), ['tel:105']);
+      handle.dispose();
     });
 
     testApp('«Oír este aviso» lo lee con los números dígito a dígito', (

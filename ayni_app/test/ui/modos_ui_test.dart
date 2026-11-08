@@ -87,8 +87,7 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tester.tap(find.byKey(const Key('sincronizar-ahora')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
     final emerg = find.byKey(const Key('banda-emergencia'));
     expect(emerg, findsOneWidget);
     expect(banda, findsOneWidget);

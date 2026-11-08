@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/presentation/perfil_screen.dart';
+import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/lista_publicaciones_screen.dart';
@@ -14,6 +15,12 @@ import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
 import 'shell.dart';
 
+/// Barra inferior: Inicio | Mapa | Publicar | Perfil.
+///
+/// Servicios, Favores, SOS y Buscar persona cuelgan de Inicio (un toque
+/// desde sus tarjetas): la barra inferior sigue visible y «Volver» regresa
+/// a Inicio. `/nueva?tipo=` es el formulario contextual que abren esas
+/// secciones; la pestaña Publicar es el asistente de 3 pasos.
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
@@ -23,7 +30,37 @@ final routerProvider = Provider<GoRouter>((ref) {
         branches: [
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/', builder: (_, _) => const InicioScreen()),
+              GoRoute(
+                path: '/',
+                builder: (_, _) => const InicioScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'servicios',
+                    builder: (_, _) => const ListaPublicacionesScreen(
+                      grupo: 'servicios',
+                      titulo: 'Servicios',
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'favores',
+                    builder: (_, _) => const ListaPublicacionesScreen(
+                      grupo: 'favores',
+                      titulo: 'Favores',
+                    ),
+                  ),
+                  GoRoute(path: 'sos', builder: (_, _) => const SosScreen()),
+                  GoRoute(
+                    path: 'buscar-persona',
+                    builder: (_, _) => const BuscarPersonaScreen(),
+                  ),
+                  GoRoute(
+                    path: 'nueva',
+                    builder: (_, s) => PublicarScreen(
+                      tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -34,38 +71,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/servicios',
-                builder: (_, _) => const ListaPublicacionesScreen(
-                  grupo: 'servicios',
-                  titulo: 'Servicios',
-                ),
+                path: '/publicar',
+                builder: (_, _) => const PublicarScreen(asistente: true),
               ),
             ],
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/favores',
-                builder: (_, _) => const ListaPublicacionesScreen(
-                  grupo: 'favores',
-                  titulo: 'Cadena de Favores',
-                ),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(path: '/sos', builder: (_, _) => const SosScreen()),
+              GoRoute(path: '/perfil', builder: (_, _) => const PerfilScreen()),
             ],
           ),
         ],
-      ),
-      GoRoute(path: '/perfil', builder: (_, _) => const PerfilScreen()),
-      GoRoute(
-        path: '/publicar',
-        builder: (_, s) => PublicarScreen(
-          tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
-        ),
       ),
       GoRoute(
         path: '/p/:id',

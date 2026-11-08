@@ -59,8 +59,8 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tester.tap(find.byKey(const Key('sincronizar-ahora')));
-    await tester.pumpAndSettle();
+    // Bajo la cuadrícula de Inicio: hay que llevarlo a la vista.
+    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
     expect(
       find.text('Emergencia declarada: Huaico en Chosica'),
       findsOneWidget,
@@ -82,15 +82,15 @@ void main() {
     expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
   });
 
-  testApp('arranca con sesión anónima y tema verde', (tester, app) async {
+  testApp('arranca con sesión anónima y tema de marca', (tester, app) async {
     expect(find.text('Sesión anónima'), findsOneWidget);
     expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(
       Theme.of(ctx).colorScheme.primary,
-      const Color(0xFF047857),
-    ); // emerald-700, AA
+      const Color(0xFF0F766E),
+    ); // marca AYNI teal-700 del rediseño (5,5:1 con blanco, AA)
     expect(find.byKey(const Key('ir-moderacion')), findsNothing);
   });
 

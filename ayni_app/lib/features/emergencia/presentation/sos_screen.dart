@@ -11,6 +11,7 @@ import '../../../core/location/geo.dart';
 import '../../../core/location/ubicacion_providers.dart';
 import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
+import '../../../shared/ui/componentes.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../../community/domain/catalogo.dart';
@@ -46,52 +47,72 @@ class _SosState extends ConsumerState<SosScreen> {
   Widget build(BuildContext context) {
     final modo = ref.watch(modoProvider).value ?? const ModoOperacion();
     final listo = ref.watch(sesionProvider).value != null;
-    return ListView(
-      padding: const EdgeInsets.all(12),
+    return Column(
       children: [
-        // Orden: lo urgente sin scroll. El aviso oficial va justo debajo
-        // del botón (visible en la primera pantalla de un teléfono común).
-        const _SosEnCursoCard(),
-        _BotonSos(listo: listo),
-        const SizedBox(height: 8),
-        const AvisoServiciosOficiales(),
-        const SizedBox(height: 8),
-        _EstadoEmergencia(modo),
-        const SizedBox(height: 8),
-        const BarraUbicacion(compacta: true),
-        const _MisSos(),
-        OutlinedButton.icon(
-          key: const Key('ir-cerca'),
-          onPressed: () => context.push('/cerca'),
-          icon: const Icon(Icons.wifi_tethering),
-          label: const Text('Sin internet: teléfonos cercanos (prototipo)'),
+        const EncabezadoSeccion(
+          titulo: 'Emergencia',
+          icono: Icons.crisis_alert,
+          tono: AyniPaleta.emergencia,
         ),
-        const SizedBox(height: 8),
-        SegmentedButton<String>(
-          key: const Key('secciones-sos'),
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'reportes', label: Text('Piden ayuda')),
-            ButtonSegment(value: 'recursos', label: Text('Recursos')),
-            ButtonSegment(value: 'directorio', label: Text('Directorio')),
-          ],
-          selected: {_seccion},
-          onSelectionChanged: (s) => setState(() => _seccion = s.first),
-        ),
-        const SizedBox(height: 8),
-        switch (_seccion) {
-          'recursos' => const _RecursosVecinos(),
-          'directorio' => const _Directorio(),
-          _ => const SeccionPublicaciones(
-            titulo: 'Vecinos que piden ayuda',
-            grupo: 'reportes',
-            maximo: 50,
-            vacio: 'Nadie ha pedido ayuda en tu radio (según lo descargado).',
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            children: [
+              // Orden: lo urgente sin scroll. El aviso oficial va justo
+              // debajo de los tipos (visible al deslizar apenas).
+              const _SosEnCursoCard(),
+              _BotonSos(listo: listo),
+              const TituloSeccion('Contactos de emergencia'),
+              const AvisoServiciosOficiales(),
+              const SizedBox(height: 8),
+              _EstadoEmergencia(modo),
+              const SizedBox(height: 8),
+              const BarraUbicacion(compacta: true),
+              const _MisSos(),
+              OutlinedButton.icon(
+                key: const Key('ir-cerca'),
+                onPressed: () => context.push('/cerca'),
+                icon: const Icon(Icons.wifi_tethering),
+                label: const Text(
+                  'Sin internet: teléfonos cercanos (prototipo)',
+                ),
+              ),
+              const TituloSeccion('Recursos comunitarios'),
+              _secciones(),
+            ],
           ),
-        },
+        ),
       ],
     );
   }
+
+  Widget _secciones() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SegmentedButton<String>(
+        key: const Key('secciones-sos'),
+        showSelectedIcon: false,
+        segments: const [
+          ButtonSegment(value: 'reportes', label: Text('Piden ayuda')),
+          ButtonSegment(value: 'recursos', label: Text('Recursos')),
+          ButtonSegment(value: 'directorio', label: Text('Directorio')),
+        ],
+        selected: {_seccion},
+        onSelectionChanged: (s) => setState(() => _seccion = s.first),
+      ),
+      const SizedBox(height: 8),
+      switch (_seccion) {
+        'recursos' => const _RecursosVecinos(),
+        'directorio' => const _Directorio(),
+        _ => const SeccionPublicaciones(
+          titulo: 'Vecinos que piden ayuda',
+          grupo: 'reportes',
+          maximo: 50,
+          vacio: 'Nadie ha pedido ayuda en tu radio (según lo descargado).',
+        ),
+      },
+    ],
+  );
 }
 
 /// Aviso fijo: Ayni no reemplaza a los servicios oficiales. Los números
@@ -108,9 +129,10 @@ class AvisoServiciosOficiales extends ConsumerWidget {
     ].join(' ');
     return Card(
       key: const Key('aviso-oficial'),
+      color: AyniPaleta.emergencia.suave,
       shape: RoundedRectangleBorder(
-        side: const BorderSide(color: AyniColors.rojoOscuro, width: 2),
-        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AyniColors.rojoOscuro, width: 1.5),
+        borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -130,6 +152,11 @@ class AvisoServiciosOficiales extends ConsumerWidget {
                   Semantics(
                     button: true,
                     label: 'Llamar a ${n.nombre}, ${n.numero}',
+                    // Sin esto el lector no puede activar la llamada:
+                    // excludeSemantics descarta la acción del botón.
+                    onTap: () => ref.read(abrirEnlaceProvider)(
+                      Uri(scheme: 'tel', path: n.numero),
+                    ),
                     excludeSemantics: true,
                     child: FilledButton.tonal(
                       key: Key('llamar-${n.numero}'),
@@ -304,11 +331,14 @@ class _BotonSosState extends ConsumerState<_BotonSos>
             child: AnimatedBuilder(
               animation: _carga,
               builder: (context, _) => ClipRRect(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(28),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    Container(height: 88, color: AyniColors.rojoOscuro),
+                    Container(
+                      constraints: const BoxConstraints(minHeight: 132),
+                      color: AyniColors.rojoOscuro,
+                    ),
                     Positioned.fill(
                       child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
@@ -320,11 +350,21 @@ class _BotonSosState extends ConsumerState<_BotonSos>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Text(
-                          '🆘 PEDIR AYUDA',
+                          'SOS',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 44,
+                            height: 1.1,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const Text(
+                          'Pedir ayuda ahora',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
@@ -332,6 +372,7 @@ class _BotonSosState extends ConsumerState<_BotonSos>
                               ? 'Mantén presionado 3 segundos'
                               : 'Sigue presionando… '
                                     '${(segundosPulsacionSos * (1 - _carga.value)).ceil()}',
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
@@ -345,12 +386,15 @@ class _BotonSosState extends ConsumerState<_BotonSos>
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 8),
         OutlinedButton(
           key: const Key('sos-sin-mantener'),
           onPressed: _sinMantener,
           child: const Text('No puedo mantener presionado'),
         ),
+        const TituloSeccion('¿Qué pasa?'),
+        _tiposRapidos(),
+        const SizedBox(height: 8),
         OutlinedButton.icon(
           key: const Key('sms-respaldo'),
           onPressed: () => abrirSmsRespaldo(context, ref),
@@ -359,10 +403,89 @@ class _BotonSosState extends ConsumerState<_BotonSos>
         ),
         TextButton(
           key: const Key('sos-detallado'),
-          onPressed: () => context.push('/publicar?tipo=emergencia_reporte'),
+          onPressed: () => context.push('/nueva?tipo=emergencia_reporte'),
           child: const Text('Reporte con detalle y urgencia'),
         ),
       ],
+    );
+  }
+
+  /// Accesos por tipo (2.º toque desde Inicio). Solo usan las categorías
+  /// que el servidor acepta: incendio y seguridad abren el marcador con el
+  /// número oficial (Ayni no los reemplaza; nunca llama solo).
+  Widget _tiposRapidos() {
+    Future<void> llamar(String numero) =>
+        ref.read(abrirEnlaceProvider)(Uri(scheme: 'tel', path: numero));
+    Future<void> medica() async {
+      if (!_puede()) return;
+      final ok = await mostrarHojaConfirmacion(
+        context,
+        titulo: '¿Pedir ayuda por una emergencia médica?',
+        mensaje:
+            'Tus vecinos verán «🩹 Herido» y tu ubicación aproximada. '
+            'Tienes 5 segundos para cancelar. Para una ambulancia, '
+            'llama también al SAMU 106.',
+        confirmar: 'Sí, pedir ayuda',
+        tono: AyniPaleta.emergencia,
+        icono: Icons.medical_services_outlined,
+        claveConfirmar: const Key('sos-medica-confirmar'),
+      );
+      if (ok) ref.read(sosEnCursoProvider.notifier).programar('herido');
+    }
+
+    final opciones = [
+      (
+        'sos-tipo-medica',
+        'Emergencia médica',
+        'Avisar a vecinos',
+        Icons.medical_services_outlined,
+        medica,
+      ),
+      (
+        'sos-tipo-incendio',
+        'Incendio',
+        'Bomberos 116',
+        Icons.local_fire_department_outlined,
+        () => llamar('116'),
+      ),
+      (
+        'sos-tipo-seguridad',
+        'Seguridad',
+        'Policía 105',
+        Icons.local_police_outlined,
+        () => llamar('105'),
+      ),
+      (
+        'sos-tipo-otros',
+        'Otros incidentes',
+        'Atrapado, derrumbe…',
+        Icons.more_horiz,
+        _abrirCategorias,
+      ),
+    ];
+    return LayoutBuilder(
+      builder: (context, c) {
+        final ancho = (c.maxWidth - AyniMedidas.separacion) / 2;
+        return Wrap(
+          spacing: AyniMedidas.separacion,
+          runSpacing: AyniMedidas.separacion,
+          children: [
+            for (final (clave, titulo, sub, icono, accion) in opciones)
+              SizedBox(
+                width: ancho,
+                child: TarjetaOpcion(
+                  key: Key(clave),
+                  titulo: titulo,
+                  subtitulo: sub,
+                  icono: icono,
+                  tono: AyniPaleta.emergencia,
+                  compacta: true,
+                  onTap: accion,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
@@ -668,7 +791,7 @@ class _RecursosVecinos extends StatelessWidget {
     children: [
       OutlinedButton.icon(
         key: const Key('ofrecer-recurso'),
-        onPressed: () => context.push('/publicar?tipo=emergencia_recurso'),
+        onPressed: () => context.push('/nueva?tipo=emergencia_recurso'),
         icon: const Icon(Icons.volunteer_activism),
         label: const Text('Ofrecer agua, albergue, movilidad…'),
       ),

@@ -137,15 +137,39 @@ Future<void> arriba(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Cambia de pestaña en la barra inferior.
+/// Va a una sección como lo haría la persona: las pestañas de la barra
+/// inferior (Inicio, Mapa, Publicar, Perfil) se tocan directamente; las
+/// cuatro tareas principales (Servicios, Favores, SOS, Buscar persona) son
+/// tarjetas de Inicio, así que se va a Inicio y se toca la tarjeta
+/// (1 toque desde Inicio, como pide el rediseño).
 Future<void> irA(WidgetTester tester, String pestana) async {
+  const tarjetas = {
+    'Servicios': 'card-servicios',
+    'Favores': 'card-favores',
+    'SOS': 'card-sos',
+    'Buscar persona': 'card-buscar',
+  };
+  final clave = tarjetas[pestana];
+  if (clave == null) {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text(pestana),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(
     find.descendant(
       of: find.byType(NavigationBar),
-      matching: find.text(pestana),
+      matching: find.text('Inicio'),
     ),
   );
   await tester.pumpAndSettle();
+  // Si el aviso de emergencia está activo, el acceso a SOS también está
+  // arriba; la tarjeta sigue existiendo y es el camino normal.
+  await tocar(tester, find.byKey(Key(clave)));
 }
 
 /// Hace scroll (también en listas perezosas) hasta dejar el widget

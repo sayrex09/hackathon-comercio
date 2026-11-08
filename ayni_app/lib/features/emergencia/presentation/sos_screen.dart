@@ -152,6 +152,11 @@ class AvisoServiciosOficiales extends ConsumerWidget {
                   Semantics(
                     button: true,
                     label: 'Llamar a ${n.nombre}, ${n.numero}',
+                    // Sin esto el lector no puede activar la llamada:
+                    // excludeSemantics descarta la acción del botón.
+                    onTap: () => ref.read(abrirEnlaceProvider)(
+                      Uri(scheme: 'tel', path: n.numero),
+                    ),
                     excludeSemantics: true,
                     child: FilledButton.tonal(
                       key: Key('llamar-${n.numero}'),

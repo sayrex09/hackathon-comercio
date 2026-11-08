@@ -35,6 +35,24 @@ void main() {
       ]);
     });
 
+    testApp('con lector de pantalla, el doble toque también marca', (
+      tester,
+      app,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await irA(tester, 'SOS');
+      await ver(tester, find.byKey(const Key('llamar-105')));
+      final etiqueta = RegExp(r'^Llamar a .*105$');
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(etiqueta)),
+        isSemantics(hasTapAction: true, isButton: true),
+      );
+      tester.semantics.tap(find.semantics.byLabel(etiqueta));
+      await tester.pump();
+      expect(app.enlacesAbiertos.map((u) => u.toString()), ['tel:105']);
+      handle.dispose();
+    });
+
     testApp('«Oír este aviso» lo lee con los números dígito a dígito', (
       tester,
       app,

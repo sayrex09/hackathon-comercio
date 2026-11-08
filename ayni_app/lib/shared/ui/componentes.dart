@@ -151,6 +151,9 @@ class TarjetaAccion extends StatelessWidget {
     return Semantics(
       button: true,
       label: [titulo, ?descripcion].join('. '),
+      // excludeSemantics descarta la acción del InkWell hijo: sin este
+      // onTap, TalkBack anuncia «botón» pero el doble toque no hace nada.
+      onTap: onTap,
       excludeSemantics: true,
       child: Material(
         color: tono.principal,
@@ -244,6 +247,7 @@ class TarjetaOpcion extends StatelessWidget {
       selected: seleccionada,
       enabled: activa,
       label: [titulo, ?subtitulo].join('. '),
+      onTap: onTap, // ver TarjetaAccion
       excludeSemantics: true,
       child: Material(
         color: seleccionada ? tono.principal : tono.suave,
@@ -328,6 +332,7 @@ class ChipCategoria extends StatelessWidget {
       button: true,
       selected: seleccionado,
       label: etiqueta,
+      onTap: onTap, // ver TarjetaAccion
       excludeSemantics: true,
       child: Material(
         color: seleccionado ? tono.texto : AyniPaleta.superficie,

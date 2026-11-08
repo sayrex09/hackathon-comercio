@@ -14,6 +14,7 @@ class AyniCampo extends StatelessWidget {
     this.alCambiar,
     this.teclado,
     this.oculto = false,
+    this.lineas = 1,
     this.claveCampo,
     super.key,
   });
@@ -28,6 +29,9 @@ class AyniCampo extends StatelessWidget {
   final ValueChanged<String>? alCambiar;
   final TextInputType? teclado;
   final bool oculto;
+
+  /// Alto del campo, en líneas. Crece hasta ese alto; no recorta el texto.
+  final int lineas;
 
   /// Se pone en el campo de texto, para ubicarlo en las pruebas.
   final Key? claveCampo;
@@ -51,6 +55,8 @@ class AyniCampo extends StatelessWidget {
           onChanged: alCambiar,
           keyboardType: teclado,
           obscureText: oculto,
+          minLines: oculto ? null : 1,
+          maxLines: oculto ? 1 : lineas,
           autocorrect: !oculto && teclado != TextInputType.emailAddress,
           style: AyniTexto.cuerpo.copyWith(color: AyniColor.texto),
           decoration: InputDecoration(

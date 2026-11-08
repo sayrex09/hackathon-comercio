@@ -10,6 +10,7 @@ class AyniProtagonista extends StatelessWidget {
     required this.titulo,
     this.texto,
     this.nota,
+    this.enEspera = false,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class AyniProtagonista extends StatelessWidget {
   /// Aclaración en letra secundaria, debajo de [texto].
   final String? nota;
 
+  /// Ámbar en lugar de verde: algo guardado que aún no se confirma.
+  final bool enEspera;
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -29,11 +33,15 @@ class AyniProtagonista extends StatelessWidget {
         width: 96,
         height: 96,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AyniColor.primarioSuave,
+        decoration: BoxDecoration(
+          color: enEspera ? AyniColor.avisoSuave : AyniColor.primarioSuave,
           shape: BoxShape.circle,
         ),
-        child: AyniIcono(icono, color: AyniColor.primario, tamano: 48),
+        child: AyniIcono(
+          icono,
+          color: enEspera ? AyniColor.avisoTexto : AyniColor.primario,
+          tamano: 48,
+        ),
       ),
       Text(
         titulo,

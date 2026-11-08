@@ -9,8 +9,12 @@ import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/favores_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
-import '../features/community/presentation/publicar_screen.dart';
-import '../features/community/presentation/publicar_tipo_screen.dart';
+import '../features/community/domain/catalogo.dart';
+import '../features/community/presentation/publicar/categoria_screen.dart';
+import '../features/community/presentation/publicar/plantilla_screen.dart';
+import '../features/community/presentation/publicar/resultado_screen.dart';
+import '../features/community/presentation/publicar/servicio_datos_screen.dart';
+import '../features/community/presentation/publicar/tipo_screen.dart';
 import '../features/community/presentation/servicios_categoria_screen.dart';
 import '../features/community/presentation/servicios_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
@@ -30,6 +34,12 @@ import '../features/onboarding/presentation/permiso_ubicacion_screen.dart';
 import '../features/onboarding/presentation/tutorial_screen.dart';
 import '../shared/widgets/ayni_ui.dart';
 import 'shell.dart';
+
+/// Tipo de publicación pedido en la ruta, o `servicio` si no es válido.
+String _tipoPublicar(GoRouterState s) {
+  final tipo = s.uri.queryParameters['tipo'];
+  return tipos.containsKey(tipo) ? tipo! : 'servicio';
+}
 
 /// Barra inferior: Inicio | Mapa | Publicar | Perfil. Servicios, Favores, SOS
 /// y Buscar persona son pantallas interiores que se abren desde Inicio.
@@ -89,8 +99,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/publicar/nuevo',
-        builder: (_, s) => PublicarScreen(
-          tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
+        builder: (_, s) => CategoriaScreen(tipo: _tipoPublicar(s)),
+      ),
+      GoRoute(
+        path: '/publicar/nuevo/frase',
+        builder: (_, s) {
+          final tipo = _tipoPublicar(s);
+          return tipo == 'servicio'
+              ? ServicioDatosScreen(tipo: tipo)
+              : PlantillaScreen(tipo: tipo);
+        },
+      ),
+      GoRoute(
+        path: '/publicar/listo/:id',
+        builder: (_, s) => ResultadoScreen(
+          id: s.pathParameters['id']!,
+          tipo: _tipoPublicar(s),
         ),
       ),
       GoRoute(path: '/servicios', builder: (_, _) => const ServiciosScreen()),

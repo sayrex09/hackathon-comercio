@@ -229,6 +229,7 @@ void main() {
         '/mapa',
         '/perfil',
         '/publicar/nuevo?tipo=servicio',
+        '/publicar/listo/abc?tipo=servicio',
       ]) {
         expect(
           redirigirPrimerUso(aceptado: false, destino: u(ruta)),
@@ -243,6 +244,8 @@ void main() {
         '/cerca/recibido/abc',
         '/p/abc',
         '/publicar/nuevo?tipo=emergencia_reporte',
+        '/publicar/nuevo/frase?tipo=emergencia_reporte',
+        '/publicar/listo/abc?tipo=emergencia_recurso',
       ]) {
         expect(
           redirigirPrimerUso(aceptado: false, destino: u(ruta)),

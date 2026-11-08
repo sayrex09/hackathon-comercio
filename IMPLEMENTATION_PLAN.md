@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 5 hechas. Siguiente: Etapa 6 (publicar). |
+| **Estado** | En curso: etapas 0 a 6 hechas. Siguiente: Etapa 7 (SOS). |
 
 ## Estado de avance
 
@@ -19,8 +19,8 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 3 | Moderación | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108040000_resumen_emergencia` |
 | 4 | Red cercana | ✅ Hecha, sin prueba física | Falta probar Nearby entre dos teléfonos físicos |
 | 5 | Servicios y Favores | ✅ Hecha | Sin pendientes |
-| 6 | Publicar con plantillas | ⏭ Siguiente | D3 decidida |
-| 7 | SOS | Pendiente | D1 y D4 decididas |
+| 6 | Publicar con plantillas | ✅ Hecha | Sin pendientes |
+| 7 | SOS | ⏭ Siguiente | D1 y D4 decididas |
 | 8A | Mi familia sin rostro | Pendiente | D5 decidida |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
 | 9 | Modo emergencia del vecino | Pendiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
@@ -44,9 +44,8 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 |---|---|
 | `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
 | Tablero, Directorio y Recursos llevan a `/sos`, también «Ver tablero de ayuda» y los totales de Moderación | Etapas 7 y 9 |
-| «Pedir ayuda» de «Solo moderadores» está oculto porque aún no existe `/ayuda` | Etapa 10 |
+| «Pedir ayuda» de «Solo moderadores» y del error al publicar está oculto porque aún no existe `/ayuda` | Etapa 10 |
 | `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
-| El modo `asistente` de `PublicarScreen` quedó inalcanzable | Etapa 6 (eliminar) |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |
 | Pasos 2 y 3 del tutorial y texto legal en borrador (`versionConsentimiento = '2026-11-borrador'`) | Diseño y revisión legal |
 
@@ -372,13 +371,15 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** `3b`, `3c` y `3d` responden a resultados reales del servidor (AY004 para «estás lejos»), la distancia se rotula como aproximada y los filtros funcionan sin red.
 
-### Etapa 6 · Flujo 6: publicar con plantillas (M) · Pendiente
+### Etapa 6 · Flujo 6: publicar con plantillas (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/community/presentation/publicar/{tipo,categoria,plantilla,servicio_datos,resultado}_screen.dart`, `features/community/application/publicar_borrador.dart` |
 | Modificar | `lib/app/router.dart`, `features/community/domain/plantillas.dart`, `test/ui/publicar_plantillas_test.dart` |
 | Retirar | `features/community/presentation/publicar_screen.dart` |
+
+**Diferencias con Figma:** el teléfono del servicio es opcional, porque publicar no debe exigir escribir (RNF-03); si se escribe, debe ser un celular, como pide Figma. En los demás tipos rige la regla del servidor, que admite fijos. La nota de ubicación dice lo que hace el servidor: quien ofrece ayuda ve la ubicación exacta y los tipos públicos no la ocultan. «Lo guardamos» aclara que el envío se reanuda al abrir la app, porque no hay sincronización en segundo plano. Se añaden Herramientas, Materiales, Trámites y Otra cosa, además de «Cambiar o agregar texto», para no perder funciones. Las rutas son `/publicar/nuevo`, `/publicar/nuevo/frase` y `/publicar/listo/:id`.
 
 **Aceptación:** los errores AY010–AY015 marcan el campo correcto, el borrador se conserva y la prueba de catálogo cliente–servidor sigue pasando. Se mantiene la entrada por `?tipo=`.
 

@@ -72,7 +72,7 @@ bool _permitidaSinConsentimiento(Uri destino) {
   return rutas.contains(destino.path) ||
       destino.path.startsWith('/p/') ||
       destino.path.startsWith('/cerca/') ||
-      (destino.path == '/publicar/nuevo' && tipo.startsWith('emergencia_'));
+      (destino.path.startsWith('/publicar/') && tipo.startsWith('emergencia_'));
 }
 
 /// Destino al que hay que desviar, o `null` si se puede seguir.

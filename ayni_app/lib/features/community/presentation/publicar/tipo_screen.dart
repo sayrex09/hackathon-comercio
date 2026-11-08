@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/tokens.dart';
-import '../../../shared/widgets/ayni_ui.dart';
+import '../../../../app/tokens.dart';
+import '../../../../shared/widgets/ayni_ui.dart';
 
 /// Publicar · paso 1: elegir el tipo de publicación.
 class PublicarTipoScreen extends StatelessWidget {

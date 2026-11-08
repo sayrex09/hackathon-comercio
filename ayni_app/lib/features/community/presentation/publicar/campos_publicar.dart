@@ -152,14 +152,25 @@ class AvisoRechazo extends ConsumerWidget {
   final String tipo;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AyniAviso(
-    ref.watch(
-          borradorProvider(tipo)
-              .select((b) => b.errores[CampoPublicar.seleccion]),
-        ) ??
-        'No pudimos publicar: corrige el dato en rojo. Lo demás se guardó.',
-    key: const Key('publicar-rechazo'),
-    tono: TonoAviso.emergencia,
+  Widget build(BuildContext context, WidgetRef ref) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: AyniEspacio.e8,
+    children: [
+      AyniAviso(
+        ref.watch(
+              borradorProvider(tipo)
+                  .select((b) => b.errores[CampoPublicar.seleccion]),
+            ) ??
+            'No pudimos publicar: corrige el dato en rojo. Lo demás se guardó.',
+        key: const Key('publicar-rechazo'),
+        tono: TonoAviso.emergencia,
+      ),
+      AyniEnlace(
+        'Pedir ayuda',
+        key: const Key('publicar-pedir-ayuda'),
+        alTocar: () => context.push('/ayuda'),
+      ),
+    ],
   );
 }
 

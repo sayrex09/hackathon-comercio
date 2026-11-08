@@ -23,6 +23,14 @@ class SinPermisoScreen extends StatelessWidget {
         nota: _nota,
       ),
     ],
-    pie: [AyniBoton('Volver al inicio', alPresionar: () => context.go('/'))],
+    pie: [
+      AyniBoton('Volver al inicio', alPresionar: () => context.go('/')),
+      AyniBoton(
+        'Pedir ayuda',
+        key: const Key('pedir-ayuda'),
+        estilo: EstiloBoton.secundario,
+        alPresionar: () => context.push('/ayuda'),
+      ),
+    ],
   );
 }

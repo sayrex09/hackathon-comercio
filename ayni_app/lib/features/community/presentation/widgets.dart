@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../app/tokens.dart';
 import '../../../core/location/geo.dart';
 import '../../../core/location/proveedor_gps.dart';
 import '../../../core/location/ubicacion_providers.dart';
@@ -45,7 +46,7 @@ class BarraUbicacion extends ConsumerWidget {
     final u = ref.watch(ubicacionProvider);
     final radio = ref.watch(radioProvider);
     final (icono, color) = switch (u.nivel) {
-      NivelPrecision.alta => (Icons.gps_fixed, AyniColors.verde),
+      NivelPrecision.alta => (Icons.gps_fixed, AyniColor.primario),
       NivelPrecision.media => (Icons.gps_fixed, Colors.orange),
       NivelPrecision.baja => (Icons.gps_not_fixed, Colors.orange),
       NivelPrecision.sinGps => (Icons.location_city, Colors.grey),
@@ -193,7 +194,7 @@ class TarjetaPublicacion extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
         side: urgente
-            ? const BorderSide(color: AyniColors.rojo, width: 2)
+            ? const BorderSide(color: AyniColor.emergencia, width: 2)
             : const BorderSide(color: AyniPaleta.borde),
       ),
       clipBehavior: Clip.antiAlias,

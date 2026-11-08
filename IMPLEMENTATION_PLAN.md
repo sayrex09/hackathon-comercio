@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 8A hechas. Siguiente: Etapa 9 (modo emergencia del vecino). |
+| **Estado** | En curso: etapas 0 a 8A y 10 hechas. Falta la Etapa 9 (modo emergencia del vecino). |
 
 ## Estado de avance
 
@@ -23,10 +23,10 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
 | 8A | Mi familia sin rostro | ✅ Hecha | No publica teléfono: hacerlo requeriría decisión y migración (D5) |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
-| 9 | Modo emergencia del vecino | ⏭ Siguiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
-| 10 | Perfil, mapa y pendientes | Pendiente | Destinos que faltan en Figma |
+| 9 | Modo emergencia del vecino | ⏭ Siguiente | BUG-01 decidido: responder que se ayuda exige cuenta verificada |
+| 10 | Perfil, mapa y pendientes | ✅ Hecha | Falta un canal de contacto real para Ayuda |
 
-**Última verificación** (`1248898`): `flutter analyze` sin problemas y `flutter test` con 333 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
+**Última verificación** (cierre de la Etapa 10): `flutter analyze` sin problemas y `flutter test` con 376 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
 
 **Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
 
@@ -42,10 +42,8 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 
 | Qué | Se resuelve en |
 |---|---|
-| `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
+| `AyniPaleta` y `AyniMedidas` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al retirar `sos_screen.dart` y migrar Buscar persona |
 | Tablero, Directorio y Recursos llevan a `/emergencia/tablero`, que aún muestra la pantalla anterior (`sos_screen.dart`) | Etapa 9 |
-| «Pedir ayuda» de «Solo moderadores» y del error al publicar está oculto porque aún no existe `/ayuda` | Etapa 10 |
-| `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |
 | Pasos 2 y 3 del tutorial y texto legal en borrador (`versionConsentimiento = '2026-11-borrador'`) | Diseño y revisión legal |
 
@@ -427,13 +425,15 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** el orden «Más recientes» se calcula en el cliente (`p_orden` solo existe en `happyface`), la ubicación exacta aparece solo tras «Voy en camino», y directorio y recursos funcionan sin red.
 
-### Etapa 10 · Flujo 10: perfil, mapa y pendientes (M) · Pendiente
+### Etapa 10 · Flujo 10: perfil, mapa y pendientes (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/auth/presentation/editar_datos_screen.dart`, `features/community/presentation/mis_publicaciones_screen.dart`, `features/ayuda/presentation/ayuda_screen.dart` |
-| Modificar | `features/auth/presentation/perfil_screen.dart`, `features/community/presentation/{cola_screen,estado_sync_card}.dart`, `features/mapa/presentation/mapa_screen.dart`, `test/ui/pantallas_test.dart` |
-| Retirar | `shared/widgets/pantalla_pendiente.dart`, alias `AyniColors` |
+| Modificar | `features/auth/presentation/perfil_screen.dart`, `features/community/presentation/cola_screen.dart`, `features/mapa/presentation/mapa_screen.dart`, `test/widget_test.dart`; nuevo `test/ui/perfil_mapa_test.dart` |
+| Retirar | `features/community/presentation/estado_sync_card.dart`, `shared/widgets/pantalla_pendiente.dart`, alias `AyniColors` |
+
+**Diferencias con Figma:** «Mi rostro» queda fuera (D2). Pendientes dice «cuando hay internet y la app está abierta» en lugar de «aunque cierres la app», porque no hay sincronización en segundo plano, y el SOS indica la hora real del próximo intento en lugar de «cada minuto». El mapa conserva los filtros por tipo, la barra de ubicación con «Usar mi GPS» y el radio de 10 km. Ayuda solo trae preguntas frecuentes y números oficiales: Figma promete «contacto», pero el proyecto aún no tiene un canal real. Editar datos, Mis publicaciones y Ayuda no estaban dibujadas; usan los componentes v4.
 
 ### Orden y dependencias
 

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme.dart';
+import '../../../app/tokens.dart';
 import '../../../core/accesibilidad/voz_y_enlaces.dart';
 import '../../../core/db/ayni_database.dart';
 import '../../../core/location/geo.dart';
@@ -111,7 +111,7 @@ class _EstadoEmergencia extends StatelessWidget {
     final confirmada = modo.emergenciaConfirmadaEn;
     return Card(
       key: const Key('emergencia-activa'),
-      color: AyniColors.rojo,
+      color: AyniColor.emergencia,
       child: ListTile(
         leading: Text(emoji, style: const TextStyle(fontSize: 28)),
         title: Text(
@@ -184,7 +184,10 @@ class _MisSos extends ConsumerWidget {
                       Icons.schedule,
                       color: Colors.orange,
                     ),
-                    _ => const Icon(Icons.cloud_done, color: AyniColors.verde),
+                    _ => const Icon(
+                      Icons.cloud_done,
+                      color: AyniColor.primario,
+                    ),
                   },
                   IconButton(
                     key: Key('compartir-cerca-${s.id}'),

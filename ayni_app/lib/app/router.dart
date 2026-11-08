@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/editar_datos_screen.dart';
 import '../features/auth/presentation/ingreso_screen.dart';
+import '../features/ayuda/presentation/ayuda_screen.dart';
 import '../features/auth/presentation/perfil_screen.dart';
 import '../features/auth/presentation/verificar_cuenta_screen.dart';
 import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
+import '../features/community/presentation/mis_publicaciones_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/favores_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
@@ -168,6 +171,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => PublicacionScreen(id: s.pathParameters['id']!),
       ),
       GoRoute(path: '/cola', builder: (_, _) => const ColaScreen()),
+      GoRoute(
+        path: '/perfil/datos',
+        builder: (_, _) => const EditarDatosScreen(),
+      ),
+      GoRoute(
+        path: '/perfil/publicaciones',
+        builder: (_, _) => const MisPublicacionesScreen(),
+      ),
+      GoRoute(path: '/ayuda', builder: (_, _) => const AyudaScreen()),
       GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
       GoRoute(
         path: '/cerca/recibido/:id',

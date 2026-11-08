@@ -2,190 +2,146 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/sync/api_remota.dart';
+import '../../../app/tokens.dart';
+import '../../../core/nearby/nearby_providers.dart';
+import '../../../core/sync/sync_providers.dart';
 import '../../../shared/widgets/ayni_ui.dart';
-import '../../community/application/comunidad_providers.dart';
-import '../../community/presentation/estado_sync_card.dart';
+import '../../familia/application/familia_providers.dart';
 import '../application/auth_providers.dart';
-import '../domain/perfil.dart';
 
+String _cuenta(int n, String uno, String varios) =>
+    '$n ${n == 1 ? uno : varios}';
+
+/// Pestaña Perfil. Lo que está en el teléfono sigue disponible aunque el
+/// perfil no se pueda descargar.
 class PerfilScreen extends ConsumerWidget {
   const PerfilScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(miPerfilProvider);
-    return Scaffold(
-      body: switch (perfil) {
-        AsyncValue(:final value?) => _Contenido(perfil: value),
-        // Sin red el perfil puede fallar, y es cuando más importa el estado
-        // de envío.
-        AsyncValue(hasError: true) => ListView(
-          padding: const EdgeInsets.all(16),
-          children: const [
-            Text('No se pudo cargar tu perfil. Revisa la conexión.'),
-            SizedBox(height: 16),
-            EstadoSyncCard(),
-            MisPublicacionesLocales(),
-          ],
-        ),
-        AsyncData() => const Center(child: Text('Perfil no encontrado')),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
-    );
-  }
-}
-
-class _Contenido extends ConsumerWidget {
-  const _Contenido({required this.perfil});
-
-  final Perfil perfil;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        ListTile(
-          leading: const Icon(Icons.person),
-          title: Text(perfil.nombre, key: const Key('perfil-nombre')),
-          subtitle: Text(
-            '${perfil.esModerador ? 'Moderador' : 'Vecino'} · '
-            '${perfil.verificado ? 'verificado' : 'sin verificar'}',
-            key: const Key('perfil-estado'),
-          ),
-        ),
-        _DatosEditables(perfil: perfil),
-        const Divider(),
-        ListTile(
-          key: const Key('perfil-privacidad'),
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Tu ubicación no se guarda en tu perfil'),
-          subtitle: const Text(
-            'El GPS solo se usa en el teléfono para buscar cerca y para '
-            'ubicar lo que publicas. Otros vecinos ven un punto aproximado '
-            'hasta que el servidor los autoriza.',
-          ),
-        ),
-        const Divider(),
-        if (!perfil.verificado)
+    final p = perfil.value;
+    final familiares = ref.watch(miembrosProvider).value?.length;
+    final pendientes = ref.watch(pendientesProvider).value ?? 0;
+    final fallidas = ref.watch(fallidasProvider).value ?? 0;
+    final mias = ref.watch(misPublicacionesProvider).value ?? const [];
+    final activas = mias
+        .where((x) => x.estado == 'activa' || x.estado == 'en_atencion')
+        .length;
+    final redEncendida = ref.watch(estadoNearbyProvider).value?.activo ?? false;
+    // El encabezado y la banda los pone AyniShell.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AyniEspacio.e16,
+        0,
+        AyniEspacio.e16,
+        AyniEspacio.e16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AyniEspacio.e16,
+        children: [
+          if (p != null)
+            AyniLista(
+              hijos: [
+                AyniPersona(
+                  key: const Key('perfil-nombre'),
+                  nombre: p.nombre,
+                  detalle:
+                      '${p.esModerador ? 'Moderador' : 'Vecino'} · '
+                      '${p.verificado ? 'verificado' : 'sin verificar'}',
+                ),
+              ],
+            )
+          else if (perfil.hasError)
+            const AyniAviso(
+              'No se pudo cargar tu perfil. Revisa la conexión.',
+              tono: TonoAviso.aviso,
+            )
+          else if (perfil.isLoading)
+            const AyniCargando()
+          else
+            const AyniAviso('Perfil no encontrado.', tono: TonoAviso.aviso),
+          if (p != null && !p.verificado)
+            AyniLista(
+              hijos: [
+                AyniFila(
+                  key: const Key('ir-verificar'),
+                  icono: Icono.lock,
+                  titulo: 'Verificar mi cuenta',
+                  detalle: 'Si cambias de celular perderás tus datos',
+                  alTocar: () => context.push('/cuenta/verificar'),
+                ),
+                AyniFila(
+                  key: const Key('ir-ingresar'),
+                  icono: Icono.user,
+                  titulo: 'Ya tengo cuenta',
+                  detalle: 'Entra con tu correo y tu clave',
+                  alTocar: () => context.push('/cuenta/ingresar'),
+                ),
+              ],
+            ),
           AyniLista(
             hijos: [
               AyniFila(
-                key: const Key('ir-verificar'),
-                icono: Icono.shield,
-                titulo: 'Asegura tu cuenta',
-                detalle: 'Verifícala con correo y clave',
-                alTocar: () => context.push('/cuenta/verificar'),
+                key: const Key('editar-perfil'),
+                icono: Icono.pencil,
+                titulo: 'Editar mis datos',
+                detalle: 'Nombre y teléfono',
+                alTocar: () => context.push('/perfil/datos'),
               ),
               AyniFila(
-                key: const Key('ir-ingresar'),
-                icono: Icono.user,
-                titulo: 'Ya tengo cuenta',
-                detalle: 'Entra con tu correo y tu clave',
-                alTocar: () => context.push('/cuenta/ingresar'),
+                key: const Key('perfil-familia'),
+                icono: Icono.users,
+                titulo: 'Mi familia',
+                detalle: familiares == null
+                    ? 'Solo en este celular'
+                    : _cuenta(familiares, 'familiar', 'familiares'),
+                alTocar: () => context.push('/familia'),
+              ),
+              AyniFila(
+                key: const Key('perfil-cerca'),
+                icono: Icono.wifiOff,
+                titulo: 'Red cercana',
+                detalle: redEncendida ? 'Encendida' : 'Apagada',
+                alTocar: () => context.push('/cerca'),
+              ),
+              AyniFila(
+                key: const Key('perfil-cola'),
+                icono: Icono.clock,
+                titulo: 'Pendientes de envío',
+                detalle: [
+                  if (pendientes == 0)
+                    'Nada en cola'
+                  else
+                    '$pendientes en cola',
+                  if (fallidas > 0) '$fallidas con error',
+                ].join(' · '),
+                alTocar: () => context.push('/cola'),
+              ),
+              AyniFila(
+                key: const Key('perfil-publicaciones'),
+                icono: Icono.file,
+                titulo: 'Mis publicaciones',
+                detalle: _cuenta(activas, 'activa', 'activas'),
+                alTocar: () => context.push('/perfil/publicaciones'),
+              ),
+              AyniFila(
+                key: const Key('perfil-ayuda'),
+                icono: Icono.info,
+                titulo: 'Ayuda',
+                detalle: 'Preguntas frecuentes',
+                alTocar: () => context.push('/ayuda'),
               ),
             ],
-          )
-        else
-          FilledButton.tonal(
-            onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
-            child: const Text('Cerrar sesión'),
           ),
-        // Provisional: la etapa de Perfil les dará su sitio definitivo.
-        const Divider(),
-        const EstadoSyncCard(),
-        const MisPublicacionesLocales(),
-      ],
-    );
-  }
-}
-
-/// Datos que el propio usuario puede editar (columnas con `grant update`
-/// en el servidor: nombre y teléfono). Requiere conexión; el teléfono solo
-/// lo leen tú (`mi_perfil`) y quien el servidor autorice.
-class _DatosEditables extends ConsumerStatefulWidget {
-  const _DatosEditables({required this.perfil});
-  final Perfil perfil;
-  @override
-  ConsumerState<_DatosEditables> createState() => _DatosEditablesState();
-}
-
-class _DatosEditablesState extends ConsumerState<_DatosEditables> {
-  late final _nombre = TextEditingController(text: widget.perfil.nombre);
-  late final _tel = TextEditingController(text: widget.perfil.telefono ?? '');
-  bool _ocupado = false;
-
-  @override
-  void dispose() {
-    _nombre.dispose();
-    _tel.dispose();
-    super.dispose();
-  }
-
-  Future<void> _guardar() async {
-    final nombre = _nombre.text.trim();
-    final tel = _tel.text.replaceAll(RegExp(r'[\s-]'), '');
-    final m = ScaffoldMessenger.of(context);
-    if (nombre.length < 2 || nombre.length > 60) {
-      m.showSnackBar(const SnackBar(content: Text('Nombre: 2 a 60 letras.')));
-      return;
-    }
-    if (tel.isNotEmpty && !RegExp(r'^\+?\d{6,15}$').hasMatch(tel)) {
-      m.showSnackBar(const SnackBar(content: Text('Teléfono inválido.')));
-      return;
-    }
-    setState(() => _ocupado = true);
-    try {
-      await ref
-          .read(apiComunidadProvider)
-          .actualizarPerfil(nombre: nombre, telefono: tel.isEmpty ? null : tel);
-      ref.invalidate(miPerfilProvider);
-      m.showSnackBar(const SnackBar(content: Text('Perfil actualizado.')));
-    } on ErrorRemoto catch (e) {
-      m.showSnackBar(
-        SnackBar(
-          content: Text(
-            e.clase == ClaseError.red
-                ? 'Sin conexión: el perfil se edita con conexión.'
-                : e.mensaje,
-          ),
-        ),
-      );
-    }
-    if (mounted) setState(() => _ocupado = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ExpansionTile(
-      key: const Key('editar-perfil'),
-      title: const Text('Editar mis datos'),
-      childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        TextField(
-          key: const Key('perfil-editar-nombre'),
-          controller: _nombre,
-          maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Nombre visible'),
-        ),
-        TextField(
-          key: const Key('perfil-editar-telefono'),
-          controller: _tel,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            labelText: 'Teléfono (opcional, privado)',
-          ),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            key: const Key('perfil-guardar'),
-            onPressed: _ocupado ? null : _guardar,
-            child: const Text('Guardar'),
-          ),
-        ),
-      ],
+          if (p != null && p.verificado)
+            AyniEnlace(
+              'Cerrar sesión',
+              alTocar: () => ref.read(sesionProvider.notifier).cerrarSesion(),
+            ),
+        ],
+      ),
     );
   }
 }

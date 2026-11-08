@@ -19,36 +19,32 @@ void main() {
     expect(find.text('Sin internet · Red apagada'), findsOneWidget);
     expect(find.textContaining('Emergencia'), findsNothing);
 
+    await irA(tester, 'Servicios');
+    await tocar(tester, find.byKey(const Key('publicar-servicios')));
+    await tocar(tester, find.byKey(const Key('categoria-gasfiteria')));
+    await tocar(tester, find.byKey(const Key('publicar-enviar')));
+
     await irA(tester, 'Perfil');
-    await ver(tester, find.text('Sin conexión · modo local'));
-    expect(find.text('Sin conexión · modo local'), findsOneWidget);
-
-    await tocar(tester, find.byKey(const Key('nueva-publicacion')));
-    await tester.enterText(
-      find.byKey(const Key('campo-titulo')),
-      'Clases de quechua',
-    );
-    await tester.tap(find.byKey(const Key('publicar-guardar')));
-    await tester.pumpAndSettle();
-
-    await ver(tester, find.text('servicio · pendiente'));
-    expect(find.text('servicio · pendiente'), findsOneWidget);
-    await arriba(tester);
-    await ver(tester, find.textContaining('1 pendientes de enviar'));
-    expect(find.textContaining('1 pendientes de enviar'), findsOneWidget);
+    await ver(tester, find.text('1 en cola'));
+    await tocar(tester, find.byKey(const Key('perfil-publicaciones')));
+    expect(find.text('Se enviará cuando haya conexión'), findsOneWidget);
+    await tocar(tester, find.text('Volver'));
+    await tocar(tester, find.byKey(const Key('perfil-cola')));
+    expect(find.text('Publicación: Gasfitería a domicilio'), findsOneWidget);
     expect(app.srv.llamadasPublicar, 0);
 
     app.cambiarRed(true);
     await tester.pumpAndSettle();
-    expect(find.text('En línea'), findsOneWidget);
     expect(find.text('Sin internet · Red apagada'), findsNothing);
-    expect(find.textContaining('0 pendientes de enviar'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('servicio · enviada'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    expect(
+      find.text('Todo lo que creaste ya fue confirmado por el servidor.'),
+      findsOneWidget,
     );
-    expect(find.text('servicio · enviada'), findsOneWidget);
+    await tocar(tester, find.text('Volver'));
+    await ver(tester, find.text('Nada en cola'));
+    await tocar(tester, find.byKey(const Key('perfil-publicaciones')));
+    expect(find.text('Se enviará cuando haya conexión'), findsNothing);
+    expect(find.text('Gasfitería a domicilio'), findsOneWidget);
     expect(app.srv.filas, hasLength(1), reason: 'sin duplicar');
   }, hayRed: false);
 

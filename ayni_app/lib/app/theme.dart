@@ -2,14 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// Alias de los colores anteriores, mientras se migran las pantallas al
-/// Rediseño v4. Código nuevo: usar [AyniColor].
-abstract final class AyniColors {
-  static const verde = AyniColor.primario;
-  static const rojo = AyniColor.emergencia;
-  static const rojoOscuro = AyniColor.emergencia;
-}
-
 /// Color principal y fondo suave de una función de la app.
 class TonoFuncion {
   const TonoFuncion(this.principal, this.suave, {Color? texto})

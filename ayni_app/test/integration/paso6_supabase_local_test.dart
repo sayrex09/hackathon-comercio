@@ -218,6 +218,45 @@ void main() {
 
     test('ofrecer ayuda autoriza la ubicación exacta; «voy en camino» pasa '
         'el SOS a en_atencion y el autor lo ve al refrescar', () async {
+      // BUG-01 (migración 20261108050000): una cuenta SIN verificar no puede
+      // ofrecer ayuda. El servidor lo rechaza (AY020), la operación queda
+      // como fallida y la ubicación sigue aproximada.
+      await _psql(
+        "update perfiles set verificado = false where id = '${b.uid}'",
+      );
+      await b.cola.responder(
+        autorId: b.uid,
+        publicacionId: sosServidor,
+        tipo: 'ofrezco_ayuda',
+      );
+      final rechazo = await b.motor.sincronizar(forzar: true);
+      expect(rechazo.fallidas, 1, reason: 'AY020 es un rechazo definitivo');
+      expect(
+        await _psql(
+          "select count(*) from respuestas where publicacion_id = '$sosServidor'",
+        ),
+        '0',
+      );
+      final sinVerificar = await b.api.detalle(
+        id: sosServidor,
+        lat: _cercaB.lat,
+        lng: _cercaB.lng,
+      );
+      expect(
+        _metros(
+          (sinVerificar!['lat'] as num).toDouble(),
+          (sinVerificar['lng'] as num).toDouble(),
+          _exacta.lat,
+          _exacta.lng,
+        ),
+        inInclusiveRange(45, 155),
+        reason: 'sin verificar, la ubicación sigue aproximada',
+      );
+
+      // Ya verificada: ofrecer ayuda sí autoriza la ubicación exacta.
+      await _psql(
+        "update perfiles set verificado = true where id = '${b.uid}'",
+      );
       await b.cola.responder(
         autorId: b.uid,
         publicacionId: sosServidor,
@@ -237,10 +276,6 @@ void main() {
       );
       expect(desvio, lessThan(1));
 
-      // Responder que se ayuda exige cuenta verificada (AY020).
-      await _psql(
-        "update perfiles set verificado = true where id = '${b.uid}'",
-      );
       await b.cola.responder(
         autorId: b.uid,
         publicacionId: sosServidor,
@@ -283,6 +318,10 @@ void main() {
       );
       var d = await b.api.detalle(id: id, lat: _cercaB.lat, lng: _cercaB.lng);
       expect(d!['contacto'], isNull);
+      // Ofrecer ayuda exige cuenta verificada (AY020, BUG-01).
+      await _psql(
+        "update perfiles set verificado = true where id = '${b.uid}'",
+      );
       await b.cola.responder(
         autorId: b.uid,
         publicacionId: id,

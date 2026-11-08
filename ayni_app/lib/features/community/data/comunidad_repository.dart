@@ -108,6 +108,7 @@ class OperacionCola {
     required this.estado,
     required this.intentos,
     required this.creadoEn,
+    this.ref,
     this.ultimoError,
     this.proximoIntentoEn,
   });
@@ -116,6 +117,9 @@ class OperacionCola {
   final String origen;
   final int seq;
   final String tipo;
+
+  /// Publicación afectada, en las acciones; id de la entidad, en `outbox`.
+  final String? ref;
   final String descripcion;
   final String estado;
   final int intentos;
@@ -182,6 +186,7 @@ class ComunidadRepositorio {
             origen: f.read<String>('origen'),
             seq: f.read<int>('seq'),
             tipo: f.read<String>('tipo'),
+            ref: f.readNullable<String>('ref'),
             descripcion: _describir(
               f.read<String>('tipo'),
               f.read<String>('payload'),

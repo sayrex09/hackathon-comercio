@@ -7,10 +7,12 @@ import '../features/auth/presentation/verificar_cuenta_screen.dart';
 import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
-import '../features/community/presentation/lista_publicaciones_screen.dart';
+import '../features/community/presentation/favores_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
 import '../features/community/presentation/publicar_screen.dart';
 import '../features/community/presentation/publicar_tipo_screen.dart';
+import '../features/community/presentation/servicios_categoria_screen.dart';
+import '../features/community/presentation/servicios_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
 import '../features/emergencia/presentation/control_nearby.dart';
 import '../features/emergencia/presentation/sos_recibido_screen.dart';
@@ -91,28 +93,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           tipoInicial: s.uri.queryParameters['tipo'] ?? 'servicio',
         ),
       ),
+      GoRoute(path: '/servicios', builder: (_, _) => const ServiciosScreen()),
       GoRoute(
-        path: '/servicios',
-        builder: (_, _) => const AyniPantalla(
-          lectura: 'Servicios de tus vecinos.',
-          banda: BandaNearby(),
-          cuerpo: ListaPublicacionesScreen(
-            grupo: 'servicios',
-            titulo: 'Servicios',
-          ),
-        ),
+        path: '/servicios/:oficio',
+        builder: (_, s) =>
+            ServiciosCategoriaScreen(oficioId: s.pathParameters['oficio']!),
       ),
-      GoRoute(
-        path: '/favores',
-        builder: (_, _) => const AyniPantalla(
-          lectura: 'Cadena de favores entre vecinos.',
-          banda: BandaNearby(),
-          cuerpo: ListaPublicacionesScreen(
-            grupo: 'favores',
-            titulo: 'Cadena de Favores',
-          ),
-        ),
-      ),
+      GoRoute(path: '/favores', builder: (_, _) => const FavoresScreen()),
       GoRoute(
         path: '/sos',
         builder: (_, _) => const AyniPantalla(

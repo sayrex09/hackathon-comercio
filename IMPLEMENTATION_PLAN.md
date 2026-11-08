@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 4 hechas. Siguiente: Etapa 5 (Servicios y Favores). |
+| **Estado** | En curso: etapas 0 a 5 hechas. Siguiente: Etapa 6 (publicar). |
 
 ## Estado de avance
 
@@ -18,8 +18,8 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 2 | Inicio según modo y rol | ✅ Hecha | `1524e6b` |
 | 3 | Moderación | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108040000_resumen_emergencia` |
 | 4 | Red cercana | ✅ Hecha, sin prueba física | Falta probar Nearby entre dos teléfonos físicos |
-| 5 | Servicios y Favores | ⏭ Siguiente | D3 decidida |
-| 6 | Publicar con plantillas | Pendiente | D3 decidida |
+| 5 | Servicios y Favores | ✅ Hecha | Sin pendientes |
+| 6 | Publicar con plantillas | ⏭ Siguiente | D3 decidida |
 | 7 | SOS | Pendiente | D1 y D4 decididas |
 | 8A | Mi familia sin rostro | Pendiente | D5 decidida |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
@@ -360,13 +360,15 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Riesgo:** Nearby no se ha probado entre dos teléfonos físicos. El defecto de `hola` antes de `conectado` ya está corregido en código (`0791980`), pero solo se verificó con un transporte falso; la prueba real se describe en `docs/ayni-2.0/prueba-fisica-nearby.md`. Aplica D6.
 
-### Etapa 5 · Flujo 5: Servicios y Favores (L) · Pendiente
+### Etapa 5 · Flujo 5: Servicios y Favores (L) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/community/presentation/{servicios,servicios_categoria,favores,mi_favor}_screen.dart`, `features/community/domain/oficios_v4.dart` (mapeo D3) |
 | Modificar | `features/community/presentation/{publicacion_screen,widgets}.dart`, `lib/app/router.dart`, `test/ui/pantallas_test.dart` |
 | Retirar | `features/community/presentation/lista_publicaciones_screen.dart` |
+
+**Diferencias con Figma:** el contacto de un servicio es público, así que el aviso «Contacto protegido» no pide verificar; verificar solo hace falta para dar visto bueno (AY001), y es lo que se ofrece. Tras los seis oficios de Figma siguen las demás categorías del servidor. D7, D11 y D12 aplicadas: sin «Reportar», horario ni dirección. Mi favor muestra la hora de cada respuesta, porque no hay distancia de quien responde.
 
 **Aceptación:** `3b`, `3c` y `3d` responden a resultados reales del servidor (AY004 para «estás lejos»), la distancia se rotula como aproximada y los filtros funcionan sin red.
 

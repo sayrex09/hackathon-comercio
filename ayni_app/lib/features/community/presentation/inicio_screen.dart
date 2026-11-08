@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
 import '../../../app/tokens.dart';
 import '../../../core/db/db_providers.dart';
 import '../../../core/location/geo.dart';
 import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
+import '../../../shared/ui/componentes.dart';
 import '../../../shared/ui/indicadores.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../../auth/application/auth_providers.dart';
@@ -79,6 +81,7 @@ class _Variante {
     this.tituloOpciones,
     this.nota,
     this.amplia = false,
+    this.cuadricula = false,
   });
 
   final List<Widget> estado;
@@ -91,6 +94,10 @@ class _Variante {
 
   /// Agrupa zona con SOS y título con lista, como el Inicio del vecino.
   final bool amplia;
+
+  /// Inicio amigable del día a día: Servicios, Favores, SOS y Buscar persona
+  /// en cuatro botones grandes de color, en lugar del mosaico y la lista.
+  final bool cuadricula;
 }
 
 class _Secundario extends StatelessWidget {
@@ -184,28 +191,14 @@ class InicioScreen extends ConsumerWidget {
     return switch (varianteInicio(modo)) {
       VarianteInicio.normal => _Variante(
         amplia: !moderador,
-        estado: [IndicadorUbicacion(sufijo: moderador ? 'Moderación' : null)],
+        cuadricula: true,
+        estado: [_BarraEstado(sufijo: moderador ? 'Moderación' : null)],
         claveSos: 'ir-sos',
-        tituloSos: 'Emergencia (SOS)',
-        detalleSos: 'Pide ayuda a tus vecinos',
-        tituloOpciones: '¿En qué te ayudamos hoy?',
+        tituloSos: 'SOS',
+        detalleSos: 'Pedir ayuda ahora',
+        // Servicios, Favores, SOS y Buscar persona van en la cuadrícula.
         opciones: [
-          _Opcion(
-            'ir-servicios',
-            Icono.wrench,
-            'Servicios',
-            'Gasfitero, electricista y más',
-            () => ir('/servicios'),
-          ),
-          _Opcion(
-            'ir-favores',
-            Icono.heart,
-            'Favores',
-            'Pide o presta una mano',
-            () => ir('/favores'),
-          ),
           familia('Guardado solo en tu celular'),
-          buscar,
           if (moderador) panel,
         ],
       ),
@@ -308,7 +301,8 @@ class InicioScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final modo = ref.watch(modoProvider).value ?? const ModoOperacion();
     final sesion = ref.watch(sesionProvider);
-    final moderador = ref.watch(miPerfilProvider).value?.esModerador ?? false;
+    final perfil = ref.watch(miPerfilProvider).value;
+    final moderador = perfil?.esModerador ?? false;
     final v = _variante(
       context,
       modo: modo,
@@ -349,18 +343,29 @@ class InicioScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AyniEspacio.e16),
           ],
+          _Saludo(
+            nombre: primerNombre(perfil?.nombre),
+            subtitulo: v.cuadricula ? 'Elige lo que necesitas' : null,
+          ),
+          const SizedBox(height: AyniEspacio.e16),
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AyniEspacio.e16,
             children: v.estado,
           ),
           SizedBox(height: cerca),
-          AyniMosaicoSos(
-            key: Key(v.claveSos),
-            titulo: v.tituloSos,
-            detalle: v.detalleSos,
-            alTocar: () => context.push('/sos'),
-          ),
+          if (v.cuadricula)
+            _Cuadricula(
+              alSos: () => context.push('/sos'),
+              ir: (ruta) => context.push(ruta),
+            )
+          else
+            AyniMosaicoSos(
+              key: Key(v.claveSos),
+              titulo: v.tituloSos,
+              detalle: v.detalleSos,
+              alTocar: () => context.push('/sos'),
+            ),
           SizedBox(height: lejos),
           if (tituloOpciones != null) ...[
             Text(
@@ -385,7 +390,339 @@ class InicioScreen extends ConsumerWidget {
             const SizedBox(height: AyniEspacio.e16),
             _Secundario(nota),
           ],
+          if (v.cuadricula) ...[
+            const SizedBox(height: AyniEspacio.e16),
+            _Resumen(
+              modo: modo,
+              pendientes: ref.watch(pendientesProvider).value ?? 0,
+              sesion: moderador ? 'Moderador' : 'Vecino',
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// Primer nombre para el saludo; sin nombre, «Vecino».
+String primerNombre(String? nombre) {
+  final n = nombre?.trim() ?? '';
+  return n.isEmpty ? 'Vecino' : n.split(RegExp(r'\s+')).first;
+}
+
+/// Colores de los cuatro botones grandes del Inicio (diseño anterior al
+/// Rediseño v4). Blanco sobre cada uno: verde 5,0:1, morado 5,7:1,
+/// azul 5,2:1; el rojo es el de emergencia de v4.
+abstract final class _Tonos {
+  static const servicios = TonoFuncion(Color(0xFF15803D), Color(0xFFDCFCE7));
+  static const favores = TonoFuncion(Color(0xFF7C3AED), Color(0xFFF3E8FF));
+  static const sos = TonoFuncion(
+    AyniColor.emergencia,
+    AyniColor.emergenciaSuave,
+  );
+  static const buscar = TonoFuncion(Color(0xFF2563EB), Color(0xFFDBEAFE));
+}
+
+class _Saludo extends StatelessWidget {
+  const _Saludo({required this.nombre, this.subtitulo});
+
+  final String nombre;
+  final String? subtitulo;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = subtitulo;
+    return Column(
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            'Hola, $nombre 👋',
+            key: const Key('saludo-inicio'),
+            textAlign: TextAlign.center,
+            style: AyniTexto.titulo.copyWith(color: AyniColor.texto),
+          ),
+        ),
+        if (sub != null) ...[
+          const SizedBox(height: AyniEspacio.e4),
+          Text(
+            sub,
+            textAlign: TextAlign.center,
+            style: AyniTexto.cuerpo.copyWith(color: AyniColor.textoSec),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Píldora [ Conectado · Ubicación ]. Con letra grande baja a dos líneas en
+/// vez de desbordar.
+class _BarraEstado extends ConsumerWidget {
+  const _BarraEstado({this.sufijo});
+
+  final String? sufijo;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enLinea = ref.watch(
+      modoProvider.select((m) => m.value?.enLinea ?? false),
+    );
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AyniEspacio.e16,
+          vertical: AyniEspacio.e8,
+        ),
+        decoration: BoxDecoration(
+          color: AyniColor.superficie,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AyniColor.separador),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AyniEspacio.e12,
+          runSpacing: AyniEspacio.e8,
+          children: [
+            Semantics(
+              key: const Key('indicador-conexion'),
+              label: enLinea ? 'Conectado a internet' : 'Conectando',
+              excludeSemantics: true,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    enLinea ? Icons.wifi : Icons.wifi_find,
+                    size: 20,
+                    color: enLinea ? AyniColor.primario : AyniColor.textoSec,
+                  ),
+                  const SizedBox(width: AyniEspacio.e4),
+                  Flexible(
+                    child: Text(
+                      enLinea ? 'Conectado' : 'Conectando…',
+                      style: AyniTexto.secundarioFuerte.copyWith(
+                        color: AyniColor.texto,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AyniIcono(
+                  Icono.mapPin,
+                  color: AyniColor.textoSec,
+                  tamano: 20,
+                ),
+                const SizedBox(width: AyniEspacio.e4),
+                Flexible(child: IndicadorUbicacion(sufijo: sufijo)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Las cuatro tareas principales en cuadrícula 2x2.
+class _Cuadricula extends StatelessWidget {
+  const _Cuadricula({required this.alSos, required this.ir});
+
+  final VoidCallback alSos;
+  final void Function(String ruta) ir;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      const espacio = AyniEspacio.e12;
+      final ancho = (c.maxWidth - espacio) / 2;
+      // Alto: lo que pide el contenido (ícono + 2 líneas de título a lo
+      // sumo 1,3×) o un cuadrado algo achatado, lo que sea mayor.
+      final titulo = MediaQuery.textScalerOf(context)
+          .clamp(maxScaleFactor: 1.3)
+          .scale(22);
+      final contenido = 24 + 64 + 10 + 2 * 1.1 * titulo + 8;
+      final porAncho = (ancho * 0.82).clamp(130.0, 180.0);
+      final alto = porAncho > contenido ? porAncho : contenido;
+      Widget tarjeta(
+        String clave,
+        String titulo,
+        String descripcion,
+        IconData icono,
+        TonoFuncion tono,
+        VoidCallback alTocar,
+      ) => Expanded(
+        child: SizedBox(
+          height: alto,
+          child: TarjetaAccion(
+            key: Key(clave),
+            titulo: titulo,
+            descripcion: descripcion,
+            icono: icono,
+            tono: tono,
+            onTap: alTocar,
+          ),
+        ),
+      );
+      return Column(
+        children: [
+          Row(
+            children: [
+              tarjeta(
+                'ir-servicios',
+                'Servicios',
+                'Gasfitero, electricista y más',
+                Icons.storefront,
+                _Tonos.servicios,
+                () => ir('/servicios'),
+              ),
+              const SizedBox(width: espacio),
+              tarjeta(
+                'ir-favores',
+                'Favores',
+                'Pide o presta una mano, sin dinero',
+                Icons.volunteer_activism,
+                _Tonos.favores,
+                () => ir('/favores'),
+              ),
+            ],
+          ),
+          const SizedBox(height: espacio),
+          Row(
+            children: [
+              tarjeta(
+                'ir-sos',
+                'SOS',
+                'Pide ayuda a tus vecinos',
+                Icons.crisis_alert,
+                _Tonos.sos,
+                alSos,
+              ),
+              const SizedBox(width: espacio),
+              tarjeta(
+                'ir-buscar-persona',
+                'Buscar persona',
+                'Buscar o reportar a alguien',
+                Icons.person_search,
+                _Tonos.buscar,
+                () => ir('/buscar-persona'),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Estado · pendientes · sesión, al pie del Inicio. Tocar «pendientes» abre
+/// la cola. Con letra grande las tres celdas se apilan.
+class _Resumen extends StatelessWidget {
+  const _Resumen({
+    required this.modo,
+    required this.pendientes,
+    required this.sesion,
+  });
+
+  final ModoOperacion modo;
+  final int pendientes;
+  final String sesion;
+
+  @override
+  Widget build(BuildContext context) {
+    final apilar = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    final estado = modo.enLinea ? 'En línea' : 'Conectando…';
+    Widget celda({
+      required String clave,
+      required IconData icono,
+      required String arriba,
+      required String abajo,
+      required Color color,
+      VoidCallback? alTocar,
+    }) {
+      final contenido = Semantics(
+        key: Key(clave),
+        button: alTocar != null,
+        label: '$arriba $abajo',
+        excludeSemantics: true,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AyniRadio.r16),
+          onTap: alTocar,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.all(AyniEspacio.e8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icono, color: AyniColor.primario, size: 28),
+                  const SizedBox(height: AyniEspacio.e4),
+                  Text(
+                    arriba,
+                    textAlign: TextAlign.center,
+                    style: AyniTexto.secundario.copyWith(
+                      color: AyniColor.textoSec,
+                    ),
+                  ),
+                  Text(
+                    abajo,
+                    textAlign: TextAlign.center,
+                    style: AyniTexto.cuerpoFuerte.copyWith(color: color),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      return apilar ? contenido : Expanded(child: contenido);
+    }
+
+    final celdas = [
+      celda(
+        clave: 'resumen-estado',
+        icono: Icons.cloud_done_outlined,
+        arriba: 'Estado:',
+        abajo: estado,
+        color: modo.enLinea ? AyniColor.primario : AyniColor.textoSec,
+      ),
+      celda(
+        clave: 'resumen-cola',
+        icono: Icons.assignment_turned_in_outlined,
+        arriba: '$pendientes',
+        abajo: pendientes == 1 ? 'pendiente' : 'pendientes',
+        color: AyniColor.texto,
+        alTocar: () => context.push('/cola'),
+      ),
+      celda(
+        clave: 'resumen-sesion',
+        icono: Icons.group_outlined,
+        arriba: 'Sesión:',
+        abajo: sesion,
+        color: AyniColor.texto,
+      ),
+    ];
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AyniColor.superficie,
+        borderRadius: BorderRadius.circular(AyniRadio.r20),
+        border: Border.all(color: AyniColor.separador),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AyniEspacio.e8),
+        child: apilar
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: celdas,
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: celdas,
+              ),
       ),
     );
   }

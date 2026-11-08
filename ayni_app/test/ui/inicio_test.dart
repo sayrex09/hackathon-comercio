@@ -87,9 +87,14 @@ void main() {
     app,
   ) async {
     await _pantallaAlta(tester);
-    expect(find.text('Emergencia (SOS)'), findsOneWidget);
-    expect(find.text('¿En qué te ayudamos hoy?'), findsOneWidget);
-    _hay(['ir-sos', 'ir-servicios', 'ir-favores', 'ir-familia']);
+    // Inicio amigable: logo, saludo y cuatro botones grandes de color.
+    expect(find.byKey(const Key('ayni-marca')), findsOneWidget);
+    expect(find.text('Elige lo que necesitas'), findsOneWidget);
+    expect(find.text('SOS'), findsOneWidget);
+    expect(find.text('Conectado'), findsOneWidget);
+    _hay(['ir-sos', 'ir-servicios', 'ir-favores', 'ir-buscar-persona']);
+    _hay(['ir-familia', 'resumen-estado', 'resumen-cola', 'resumen-sesion']);
+    expect(find.text('Vecino'), findsOneWidget);
     _noHay(['ir-moderacion', 'acceso-sos', 'banda-nearby']);
   });
 
@@ -211,5 +216,46 @@ void main() {
       _hay(['encabezado-volver', contenido]);
       _noHay(['volver']);
     });
+  }
+
+  // Inicio amigable: con letra grande y pantalla angosta no desborda y los
+  // cuatro botones siguen siendo tocables.
+  for (final ancho in const [320.0, 360.0]) {
+    for (final escala in const [1.0, 1.5, 2.0]) {
+      testWidgets('Inicio a ${ancho.toInt()} dp y ${(escala * 100).toInt()} %: '
+          'sin desbordes', (tester) async {
+        tester.view.devicePixelRatio = 2;
+        tester.view.physicalSize = Size(ancho * 2, 760 * 2);
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final errores = <String>[];
+        final previo = FlutterError.onError;
+        FlutterError.onError = (e) => errores.add(e.toString());
+        final app = AppPrueba();
+        try {
+          await app.arrancar(tester);
+          for (final c in [
+            'ir-servicios',
+            'ir-favores',
+            'ir-sos',
+            'ir-buscar-persona',
+            'resumen-cola',
+          ]) {
+            await ver(tester, _clave(c));
+            final t = tester.getSize(_clave(c));
+            expect(t.height, greaterThanOrEqualTo(48), reason: c);
+          }
+        } finally {
+          FlutterError.onError = previo;
+          await app.cerrar(tester);
+        }
+        bool deInicio(String e) =>
+            e.contains('inicio_screen.dart') ||
+            e.contains('ayni_marca.dart') ||
+            e.contains('ayni_encabezado.dart');
+        expect(errores.where(deInicio), isEmpty);
+      });
+    }
   }
 }

@@ -15,6 +15,7 @@ export 'ayni_fila.dart';
 export 'ayni_hoja.dart';
 export 'ayni_icono.dart';
 export 'ayni_lista.dart';
+export 'ayni_marca.dart';
 export 'ayni_mosaico_sos.dart';
 export 'ayni_pantalla.dart';
 export 'ayni_persona.dart';

@@ -36,7 +36,11 @@ class AyniShell extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const BandaNearby(),
-            AyniEncabezado.inicio(saludo: titulo, lectura: lectura),
+            // Inicio lleva el logo arriba y el saludo en su propio cuerpo.
+            if (shell.currentIndex == 0)
+              AyniEncabezado.marca(lectura: lectura)
+            else
+              AyniEncabezado.inicio(saludo: titulo, lectura: lectura),
             Expanded(child: shell),
           ],
         ),

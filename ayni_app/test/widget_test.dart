@@ -83,7 +83,7 @@ void main() {
   });
 
   testApp('arranca con sesión anónima y tema verde', (tester, app) async {
-    expect(find.text('Hola, Vecino'), findsOneWidget);
+    expect(find.text('Hola, Vecino 👋'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);

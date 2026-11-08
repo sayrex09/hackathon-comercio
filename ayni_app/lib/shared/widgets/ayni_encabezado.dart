@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/tokens.dart';
 import '../../core/accesibilidad/boton_oir.dart';
 import 'ayni_icono.dart';
+import 'ayni_marca.dart';
 
 /// V4 · Encabezado de una sola fila.
 ///
@@ -16,16 +17,26 @@ class AyniEncabezado extends ConsumerWidget {
     required String this.saludo,
     required this.lectura,
     super.key,
-  }) : alVolver = null;
+  }) : alVolver = null,
+       marca = false;
 
   const AyniEncabezado.interior({
     required this.lectura,
     this.alVolver,
     super.key,
-  }) : saludo = null;
+  }) : saludo = null,
+       marca = false;
+
+  /// Logo de AYNI en vez de saludo: la pestaña Inicio lleva el saludo en
+  /// su propio cuerpo.
+  const AyniEncabezado.marca({required this.lectura, super.key})
+    : saludo = null,
+      alVolver = null,
+      marca = true;
 
   final String? saludo;
   final String lectura;
+  final bool marca;
 
   /// Por defecto vuelve a la pantalla anterior o, si no hay, a Inicio.
   final VoidCallback? alVolver;
@@ -59,7 +70,9 @@ class AyniEncabezado extends ConsumerWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            if (s != null)
+            if (marca)
+              const Flexible(child: AyniMarca())
+            else if (s != null)
               Expanded(
                 child: Text(
                   s,

@@ -163,21 +163,21 @@ class InicioScreen extends ConsumerWidget {
       'Buscar o reportar a alguien',
       () => ir('/buscar-persona'),
     );
-    // El tablero, el directorio y los recursos aún viven en la pantalla de
-    // SOS; tendrán destino propio en las etapas 7 y 9.
+    // El tablero, el directorio y los recursos tendrán destino propio en la
+    // Etapa 9.
     _Opcion directorio(String titulo, String detalle) => _Opcion(
       'ir-directorio',
       Icono.phone,
       titulo,
       detalle,
-      () => ir('/sos'),
+      () => ir('/emergencia/tablero'),
     );
     _Opcion tablero(String detalle) => _Opcion(
       'ir-tablero',
       Icono.file,
       'Tablero de ayuda',
       detalle,
-      () => ir('/sos'),
+      () => ir('/emergencia/tablero'),
     );
     final confirmada = modo.emergenciaConfirmadaEn;
     final contacto = modo.ultimoContacto;
@@ -269,7 +269,7 @@ class InicioScreen extends ConsumerWidget {
             Icono.droplet,
             'Recursos',
             'Agua, atención y zonas seguras',
-            () => ir('/sos'),
+            () => ir('/emergencia/tablero'),
           ),
           buscar,
           // Sin esto, la moderación no podría cerrar la emergencia.

@@ -65,6 +65,8 @@ dependencies:
   integration_test:
     sdk: flutter
   flutter_svg: ^2.3.2
+  qr_flutter: ^4.1.0
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

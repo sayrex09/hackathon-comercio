@@ -246,6 +246,10 @@ void main() {
         '/publicar/nuevo?tipo=emergencia_reporte',
         '/publicar/nuevo/frase?tipo=emergencia_reporte',
         '/publicar/listo/abc?tipo=emergencia_recurso',
+        '/sos/que-pasa',
+        '/sos/enviando',
+        '/sos/estado/abc',
+        '/sos/codigo/abc',
       ]) {
         expect(
           redirigirPrimerUso(aceptado: false, destino: u(ruta)),

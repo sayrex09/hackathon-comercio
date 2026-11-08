@@ -20,6 +20,10 @@ import '../features/community/presentation/servicios_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
 import '../features/emergencia/presentation/control_nearby.dart';
 import '../features/emergencia/presentation/sos_recibido_screen.dart';
+import '../features/emergencia/presentation/sos/codigo_screen.dart';
+import '../features/emergencia/presentation/sos/estado_screen.dart';
+import '../features/emergencia/presentation/sos/que_pasa_screen.dart';
+import '../features/emergencia/presentation/sos/sos_inicio_screen.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
@@ -124,10 +128,25 @@ final routerProvider = Provider<GoRouter>((ref) {
             ServiciosCategoriaScreen(oficioId: s.pathParameters['oficio']!),
       ),
       GoRoute(path: '/favores', builder: (_, _) => const FavoresScreen()),
+      GoRoute(path: '/sos', builder: (_, _) => const SosInicioScreen()),
+      GoRoute(path: '/sos/que-pasa', builder: (_, _) => const QuePasaScreen()),
       GoRoute(
-        path: '/sos',
+        path: '/sos/enviando',
+        builder: (_, _) => const SosEstadoScreen(),
+      ),
+      GoRoute(
+        path: '/sos/estado/:id',
+        builder: (_, s) => SosEstadoScreen(id: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/sos/codigo/:id',
+        builder: (_, s) => SosCodigoScreen(id: s.pathParameters['id']!),
+      ),
+      // Provisional: la Etapa 9 reemplaza esta pantalla.
+      GoRoute(
+        path: '/emergencia/tablero',
         builder: (_, _) => const AyniPantalla(
-          lectura: 'Pedir ayuda a tus vecinos.',
+          lectura: 'Tablero de ayuda, recursos y directorio.',
           banda: BandaNearby(),
           cuerpo: SosScreen(),
         ),

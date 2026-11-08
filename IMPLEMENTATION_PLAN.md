@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 6 hechas. Siguiente: Etapa 7 (SOS). |
+| **Estado** | En curso: etapas 0 a 7 hechas. Siguiente: Etapa 8A (Mi familia). |
 
 ## Estado de avance
 
@@ -20,8 +20,8 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 4 | Red cercana | ✅ Hecha, sin prueba física | Falta probar Nearby entre dos teléfonos físicos |
 | 5 | Servicios y Favores | ✅ Hecha | Sin pendientes |
 | 6 | Publicar con plantillas | ✅ Hecha | Sin pendientes |
-| 7 | SOS | ⏭ Siguiente | D1 y D4 decididas |
-| 8A | Mi familia sin rostro | Pendiente | D5 decidida |
+| 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
+| 8A | Mi familia sin rostro | ⏭ Siguiente | D5 decidida |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
 | 9 | Modo emergencia del vecino | Pendiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
 | 10 | Perfil, mapa y pendientes | Pendiente | Destinos que faltan en Figma |
@@ -43,7 +43,7 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 | Qué | Se resuelve en |
 |---|---|
 | `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
-| Tablero, Directorio y Recursos llevan a `/sos`, también «Ver tablero de ayuda» y los totales de Moderación | Etapas 7 y 9 |
+| Tablero, Directorio y Recursos llevan a `/emergencia/tablero`, que aún muestra la pantalla anterior (`sos_screen.dart`) | Etapa 9 |
 | «Pedir ayuda» de «Solo moderadores» y del error al publicar está oculto porque aún no existe `/ayuda` | Etapa 10 |
 | `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |
@@ -383,13 +383,15 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** los errores AY010–AY015 marcan el campo correcto, el borrador se conserva y la prueba de catálogo cliente–servidor sigue pasando. Se mantiene la entrada por `?tipo=`.
 
-### Etapa 7 · Flujo 7: SOS (L · la más crítica) · Pendiente
+### Etapa 7 · Flujo 7: SOS (L · la más crítica) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/emergencia/presentation/sos/{sos_inicio,que_pasa,estado,codigo}_screen.dart`, `shared/widgets/ayni_llamar_emergencias.dart`, `features/emergencia/domain/sos_compacto.dart` (D4), `test/core/sos_compacto_test.dart` |
 | Modificar | `features/emergencia/application/sos_en_curso.dart` (D1), `lib/app/router.dart`, `pubspec.yaml`, `test/ui/sos_bloque_sabado_test.dart` |
 | Retirar | `features/emergencia/presentation/sos_screen.dart` (tras la Etapa 9) |
+
+**Diferencias con Figma:** D1 mantiene la pulsación de 3 s y los 5 s para cancelar, con «Se enviará en N s» en lugar de «se envía al tocar»; Volver durante la cuenta atrás cancela. «Tus vecinos ya pueden verlo» sustituye a «ya lo ven», porque no sabemos si alguien lo vio. La ubicación exacta la ven quienes respondan y los moderadores, no solo quien va en camino. D10: se muestra la hora de respuesta en lugar de «Llega en ~8 min». D4: el mensaje y el QR llevan texto legible además de `AYNI1`, porque aún no hay pantalla de recepción, y la ubicación va redondeada a ~100 m. Se añaden el aviso «Tu SOS sigue abierto», «Avisar por SMS a mi familia» y las categorías restantes bajo «Otra urgencia».
 
 **Aceptación:** nunca dice «entregado» sin confirmación del servidor, sigue siendo idempotente por `client_id`, y funciona con TalkBack y en modo avión.
 

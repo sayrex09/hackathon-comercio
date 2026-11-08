@@ -30,7 +30,7 @@ class _EmergenciaActivaScreenState
   bool _ocupado = false;
 
   // Provisional: el tablero propio llega en la Etapa 9.
-  void _verTablero() => context.push('/sos');
+  void _verTablero() => context.push('/emergencia/tablero');
 
   /// Consulta de nuevo antes de cerrar. `null` si no se pudo saber.
   Future<ResumenEmergencia?> _resumenFresco() async {

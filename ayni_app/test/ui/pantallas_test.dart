@@ -52,27 +52,25 @@ void main() {
       await irA(tester, 'SOS');
       await pedirSos(tester, 'atrapado');
 
-      await ver(tester, find.byKey(const Key('mis-sos')));
-      expect(find.byKey(const Key('mis-sos')), findsOneWidget);
+      expect(find.text('Tu SOS está guardado'), findsOneWidget);
       expect(
-        find.textContaining('Guardado solo en este teléfono'),
+        find.text('Se enviará solo cuando vuelva la señal.'),
         findsOneWidget,
       );
-      expect(find.textContaining('NO enviado'), findsOneWidget);
-      for (final prohibido in ['entregado', 'Entregado', 'recibido por']) {
+      for (final prohibido in ['entregado', 'Entregado', 'confirmado']) {
         expect(find.textContaining(prohibido), findsNothing);
       }
       expect(app.srv.llamadasPublicar, 0);
 
       app.cambiarRed(true);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Recibido por el servidor'), findsOneWidget);
+      expect(find.textContaining('SOS confirmado a las'), findsOneWidget);
       expect(app.srv.filas, hasLength(1));
       expect(app.srv.filas.values.single['tipo'], 'emergencia_reporte');
       expect(app.srv.filas.values.single['categoria'], 'atrapado');
 
       // Reintentar/forzar otra sincronización no duplica.
-      await tocar(tester, find.byKey(const Key('actualizar-mis-sos')));
+      await sincronizar(tester);
       expect(app.srv.filas, hasLength(1));
     }, hayRed: false);
 
@@ -83,8 +81,7 @@ void main() {
       );
       await irA(tester, 'SOS');
       await pedirSos(tester, 'herido');
-      await ver(tester, find.textContaining('No se pudo enviar'));
-      expect(find.textContaining('No se pudo enviar'), findsOneWidget);
+      expect(find.text('No se pudo enviar'), findsOneWidget);
       expect(app.srv.filas, isEmpty);
 
       await tocar(tester, find.text('Ver error'));
@@ -117,7 +114,7 @@ void main() {
       await sincronizar(tester);
       app.cambiarRed(false);
       await tester.pumpAndSettle();
-      await irA(tester, 'SOS');
+      await irA(tester, 'Tablero');
       await tocar(tester, find.text('Directorio'));
       expect(find.text('Bomberos Miraflores'), findsOneWidget);
     });

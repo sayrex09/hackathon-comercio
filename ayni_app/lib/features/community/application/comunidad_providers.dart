@@ -152,6 +152,7 @@ class AccionesComunidad {
   /// que el servidor lo confirme (nunca "entregado").
   Future<String> sos({
     required String categoria,
+    String? titulo,
     String? descripcion,
     int urgencia = 3,
   }) async {
@@ -172,6 +173,7 @@ class AccionesComunidad {
         .crearSos(
           autorId: uid,
           categoria: categoria,
+          titulo: titulo,
           lat: u.lat,
           lng: u.lng,
           descripcion: _vacioANull(descripcion),
@@ -180,6 +182,24 @@ class AccionesComunidad {
         );
     _sincronizar();
     return id;
+  }
+
+  /// Retira un SOS que no ha salido del teléfono. Devuelve `false` si ya se
+  /// estaba enviando.
+  Future<bool> retirarSos(String id) => _ref
+      .read(colaOfflineProvider)
+      .retirarSosNoEnviado(autorId: _uid(), id: id);
+
+  /// «Estoy a salvo»: cierra en el servidor un SOS que ya llegó.
+  Future<void> marcarASalvo(String publicacionId) async {
+    await _ref
+        .read(colaOfflineProvider)
+        .cambiarEstado(
+          autorId: _uid(),
+          publicacionId: publicacionId,
+          estado: 'resuelta',
+        );
+    _sincronizar();
   }
 
   /// "Ofrezco ayuda" / "Voy en camino". Al llegar al servidor, éste nos

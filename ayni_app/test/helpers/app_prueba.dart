@@ -64,6 +64,7 @@ class AppPrueba {
   /// abierto (tel:, sms:) sin tocar el sistema.
   final lector = LectorFalso();
   final enlacesAbiertos = <Uri>[];
+  final textosCompartidos = <String>[];
 
   void cambiarRed(bool hay) {
     api.arriba = hay;
@@ -99,6 +100,9 @@ class AppPrueba {
             enlacesAbiertos.add(uri);
             return true;
           }),
+          compartirTextoProvider.overrideWithValue(
+            (texto) async => textosCompartidos.add(texto),
+          ),
           familiaAbiertaProvider.overrideWith(
             (_) async => FamiliaAbierta(db: familia, reiniciada: false),
           ),
@@ -162,6 +166,7 @@ const _accesosDesdeInicio = {
   'Favores': ['ir-favores'],
   'SOS': ['ir-sos', 'acceso-sos'],
   'Buscar persona': ['ir-buscar-persona'],
+  'Tablero': ['ir-tablero', 'ir-directorio'],
 };
 
 /// Va a una pestaña de la barra inferior o a una sección que se abre desde
@@ -184,7 +189,8 @@ Future<void> irA(WidgetTester tester, String destino) async {
   await arriba(tester);
   // Sin internet, Servicios y Favores se eligen en una hoja.
   final hoja = find.byKey(const Key('ir-servicios-favores'));
-  if (destino != 'SOS' && hoja.evaluate().isNotEmpty) {
+  if ((destino == 'Servicios' || destino == 'Favores') &&
+      hoja.evaluate().isNotEmpty) {
     await tocar(tester, hoja);
   }
   final acceso = claves
@@ -239,7 +245,13 @@ Future<void> pedirSos(
   final boton = find.byKey(const Key('boton-sos'));
   await ver(tester, boton);
   await mantenerPresionado(tester, boton, const Duration(milliseconds: 3200));
-  await tester.tap(find.byKey(Key('sos-$categoria')));
+  final opcion = find.byKey(Key('sos-$categoria'));
+  if (opcion.evaluate().isEmpty) {
+    await tocar(tester, find.byKey(const Key('sos-otra-urgencia')));
+  }
+  await tester.ensureVisible(opcion);
+  await tester.pumpAndSettle();
+  await tester.tap(opcion);
   await tester.pumpAndSettle();
   if (esperar) {
     for (var i = 0; i < 6; i++) {

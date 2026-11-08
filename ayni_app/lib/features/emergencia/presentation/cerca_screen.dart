@@ -9,10 +9,9 @@ import '../../../core/location/geo.dart';
 import '../../../core/nearby/almacen_nearby.dart';
 import '../../../core/nearby/nearby_communication_service.dart';
 import '../../../core/nearby/nearby_providers.dart';
-import '../../../core/nearby/permisos_nearby.dart';
 import '../../../core/nearby/protocolo_nearby.dart';
 import '../../community/domain/catalogo.dart';
-import '../../community/presentation/widgets.dart';
+import 'control_nearby.dart';
 
 /// PROTOTIPO: SOS directo entre teléfonos cercanos, sin internet.
 ///
@@ -56,7 +55,7 @@ class CercaScreen extends ConsumerWidget {
           if (estado.activo) ...[
             const SizedBox(height: 8),
             for (final p in estado.pares.values) _TarjetaPar(p),
-            if (estado.pares.isEmpty)
+            if (estado.pares.isEmpty && estado.buscando)
               const ListTile(
                 key: Key('buscando'),
                 leading: SizedBox.square(
@@ -82,47 +81,33 @@ class _Interruptor extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (estado.activo) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ControlNearby(),
+        if (estado.activo)
           Text(
             'Este teléfono aparece como «${estado.alias}»',
             key: const Key('mi-alias'),
           ),
-          OutlinedButton.icon(
-            key: const Key('nearby-detener'),
-            onPressed: () => ref.read(nearbyServiceProvider).detener(),
-            icon: const Icon(Icons.stop),
-            label: const Text('Dejar de buscar'),
+        if (estado.activo && !estado.buscando)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: const Key('nearby-buscar-mas'),
+              onPressed: () => ref.read(nearbyServiceProvider).buscarMas(),
+              icon: const Icon(Icons.search),
+              label: const Text('Buscar más teléfonos'),
+            ),
           ),
-        ],
-      );
-    }
-    return FilledButton.icon(
-      key: const Key('nearby-iniciar'),
-      onPressed: () async {
-        final permisos = await ref.read(permisosNearbyProvider).solicitar();
-        if (!context.mounted) return;
-        if (!permisos.concedidos) {
-          avisar(
-            context,
-            permisos.bloqueados
-                ? 'Activa Bluetooth, Wi-Fi cercano y ubicación para Ayni en '
-                      'Ajustes.'
-                : 'Sin esos permisos no se pueden encontrar teléfonos cerca.',
-          );
-          if (permisos.bloqueados) await abrirAjustesApp();
-          return;
-        }
-        try {
-          await ref.read(nearbyServiceProvider).iniciar();
-        } catch (_) {
-          // El servicio deja el error en el estado; se muestra arriba.
-        }
-      },
-      icon: const Icon(Icons.wifi_tethering),
-      label: const Text('Buscar teléfonos cercanos'),
+        if (estado.activo && !estado.buscando)
+          const Text(
+            'Para ahorrar batería ya no se buscan otros teléfonos, pero '
+            'este sigue visible: otros pueden conectarse contigo.',
+            key: Key('nearby-ahorro'),
+            style: TextStyle(fontSize: 16),
+          ),
+      ],
     );
   }
 }

@@ -35,28 +35,43 @@ class _PublicacionState extends ConsumerState<PublicacionScreen> {
   }
 
   Future<void> _refrescar() async {
+    // El detalle local debe seguir siendo navegable sin red. No iniciamos una
+    // lectura remota cuando el motor ya sabe que Supabase no es alcanzable:
+    // evitamos dejar una petición pendiente y dejamos claro que mostramos la
+    // última copia disponible.
+    if (ref.read(syncEngineProvider).modo.offline) {
+      if (mounted) {
+        setState(
+          () => _aviso = 'Sin conexión: se muestra la última copia guardada.',
+        );
+      }
+      return;
+    }
     final p = await ref.read(publicacionProvider(widget.id).future);
+    if (!mounted) return;
     if (p != null && p.pendiente) return; // aún no existe en el servidor
     // La ruta puede traer el id local (client_id); al servidor va su id.
     final id = p?.id ?? widget.id;
     try {
       final existe = await ref.read(accionesProvider).refrescar(id);
-      if (mounted) {
-        setState(() => _aviso = existe ? null : 'Ya no está disponible.');
-      }
+      if (!mounted) return;
+      setState(() => _aviso = existe ? null : 'Ya no está disponible.');
     } on AccionError catch (e) {
       if (mounted) setState(() => _aviso = e.mensaje);
     }
+    if (!mounted) return;
     ref.invalidate(respuestasProvider(id));
   }
 
   Future<void> _accion(Future<void> Function() f, String ok) async {
     setState(() => _ocupado = true);
     final hecho = await ejecutar(context, f, ok: ok);
+    if (!mounted) return;
     if (hecho) {
       // Si hay red se envía ya y se vuelve a pedir el detalle (p. ej. tras
       // ofrecer ayuda el servidor nos autoriza el contacto).
       await ref.read(syncEngineProvider).sincronizar();
+      if (!mounted) return;
       await _refrescar();
     }
     if (mounted) setState(() => _ocupado = false);

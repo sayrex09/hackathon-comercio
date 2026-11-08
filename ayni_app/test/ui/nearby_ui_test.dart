@@ -68,12 +68,18 @@ void main() {
     expect(find.byKey(const Key('sin-entregas')), findsOneWidget);
     expect(app.nearby.alias, isNull, reason: 'no busca hasta que se pide');
 
-    await tester.tap(find.byKey(const Key('nearby-iniciar')));
+    await tester.tap(find.byKey(const Key('nearby-encender')));
+    await tester.pumpAndSettle();
+    // Primera vez: se explica antes de pedir nada a Android.
+    expect(find.byKey(const Key('dialogo-nearby')), findsOneWidget);
+    expect(app.permisosNearby.pedidos, 0);
+    await tester.tap(find.byKey(const Key('dialogo-nearby-aceptar')));
     // «Buscando…» tiene un indicador animado: pumpAndSettle no termina.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     expect(app.permisosNearby.pedidos, 1);
+    expect(find.text('Nearby: buscando teléfonos…'), findsOneWidget);
     expect(app.nearby.alias, matches(RegExp(r'^Ayni-[0-9A-F]{4}$')));
     expect(find.byKey(const Key('buscando')), findsOneWidget);
 
@@ -103,6 +109,10 @@ void main() {
     app.nearby.emitir(deB(TipoMensaje.hola, const {}));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('listo-EB')), findsOneWidget);
+    // Con uno conectado deja de buscar (batería), pero se puede reanudar.
+    expect(find.text('Nearby: conectado a 1 teléfono'), findsOneWidget);
+    expect(app.nearby.buscando, isFalse);
+    expect(find.byKey(const Key('nearby-ahorro')), findsOneWidget);
 
     // Se envió el SOS autorizado, sin el teléfono escrito en la nota.
     final sos = app.nearby.enviados
@@ -139,22 +149,32 @@ void main() {
     expect(find.textContaining('urgencia 5'), findsOneWidget);
     expect(find.textContaining('De Ayni-B0B0'), findsOneWidget);
 
-    final detener = find.byKey(
-      const Key('nearby-detener'),
+    final buscarMas = find.byKey(
+      const Key('nearby-buscar-mas'),
       skipOffstage: false,
     );
+    await tester.ensureVisible(buscarMas);
+    await tester.pumpAndSettle();
+    await tester.tap(buscarMas);
+    await tester.pumpAndSettle();
+    expect(app.nearby.buscando, isTrue);
+
+    final detener = find.byKey(const Key('nearby-apagar'), skipOffstage: false);
     await tester.ensureVisible(detener);
     await tester.pumpAndSettle();
     await tester.tap(detener);
     await tester.pumpAndSettle();
     expect(app.nearby.detenido, isTrue);
+    expect(find.text('Nearby desactivado'), findsOneWidget);
   }, hayRed: false);
 
   testApp('sin permisos no empieza a buscar', (tester, app) async {
     app.permisosNearby.resultado = const ResultadoPermisos(concedidos: false);
     await irA(tester, 'SOS');
     await tocar(tester, find.byKey(const Key('ir-cerca')));
-    await tester.tap(find.byKey(const Key('nearby-iniciar')));
+    await tester.tap(find.byKey(const Key('nearby-encender')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dialogo-nearby-aceptar')));
     await tester.pumpAndSettle();
     expect(app.nearby.alias, isNull);
     expect(find.textContaining('Sin esos permisos'), findsOneWidget);

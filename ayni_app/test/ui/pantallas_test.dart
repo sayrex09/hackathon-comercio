@@ -159,6 +159,10 @@ void main() {
       app.cambiarRed(false);
       await tester.pumpAndSettle();
       await irA(tester, 'Favores');
+      // Sin red aparece la banda de Nearby y la tarjeta queda bajo el FAB:
+      // se desplaza a la vista como haría la persona.
+      await tester.ensureVisible(find.text('Necesito ayuda con compras'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Necesito ayuda con compras'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('aviso-detalle')), findsOneWidget);

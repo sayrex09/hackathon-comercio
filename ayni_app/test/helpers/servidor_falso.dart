@@ -11,6 +11,9 @@ class ServidorFalso implements ApiRemota {
 
   /// Filas de `publicaciones` por client_id.
   final Map<String, Map<String, dynamic>> filas = {};
+
+  /// client_id de cada llamada a publicar, en orden.
+  final List<String> ordenPublicar = [];
   final Set<(String, String)> avales = {};
   final Map<String, Map<String, dynamic>> respuestas = {};
   final Map<String, String> estados = {};
@@ -58,6 +61,7 @@ class ServidorFalso implements ApiRemota {
     if (retardo > Duration.zero) await Future<void>.delayed(retardo);
     _antes();
     final cid = p['p_client_id'] as String;
+    ordenPublicar.add(cid);
     final fila = filas.putIfAbsent(
       cid,
       () => {

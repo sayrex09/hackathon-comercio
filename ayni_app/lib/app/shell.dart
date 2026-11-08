@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/location/geo.dart';
 import '../core/sync/modo.dart';
 import '../core/sync/sync_providers.dart';
+import '../features/emergencia/presentation/control_nearby.dart';
 import 'theme.dart';
 
 /// Navegación principal: mismas 5 pestañas que la PWA (app-shell.tsx), más
@@ -83,11 +84,16 @@ class AyniShell extends ConsumerWidget {
               color: Colors.grey.shade800,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               child: Text(
-                'Sin conexión · ves lo guardado en el teléfono'
+                'Sin conexión · lo que hagas se guarda cifrado en el '
+                'teléfono'
                 '${modo.ultimoContacto == null ? '' : ' · último contacto ${haceCuanto(modo.ultimoContacto!)}'}',
                 style: const TextStyle(color: Colors.white, fontSize: 16),
               ),
             ),
+          // Nearby: invitación sin internet / en emergencia, y estado
+          // mientras esté encendido. Debajo de la banda de emergencia: el
+          // SOS va primero.
+          const BandaNearby(),
           Expanded(child: shell),
         ],
       ),

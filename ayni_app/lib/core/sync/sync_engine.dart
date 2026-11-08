@@ -225,13 +225,22 @@ class SyncEngine {
     bool listo(DateTime? proximo) =>
         forzar || proximo == null || !proximo.isAfter(ahora);
 
-    // 1) creaciones (publicaciones y SOS), en orden de creación.
+    // 1) creaciones: primero los SOS, luego el resto en orden de creación.
+    //    Son independientes entre sí; si la red se corta a mitad, que lo
+    //    que alcanzó a salir sea lo urgente.
     final items =
         await (_db.select(_db.outbox)
               ..where(
                 (o) => o.estado.equals('pendiente') & o.autorId.equals(uid),
               )
-              ..orderBy([(o) => OrderingTerm.asc(o.seq)]))
+              ..orderBy([
+                (o) => OrderingTerm.asc(
+                  const CustomExpression<int>(
+                    "CASE tipo WHEN 'sos' THEN 0 ELSE 1 END",
+                  ),
+                ),
+                (o) => OrderingTerm.asc(o.seq),
+              ]))
             .get();
     for (final item in items) {
       if (_cerrado) break;

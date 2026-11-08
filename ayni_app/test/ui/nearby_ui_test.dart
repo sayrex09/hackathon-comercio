@@ -179,6 +179,68 @@ void main() {
     expect(find.text('Sin internet · Red apagada'), findsOneWidget);
   }, hayRed: false);
 
+  testApp('estado del SOS: «recibido por 1 celular cercano» solo tras el ACK, '
+      'y aclara que no es el servidor', (tester, app) async {
+    await irA(tester, 'SOS');
+    await pedirSos(tester, 'herido');
+    expect(find.byKey(const Key('sos-cercano')), findsNothing);
+
+    final compartir = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('compartir-cerca-'),
+    );
+    await ver(tester, compartir);
+    await tester.tap(compartir);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirmar-compartir')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('nearby-encender')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dialogo-nearby-aceptar')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    app.nearby.emitir(const EndpointEncontrado('EB', 'Ayni-B0B0'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('conectar-EB')));
+    await tester.pumpAndSettle();
+    app.nearby.emitir(
+      const ConexionIniciada(
+        'EB',
+        alias: 'Ayni-B0B0',
+        codigo: '7KQ2',
+        entrante: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('aceptar-EB')));
+    app.nearby.emitir(const ConexionResultado('EB', conectado: true));
+    await tester.pumpAndSettle();
+    app.nearby.emitir(deB(TipoMensaje.hola, const {}));
+    await tester.pumpAndSettle();
+
+    // Bytes enviados pero sin ACK: todavía NO se dice que alguien lo recibió.
+    await tocar(tester, find.text('Volver'));
+    final aviso = find.byKey(const Key('sos-cercano'));
+    await ver(tester, aviso);
+    expect(find.textContaining('Aún ningún celular confirmó'), findsOneWidget);
+
+    final sos = app.nearby.enviados
+        .map((e) => jsonDecode(utf8.decode(e.$2)) as Map)
+        .where((m) => m['t'] == 'sos')
+        .single;
+    app.nearby.emitir(
+      deB(TipoMensaje.ack, {'ref': sos['id'], 'r': 'guardado'}),
+    );
+    await tester.pumpAndSettle();
+    await ver(tester, aviso);
+    expect(find.textContaining('Lo recibió 1 celular cercano'), findsOneWidget);
+    expect(find.textContaining('no llegó al servidor'), findsOneWidget);
+    expect(find.textContaining('Tu SOS fue confirmado'), findsNothing);
+  }, hayRed: false);
+
   testApp('sin permisos no empieza a buscar', (tester, app) async {
     app.permisosNearby.resultado = const ResultadoPermisos(concedidos: false);
     await irA(tester, 'Perfil');

@@ -9,6 +9,7 @@ import '../../../../app/tokens.dart';
 import '../../../../core/accesibilidad/voz_y_enlaces.dart';
 import '../../../../core/db/ayni_database.dart';
 import '../../../../core/location/geo.dart';
+import '../../../../core/nearby/nearby_providers.dart';
 import '../../../../core/sync/sync_providers.dart';
 import '../../../../shared/widgets/ayni_llamar_emergencias.dart';
 import '../../../../shared/widgets/ayni_ui.dart';
@@ -208,6 +209,33 @@ Future<void> _retirar(
   }
 }
 
+/// Segundo de los cuatro estados del SOS (guardado en el celular → recibido
+/// por un celular cercano → recibido por el servidor → atendido). Solo cuenta
+/// celulares cuya app Ayni respondió que lo guardó (ACK), no bytes enviados,
+/// y aclara que eso NO es el servidor ni una persona atendiendo.
+class _AvisoCercano extends ConsumerWidget {
+  const _AvisoCercano(this.sosId);
+
+  final String sosId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final salientes = ref.watch(salientesNearbyProvider).value ?? const [];
+    final propio = salientes.where((x) => x.mensaje.reporteSosId == sosId);
+    if (propio.isEmpty) return const SizedBox.shrink();
+    final n = propio.first.confirmados;
+    return AyniAviso(
+      key: const Key('sos-cercano'),
+      n == 0
+          ? 'Compartido con la red cercana. Aún ningún celular confirmó que '
+                'lo recibió.'
+          : 'Lo recibi${n == 1 ? 'ó 1 celular cercano' : 'eron $n celulares '
+                          'cercanos'} con Ayni. Todavía no llegó al servidor: nadie lo '
+                'está atendiendo aún.',
+    );
+  }
+}
+
 /// Guardado y con conexión: esperando la confirmación del servidor.
 class _EnCola extends ConsumerWidget {
   const _EnCola({required this.s, required this.alVolver});
@@ -230,6 +258,7 @@ class _EnCola extends ConsumerWidget {
       const AyniAviso(
         'Guardado en tu celular. Aquí verás cuando el servidor lo confirme.',
       ),
+      _AvisoCercano(s.id),
     ],
     pie: [
       const AyniLlamarEmergencias(),
@@ -274,6 +303,7 @@ class _NoEnviado extends ConsumerWidget {
             : 'Se enviará solo cuando vuelva la señal.',
         enEspera: true,
       ),
+      _AvisoCercano(s.id),
       if (fallo)
         AyniEnlace(
           'Ver error',

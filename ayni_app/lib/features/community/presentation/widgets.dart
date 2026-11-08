@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../../app/tokens.dart';
 import '../../../core/errores/texto_error.dart';
+import '../../../shared/widgets/letra_grande.dart';
 import '../../../core/location/geo.dart';
 import '../../../core/location/proveedor_gps.dart';
 import '../../../core/location/ubicacion_providers.dart';
@@ -63,75 +64,91 @@ class BarraUbicacion extends ConsumerWidget {
     final negadoSiempre =
         u.permiso == PermisoGps.denegadoSiempre ||
         u.permiso == PermisoGps.servicioApagado;
+    final apilada = letraGrande(context);
+    final textos = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          u.descripcion,
+          key: const Key('ubicacion-descripcion'),
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        Text(
+          [
+            nivel,
+            'radio ${formatoRadio(radio)}',
+            if (u.aviso != null) u.aviso!,
+          ].join(' · '),
+          key: const Key('ubicacion-nivel'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
+    );
+    final acciones = <Widget>[
+      if (u.buscando)
+        const Padding(
+          padding: EdgeInsets.all(12),
+          child: SizedBox.square(
+            dimension: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        )
+      else if (negadoSiempre)
+        TextButton(
+          key: const Key('abrir-ajustes-ubicacion'),
+          onPressed: () => ref.read(ubicacionProvider.notifier).abrirAjustes(),
+          child: const Text('Ajustes'),
+        )
+      else
+        TextButton.icon(
+          key: const Key('usar-gps'),
+          onPressed: () => ref.read(ubicacionProvider.notifier).usarGps(),
+          icon: const Icon(Icons.my_location, size: 18),
+          label: Text(u.esGps ? 'Actualizar' : 'Usar mi GPS'),
+        ),
+      if (!compacta)
+        PopupMenuButton<int>(
+          key: const Key('elegir-radio'),
+          tooltip: 'Radio de búsqueda',
+          icon: const Icon(Icons.tune),
+          onSelected: (m) => ref.read(radioProvider.notifier).fijar(m),
+          itemBuilder: (_) => [
+            for (final m in const [500, 1000, 2000, 5000, 10000])
+              CheckedPopupMenuItem(
+                value: m,
+                checked: m == radio,
+                child: Text(formatoRadio(m)),
+              ),
+          ],
+        ),
+    ];
+    final info = Row(
+      children: [
+        Icon(icono, color: color, size: 20),
+        const SizedBox(width: 8),
+        Expanded(child: textos),
+      ],
+    );
     return Card(
       key: const Key('barra-ubicacion'),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-        child: Row(
-          children: [
-            Icon(icono, color: color, size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+        // Letra grande: los botones van debajo del texto (ver letraGrande).
+        child: apilada
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    u.descripcion,
-                    key: const Key('ubicacion-descripcion'),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  Text(
-                    [
-                      nivel,
-                      'radio ${formatoRadio(radio)}',
-                      if (u.aviso != null) u.aviso!,
-                    ].join(' · '),
-                    key: const Key('ubicacion-nivel'),
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  info,
+                  Wrap(alignment: WrapAlignment.end, children: acciones),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: info),
+                  ...acciones,
                 ],
               ),
-            ),
-            if (u.buscando)
-              const Padding(
-                padding: EdgeInsets.all(12),
-                child: SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              )
-            else if (negadoSiempre)
-              TextButton(
-                key: const Key('abrir-ajustes-ubicacion'),
-                onPressed: () =>
-                    ref.read(ubicacionProvider.notifier).abrirAjustes(),
-                child: const Text('Ajustes'),
-              )
-            else
-              TextButton.icon(
-                key: const Key('usar-gps'),
-                onPressed: () => ref.read(ubicacionProvider.notifier).usarGps(),
-                icon: const Icon(Icons.my_location, size: 18),
-                label: Text(u.esGps ? 'Actualizar' : 'Usar mi GPS'),
-              ),
-            if (!compacta)
-              PopupMenuButton<int>(
-                key: const Key('elegir-radio'),
-                tooltip: 'Radio de búsqueda',
-                icon: const Icon(Icons.tune),
-                onSelected: (m) => ref.read(radioProvider.notifier).fijar(m),
-                itemBuilder: (_) => [
-                  for (final m in const [500, 1000, 2000, 5000, 10000])
-                    CheckedPopupMenuItem(
-                      value: m,
-                      checked: m == radio,
-                      child: Text(formatoRadio(m)),
-                    ),
-                ],
-              ),
-          ],
-        ),
       ),
     );
   }

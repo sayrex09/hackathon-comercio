@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/tokens.dart';
 import 'ayni_icono.dart';
+import 'letra_grande.dart';
 
 enum TonoBanda { neutro, aviso, exito }
 
@@ -33,9 +34,21 @@ class AyniBanda extends StatelessWidget {
       TonoBanda.aviso => (AyniColor.avisoSuave, Icono.users),
       TonoBanda.exito => (AyniColor.primarioSuave, Icono.users),
     };
+    final apilada = textoAccion != null && letraGrande(context);
+    final etiqueta = Text(
+      texto,
+      style: AyniTexto.secundarioFuerte.copyWith(color: AyniColor.texto),
+    );
+    final accion = textoAccion == null
+        ? null
+        : TextButton(
+            key: claveAccion,
+            onPressed: alAccionar,
+            child: Text(textoAccion!),
+          );
     final contenido = Padding(
       // Con acción, el botón de 48 ya da el alto de la banda.
-      padding: textoAccion == null
+      padding: textoAccion == null || apilada
           ? const EdgeInsets.fromLTRB(
               AyniEspacio.e24,
               AyniEspacio.e16,
@@ -48,26 +61,29 @@ class AyniBanda extends StatelessWidget {
               AyniEspacio.e8,
               AyniEspacio.e4,
             ),
-      child: Row(
-        children: [
-          AyniIcono(icono, color: AyniColor.textoSec),
-          const SizedBox(width: AyniEspacio.e8),
-          Expanded(
-            child: Text(
-              texto,
-              style: AyniTexto.secundarioFuerte.copyWith(
-                color: AyniColor.texto,
-              ),
+      child: apilada
+          // Letra grande: el botón va debajo del texto, a todo el ancho.
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    AyniIcono(icono, color: AyniColor.textoSec),
+                    const SizedBox(width: AyniEspacio.e8),
+                    Expanded(child: etiqueta),
+                  ],
+                ),
+                Align(alignment: Alignment.centerRight, child: accion),
+              ],
+            )
+          : Row(
+              children: [
+                AyniIcono(icono, color: AyniColor.textoSec),
+                const SizedBox(width: AyniEspacio.e8),
+                Expanded(child: etiqueta),
+                ?accion,
+              ],
             ),
-          ),
-          if (textoAccion != null)
-            TextButton(
-              key: claveAccion,
-              onPressed: alAccionar,
-              child: Text(textoAccion!),
-            ),
-        ],
-      ),
     );
     return Material(
       color: fondo,

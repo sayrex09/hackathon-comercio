@@ -12,6 +12,7 @@ import '../../../core/location/ubicacion_providers.dart';
 import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../shared/widgets/ayni_ui.dart';
+import '../../../shared/widgets/letra_grande.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../../community/data/comunidad_repository.dart';
 import '../../community/domain/oficios_v4.dart';
@@ -157,178 +158,192 @@ class _MapaState extends ConsumerState<MapaScreen> {
     final radio = ref.watch(radioProvider);
     final centro = LatLng(u.ubicacion.lat, u.ubicacion.lng);
     final conTiles = ref.watch(mapaConTilesProvider);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AyniEspacio.e16,
-        0,
-        AyniEspacio.e16,
-        AyniEspacio.e16,
+    // Letra grande: los controles ocupan media pantalla. Todo pasa a una
+    // lista desplazable y el mapa toma un alto fijo en vez del resto.
+    final grande = letraGrande(context);
+    final controles = <Widget>[
+      AyniGrupoSegmentos<int>(
+        opciones: {for (final m in radiosBusqueda) m: formatoRadio(m)},
+        valor: radio,
+        alCambiar: (m) => ref.read(radioProvider.notifier).fijar(m),
       ),
+      const BarraUbicacion(compacta: true),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          spacing: AyniEspacio.e4,
+          children: [
+            for (final (g, t) in const [
+              ('todo', 'Todo'),
+              ('servicios', 'Servicios'),
+              ('favores', 'Favores'),
+              ('reportes', 'SOS'),
+              ('recursos', 'Recursos'),
+            ])
+              ChoiceChip(
+                key: Key('mapa-$g'),
+                label: Text(t),
+                selected: _grupo == g,
+                onSelected: (_) => setState(() {
+                  _grupo = g;
+                  _sel = null;
+                }),
+              ),
+          ],
+        ),
+      ),
+    ];
+    final mapa = ClipRRect(
+      borderRadius: BorderRadius.circular(AyniRadio.r20),
+      child: Stack(
+        children: [
+          FlutterMap(
+            mapController: _mapa,
+            options: MapOptions(
+              initialCenter: centro,
+              initialZoom: 15,
+              minZoom: 10,
+              maxZoom: 19,
+              backgroundColor: AyniColor.neutroSuave,
+              onTap: (_, _) => setState(() => _sel = null),
+            ),
+            children: [
+              if (conTiles)
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'pe.ayni.app',
+                ),
+              CircleLayer(
+                circles: [
+                  CircleMarker(
+                    point: centro,
+                    radius: radio.toDouble(),
+                    useRadiusInMeter: true,
+                    color: AyniColor.primario.withValues(alpha: 0.08),
+                    borderColor: AyniColor.primario,
+                    borderStrokeWidth: 1,
+                  ),
+                  if (u.esGps && u.precisionM != null)
+                    CircleMarker(
+                      point: centro,
+                      radius: u.precisionM!,
+                      useRadiusInMeter: true,
+                      color: AyniColor.primario.withValues(alpha: 0.15),
+                    ),
+                  for (final v in lista.where((v) => v.ubicacionAproximada))
+                    CircleMarker(
+                      point: LatLng(v.p.lat, v.p.lng),
+                      radius: 150,
+                      useRadiusInMeter: true,
+                      color: AyniColor.textoSec.withValues(alpha: 0.12),
+                    ),
+                ],
+              ),
+              MarkerLayer(
+                markers: [
+                  Marker(
+                    point: centro,
+                    width: 22,
+                    height: 22,
+                    child: Container(
+                      key: const Key('marcador-yo'),
+                      decoration: BoxDecoration(
+                        color: u.esGps
+                            ? AyniColor.primario
+                            : AyniColor.textoSec,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AyniColor.superficie,
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                  ),
+                  for (final v in lista)
+                    Marker(
+                      point: LatLng(v.p.lat, v.p.lng),
+                      width: 48,
+                      height: 48,
+                      child: GestureDetector(
+                        key: Key('marcador-${v.p.id}'),
+                        onTap: () => setState(() => _sel = v),
+                        child: _Pin(v),
+                      ),
+                    ),
+                ],
+              ),
+              if (conTiles)
+                RichAttributionWidget(
+                  attributions: [
+                    TextSourceAttribution(
+                      'OpenStreetMap',
+                      onTap: () => launchUrl(
+                        Uri.parse('https://www.openstreetmap.org/copyright'),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          Positioned(
+            left: AyniEspacio.e8,
+            top: AyniEspacio.e8,
+            child: Chip(
+              key: const Key('mapa-conteo'),
+              label: Text(
+                '${lista.length} en el teléfono · radio '
+                '${formatoRadio(radio)}',
+              ),
+            ),
+          ),
+          Positioned(
+            right: AyniEspacio.e8,
+            top: AyniEspacio.e8,
+            child: FloatingActionButton.small(
+              heroTag: 'centrar',
+              tooltip: 'Centrar en mí',
+              onPressed: () => _mapa.move(centro, 15),
+              child: const Icon(Icons.my_location),
+            ),
+          ),
+          if (_sel != null)
+            Positioned(
+              left: AyniEspacio.e8,
+              right: AyniEspacio.e8,
+              bottom: AyniEspacio.e8,
+              child: TarjetaPublicacion(_sel!),
+            ),
+        ],
+      ),
+    );
+    const borde = EdgeInsets.fromLTRB(
+      AyniEspacio.e16,
+      0,
+      AyniEspacio.e16,
+      AyniEspacio.e16,
+    );
+    if (grande) {
+      return ListView(
+        key: const Key('mapa-letra-grande'),
+        padding: borde,
+        children: [
+          for (final c in controles) ...[
+            c,
+            const SizedBox(height: AyniEspacio.e8),
+          ],
+          SizedBox(height: 360, child: mapa),
+        ],
+      );
+    }
+    return Padding(
+      padding: borde,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AyniEspacio.e8,
         children: [
-          AyniGrupoSegmentos<int>(
-            opciones: {for (final m in radiosBusqueda) m: formatoRadio(m)},
-            valor: radio,
-            alCambiar: (m) => ref.read(radioProvider.notifier).fijar(m),
-          ),
-          const BarraUbicacion(compacta: true),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              spacing: AyniEspacio.e4,
-              children: [
-                for (final (g, t) in const [
-                  ('todo', 'Todo'),
-                  ('servicios', 'Servicios'),
-                  ('favores', 'Favores'),
-                  ('reportes', 'SOS'),
-                  ('recursos', 'Recursos'),
-                ])
-                  ChoiceChip(
-                    key: Key('mapa-$g'),
-                    label: Text(t),
-                    selected: _grupo == g,
-                    onSelected: (_) => setState(() {
-                      _grupo = g;
-                      _sel = null;
-                    }),
-                  ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AyniRadio.r20),
-              child: Stack(
-                children: [
-                  FlutterMap(
-                    mapController: _mapa,
-                    options: MapOptions(
-                      initialCenter: centro,
-                      initialZoom: 15,
-                      minZoom: 10,
-                      maxZoom: 19,
-                      backgroundColor: AyniColor.neutroSuave,
-                      onTap: (_, _) => setState(() => _sel = null),
-                    ),
-                    children: [
-                      if (conTiles)
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'pe.ayni.app',
-                        ),
-                      CircleLayer(
-                        circles: [
-                          CircleMarker(
-                            point: centro,
-                            radius: radio.toDouble(),
-                            useRadiusInMeter: true,
-                            color: AyniColor.primario.withValues(alpha: 0.08),
-                            borderColor: AyniColor.primario,
-                            borderStrokeWidth: 1,
-                          ),
-                          if (u.esGps && u.precisionM != null)
-                            CircleMarker(
-                              point: centro,
-                              radius: u.precisionM!,
-                              useRadiusInMeter: true,
-                              color: AyniColor.primario.withValues(alpha: 0.15),
-                            ),
-                          for (final v in lista.where(
-                            (v) => v.ubicacionAproximada,
-                          ))
-                            CircleMarker(
-                              point: LatLng(v.p.lat, v.p.lng),
-                              radius: 150,
-                              useRadiusInMeter: true,
-                              color: AyniColor.textoSec.withValues(alpha: 0.12),
-                            ),
-                        ],
-                      ),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: centro,
-                            width: 22,
-                            height: 22,
-                            child: Container(
-                              key: const Key('marcador-yo'),
-                              decoration: BoxDecoration(
-                                color: u.esGps
-                                    ? AyniColor.primario
-                                    : AyniColor.textoSec,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AyniColor.superficie,
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                          for (final v in lista)
-                            Marker(
-                              point: LatLng(v.p.lat, v.p.lng),
-                              width: 48,
-                              height: 48,
-                              child: GestureDetector(
-                                key: Key('marcador-${v.p.id}'),
-                                onTap: () => setState(() => _sel = v),
-                                child: _Pin(v),
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (conTiles)
-                        RichAttributionWidget(
-                          attributions: [
-                            TextSourceAttribution(
-                              'OpenStreetMap',
-                              onTap: () => launchUrl(
-                                Uri.parse(
-                                  'https://www.openstreetmap.org/copyright',
-                                ),
-                                mode: LaunchMode.externalApplication,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
-                  ),
-                  Positioned(
-                    left: AyniEspacio.e8,
-                    top: AyniEspacio.e8,
-                    child: Chip(
-                      key: const Key('mapa-conteo'),
-                      label: Text(
-                        '${lista.length} en el teléfono · radio '
-                        '${formatoRadio(radio)}',
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: AyniEspacio.e8,
-                    top: AyniEspacio.e8,
-                    child: FloatingActionButton.small(
-                      heroTag: 'centrar',
-                      tooltip: 'Centrar en mí',
-                      onPressed: () => _mapa.move(centro, 15),
-                      child: const Icon(Icons.my_location),
-                    ),
-                  ),
-                  if (_sel != null)
-                    Positioned(
-                      left: AyniEspacio.e8,
-                      right: AyniEspacio.e8,
-                      bottom: AyniEspacio.e8,
-                      child: TarjetaPublicacion(_sel!),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          ...controles,
+          Expanded(child: mapa),
         ],
       ),
     );

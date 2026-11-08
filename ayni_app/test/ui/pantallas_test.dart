@@ -114,8 +114,7 @@ void main() {
       await sincronizar(tester);
       app.cambiarRed(false);
       await tester.pumpAndSettle();
-      await irA(tester, 'Tablero');
-      await tocar(tester, find.text('Directorio'));
+      await irA(tester, 'Directorio');
       expect(find.text('Bomberos Miraflores'), findsOneWidget);
     });
   });
@@ -128,6 +127,7 @@ void main() {
     ) async {
       app.srv.filas['cid-srv-ajeno'] = filaAjena();
       app.api.detalles['srv-ajeno'] = filaAjena();
+      await app.auth.verificarConCorreo(correo: 'a@b.pe', clave: 'clave-1234');
       await sincronizar(tester);
       await irA(tester, 'Favores');
       await tester.tap(find.text('Necesito ayuda con compras'));

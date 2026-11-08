@@ -213,6 +213,12 @@ class AccionesComunidad {
     if (p.esMia && tipo != 'comentario') {
       throw const AccionError('Es tu publicación.');
     }
+    // El servidor lo rechazaría (AY020): mejor no dejarlo en la cola.
+    if (tipo != 'comentario' && !_ref.read(cuentaVerificadaProvider)) {
+      throw const AccionError(
+        'Verifica tu cuenta para avisar que vas a ayudar.',
+      );
+    }
     try {
       await _ref
           .read(colaOfflineProvider)

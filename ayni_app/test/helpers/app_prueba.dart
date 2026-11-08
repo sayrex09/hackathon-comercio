@@ -166,7 +166,9 @@ const _accesosDesdeInicio = {
   'Favores': ['ir-favores'],
   'SOS': ['ir-sos', 'acceso-sos'],
   'Buscar persona': ['ir-buscar-persona'],
-  'Tablero': ['ir-tablero', 'ir-directorio'],
+  'Tablero': ['ir-tablero'],
+  'Directorio': ['ir-directorio'],
+  'Recursos': ['ir-recursos'],
 };
 
 /// Va a una pestaña de la barra inferior o a una sección que se abre desde

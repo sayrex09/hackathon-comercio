@@ -181,8 +181,8 @@ void main() {
 
   testApp('sin permisos no empieza a buscar', (tester, app) async {
     app.permisosNearby.resultado = const ResultadoPermisos(concedidos: false);
-    await irA(tester, 'Tablero');
-    await tocar(tester, find.byKey(const Key('ir-cerca')));
+    await irA(tester, 'Perfil');
+    await tocar(tester, find.byKey(const Key('perfil-cerca')));
     await tester.tap(find.byKey(const Key('nearby-encender')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('dialogo-nearby-aceptar')));

@@ -154,9 +154,23 @@ class _PublicacionState extends ConsumerState<PublicacionScreen> {
         !p.esMia && !p.pendiente && !p.avaladoPorMi && esServicio;
     final sinVerificar = perfil != null && !perfil.verificado;
     final contacto = p.contacto;
+    final verificada = ref.watch(cuentaVerificadaProvider);
 
     final responder = <Widget>[
-      if (!p.esMia && !p.pendiente && esPedido && abierta) ...[
+      if (!p.esMia && !p.pendiente && esPedido && abierta && !verificada) ...[
+        const AyniAviso(
+          'Para avisar que vas a ayudar, verifica tu cuenta. Así tus vecinos '
+          'saben quién responde.',
+          key: Key('ayudar-sin-verificar'),
+          tono: TonoAviso.aviso,
+        ),
+        AyniBoton(
+          'Verificar mi cuenta',
+          key: const Key('ir-verificar-ayuda'),
+          alPresionar: () => context.push('/cuenta/verificar'),
+        ),
+      ],
+      if (!p.esMia && !p.pendiente && esPedido && abierta && verificada) ...[
         if (p.tipo == 'emergencia_reporte')
           AyniBoton(
             'Voy en camino',

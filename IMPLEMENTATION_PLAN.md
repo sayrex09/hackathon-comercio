@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 8A y 10 hechas. Falta la Etapa 9 (modo emergencia del vecino). |
+| **Estado** | Etapas 0 a 10 hechas (8B fuera de alcance). Falta validar las migraciones y probar en un celular real. |
 
 ## Estado de avance
 
@@ -23,10 +23,10 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
 | 8A | Mi familia sin rostro | ✅ Hecha | No publica teléfono: hacerlo requeriría decisión y migración (D5) |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
-| 9 | Modo emergencia del vecino | ⏭ Siguiente | BUG-01 decidido: responder que se ayuda exige cuenta verificada |
+| 9 | Modo emergencia del vecino | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108050000_responder_exige_cuenta_verificada` |
 | 10 | Perfil, mapa y pendientes | ✅ Hecha | Falta un canal de contacto real para Ayuda |
 
-**Última verificación** (cierre de la Etapa 10): `flutter analyze` sin problemas y `flutter test` con 376 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
+**Última verificación** (cierre de la Etapa 9): `flutter analyze` sin problemas y `flutter test` con 384 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
 
 **Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
 
@@ -42,8 +42,7 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 
 | Qué | Se resuelve en |
 |---|---|
-| `AyniPaleta` y `AyniMedidas` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al retirar `sos_screen.dart` y migrar Buscar persona |
-| Tablero, Directorio y Recursos llevan a `/emergencia/tablero`, que aún muestra la pantalla anterior (`sos_screen.dart`) | Etapa 9 |
+| `AyniPaleta` y `AyniMedidas` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar Buscar persona |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |
 | Pasos 2 y 3 del tutorial y texto legal en borrador (`versionConsentimiento = '2026-11-borrador'`) | Diseño y revisión legal |
 
@@ -416,12 +415,17 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Riesgo:** peso del APK, rendimiento y falsos positivos; no hay detección de vida. Solo se guardan vectores cifrados, nunca imágenes.
 
-### Etapa 9 · Flujo 9: modo emergencia del vecino (M) · Pendiente
+### Etapa 9 · Flujo 9: modo emergencia del vecino (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
-| Crear | `features/emergencia/presentation/{tablero,voy_en_camino,recursos,directorio}_screen.dart` |
-| Modificar | `lib/app/router.dart`, `features/mapa/presentation/mapa_screen.dart` (abrir con un destino), pruebas de emergencia |
+| Crear | `features/emergencia/presentation/{tablero_screen,voy_en_camino,recursos_screen,directorio_screen}.dart`, `supabase/migrations/20261108050000_responder_exige_cuenta_verificada.sql`, su rollback y `supabase/tests/responder_verificada.test.sql`, `test/ui/tablero_test.dart` |
+| Modificar | `lib/app/router.dart`, `features/mapa/presentation/mapa_screen.dart` (abrir con un destino o un filtro), `features/community/presentation/publicacion_screen.dart`, `comunidad_providers.dart`, `auth_providers.dart`, pruebas de emergencia |
+| Retirar | `features/emergencia/presentation/sos_screen.dart` |
+
+**BUG-01:** responder `ofrezco_ayuda` o `voy_en_camino` exige cuenta verificada. El servidor lo rechaza con AY020 y `publicaciones_cercanas` deja de autorizar por respuestas antiguas de cuentas sin verificar. La app avisa antes de enviar y comentar sigue abierto a todos.
+
+**Diferencias con Figma:** no hay dirección en la base de datos, así que «Vas en camino» muestra el título del pedido y la distancia, y la ubicación exacta se ve en el mapa. «Quien pidió ayuda ya puede ver que vas» sustituye a «Don Pedro ya sabe que vas», y solo aparece cuando el servidor autoriza; antes se muestra «Aviso guardado». Los teléfonos de las tarjetas no se publican (D5). «Ver el pedido completo» da acceso al contacto. «Mis SOS» queda en el flujo de SOS y la red cercana se abre desde Perfil.
 
 **Aceptación:** el orden «Más recientes» se calcula en el cliente (`p_orden` solo existe en `happyface`), la ubicación exacta aparece solo tras «Voy en camino», y directorio y recursos funcionan sin red.
 

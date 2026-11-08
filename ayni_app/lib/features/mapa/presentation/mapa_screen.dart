@@ -35,15 +35,44 @@ Icono _iconoDe(PublicacionLocal p) {
 /// reportes y favores ajenos sin autorización, y el marcador lo indica. Sin
 /// red no hay mapa de fondo y se muestra la lista.
 class MapaScreen extends ConsumerStatefulWidget {
-  const MapaScreen({super.key});
+  const MapaScreen({this.destino, this.grupo, super.key});
+
+  /// Publicación en la que centrar el mapa.
+  final String? destino;
+
+  /// Filtro con el que abrir.
+  final String? grupo;
+
   @override
   ConsumerState<MapaScreen> createState() => _MapaState();
 }
 
 class _MapaState extends ConsumerState<MapaScreen> {
   final _mapa = MapController();
-  String _grupo = 'todo';
+  late String _grupo = widget.grupo ?? 'todo';
   PublicacionVista? _sel;
+  String? _destinoAplicado;
+
+  @override
+  void didUpdateWidget(MapaScreen antes) {
+    super.didUpdateWidget(antes);
+    final g = widget.grupo;
+    if (g != null && g != antes.grupo) {
+      _grupo = g;
+      _sel = null;
+    }
+  }
+
+  /// Centra el mapa una sola vez por destino.
+  void _irADestino(PublicacionVista v) {
+    if (_destinoAplicado == v.p.id) return;
+    _destinoAplicado = v.p.id;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _mapa.move(LatLng(v.p.lat, v.p.lng), 17);
+      setState(() => _sel = v);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +94,19 @@ class _MapaState extends ConsumerState<MapaScreen> {
       if (!sinRed) _mapa.move(LatLng(n.lat, n.lng), _mapa.camera.zoom);
     });
     // El encabezado y la banda los pone AyniShell.
-    if (!sinRed) return _conMapa(lista);
+    if (!sinRed) {
+      final id = widget.destino;
+      final p = id == null ? null : ref.watch(publicacionProvider(id)).value;
+      if (p == null) return _conMapa(lista);
+      final centro = ref.watch(ubicacionProvider.select((u) => u.ubicacion));
+      final v = PublicacionVista(
+        p,
+        distanciaM(centro.lat, centro.lng, p.lat, p.lng),
+      );
+      _irADestino(v);
+      // Puede quedar fuera del radio o del filtro elegido.
+      return _conMapa([...lista.where((x) => x.p.id != p.id), v]);
+    }
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AyniEspacio.e16,

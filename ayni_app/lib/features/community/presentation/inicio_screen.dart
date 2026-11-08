@@ -163,14 +163,12 @@ class InicioScreen extends ConsumerWidget {
       'Buscar o reportar a alguien',
       () => ir('/buscar-persona'),
     );
-    // El tablero, el directorio y los recursos tendrán destino propio en la
-    // Etapa 9.
     _Opcion directorio(String titulo, String detalle) => _Opcion(
       'ir-directorio',
       Icono.phone,
       titulo,
       detalle,
-      () => ir('/emergencia/tablero'),
+      () => ir('/emergencia/directorio'),
     );
     _Opcion tablero(String detalle) => _Opcion(
       'ir-tablero',
@@ -269,7 +267,7 @@ class InicioScreen extends ConsumerWidget {
             Icono.droplet,
             'Recursos',
             'Agua, atención y zonas seguras',
-            () => ir('/emergencia/tablero'),
+            () => ir('/emergencia/recursos'),
           ),
           buscar,
           // Sin esto, la moderación no podría cerrar la emergencia.

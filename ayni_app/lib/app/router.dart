@@ -29,7 +29,10 @@ import '../features/emergencia/presentation/sos/codigo_screen.dart';
 import '../features/emergencia/presentation/sos/estado_screen.dart';
 import '../features/emergencia/presentation/sos/que_pasa_screen.dart';
 import '../features/emergencia/presentation/sos/sos_inicio_screen.dart';
-import '../features/emergencia/presentation/sos_screen.dart';
+import '../features/emergencia/presentation/directorio_screen.dart';
+import '../features/emergencia/presentation/recursos_screen.dart';
+import '../features/emergencia/presentation/tablero_screen.dart';
+import '../features/emergencia/presentation/voy_en_camino.dart';
 import '../features/familia/presentation/familiar_ficha_screen.dart';
 import '../features/familia/presentation/familiar_form_screen.dart';
 import '../features/familia/presentation/mi_familia_screen.dart';
@@ -90,7 +93,13 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/mapa', builder: (_, _) => const MapaScreen()),
+              GoRoute(
+                path: '/mapa',
+                builder: (_, s) => MapaScreen(
+                  destino: s.uri.queryParameters['destino'],
+                  grupo: s.uri.queryParameters['grupo'],
+                ),
+              ),
             ],
           ),
           StatefulShellBranch(
@@ -149,14 +158,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sos/codigo/:id',
         builder: (_, s) => SosCodigoScreen(id: s.pathParameters['id']!),
       ),
-      // Provisional: la Etapa 9 reemplaza esta pantalla.
       GoRoute(
         path: '/emergencia/tablero',
-        builder: (_, _) => const AyniPantalla(
-          lectura: 'Tablero de ayuda, recursos y directorio.',
-          banda: BandaNearby(),
-          cuerpo: SosScreen(),
-        ),
+        builder: (_, _) => const TableroScreen(),
+      ),
+      GoRoute(
+        path: '/emergencia/voy/:id',
+        builder: (_, s) => VasEnCaminoScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/emergencia/recursos',
+        builder: (_, _) => const RecursosScreen(),
+      ),
+      GoRoute(
+        path: '/emergencia/directorio',
+        builder: (_, _) => const DirectorioScreen(),
       ),
       GoRoute(
         path: '/buscar-persona',

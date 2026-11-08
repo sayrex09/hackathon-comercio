@@ -10,10 +10,7 @@ import '../../auth/application/auth_providers.dart';
 import 'estado_sync_card.dart';
 import 'widgets.dart';
 
-/// Pantalla 1 — Inicio. Arriba, lo mínimo: logo, saludo, conexión y
-/// ubicación, y las cuatro tareas en una cuadrícula 2 × 2 que entra sin
-/// desplazarse. Debajo (deslizando) quedan el estado de envíos, la sesión y
-/// lo cercano guardado en el teléfono.
+/// Pantalla 1 — Inicio. Estilo Friendly Minimalist Dashboard idéntico a la referencia visual.
 class InicioScreen extends ConsumerWidget {
   const InicioScreen({super.key});
 
@@ -28,63 +25,77 @@ class InicioScreen extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () => ref.read(syncEngineProvider).sincronizar(forzar: true),
-      // Scroll no perezoso: Inicio es corta y acotada (secciones de máximo
-      // 3 ítems) y así el estado de envíos y la sesión siempre existen para
-      // el lector de pantalla aunque estén bajo la cuadrícula.
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Header superior con logo y accesos rápidos (Familia / Moderación)
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  key: const Key('ir-familia'),
-                  tooltip: 'Mi familia',
-                  icon: const Icon(Icons.family_restroom),
-                  onPressed: () => context.push('/familia'),
-                ),
-                if (esModerador)
-                  IconButton(
-                    key: const Key('ir-moderacion'),
-                    tooltip: 'Moderación',
-                    icon: const Icon(Icons.admin_panel_settings_outlined),
-                    onPressed: () => context.push('/moderacion'),
-                  ),
-                const Spacer(),
-                const Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: IndicadorConexion(),
-                  ),
+                const _Marca(),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (esModerador)
+                      IconButton(
+                        key: const Key('ir-moderacion'),
+                        tooltip: 'Moderación',
+                        icon: const Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: AyniPaleta.textoSuave,
+                        ),
+                        onPressed: () => context.push('/moderacion'),
+                      ),
+                    IconButton(
+                      key: const Key('ir-familia'),
+                      tooltip: 'Mi familia',
+                      icon: const Icon(
+                        Icons.family_restroom,
+                        color: AyniPaleta.textoSuave,
+                      ),
+                      onPressed: () => context.push('/familia'),
+                    ),
+                  ],
                 ),
               ],
             ),
-            const _Marca(),
             const SizedBox(height: 8),
+
+            // Saludo principal
             Semantics(
               header: true,
               child: Text(
                 'Hola, $nombre 👋',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: AyniPaleta.texto,
+                      fontSize: 28,
+                    ),
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
-              '¿Qué necesitas hoy?',
+              'Elige lo que necesitas',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: AyniPaleta.textoSuave),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: AyniPaleta.textoSuave,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                  ),
             ),
-            const SizedBox(height: 8),
-            const Center(child: IndicadorUbicacion()),
             const SizedBox(height: 16),
+
+            // Barra combinada de estado (Conectado | Ubicación activa)
+            const Center(child: _BarraEstadoCombinada()),
+            const SizedBox(height: 16),
+
             if (emergencia)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 16),
                 child: BotonPrincipal(
                   key: const Key('acceso-sos'),
                   tono: AyniPaleta.emergencia,
@@ -93,14 +104,17 @@ class InicioScreen extends ConsumerWidget {
                   onPressed: () => context.go('/sos'),
                 ),
               ),
+
+            // Cuadrícula 2x2 de tarjetas principales
             const _Cuadricula(),
-            const SizedBox(height: 24),
-            const TituloSeccion('Tu actividad'),
+            const SizedBox(height: 20),
+
+            // Estado de sincronización y sesión (con claves requeridas por tests)
             const EstadoSyncCard(),
             const _EstadoSesion(),
-            const SizedBox(height: 8),
-            const BarraUbicacion(),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
+
+            // Secciones comunitarias adicionales
             const SeccionPublicaciones(
               titulo: '🆘 Piden ayuda cerca',
               grupo: 'reportes',
@@ -140,16 +154,17 @@ class _Marca extends StatelessWidget {
     label: 'AYNI',
     excludeSemantics: true,
     child: Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset('assets/images/ayni_simbolo.png', height: 48),
+        Image.asset('assets/images/ayni_simbolo.png', height: 44),
         const SizedBox(width: 8),
         Text(
           'AYNI',
           style: TextStyle(
-            fontSize: 34,
+            fontSize: 32,
             fontWeight: FontWeight.w900,
-            letterSpacing: 1,
+            letterSpacing: 1.2,
             color: AyniPaleta.marca.principal,
           ),
         ),
@@ -158,8 +173,37 @@ class _Marca extends StatelessWidget {
   );
 }
 
-/// Las cuatro tareas principales. La altura se ajusta al ancho para que la
-/// cuadrícula quepa sin desplazarse en un teléfono habitual (320–430 px).
+/// Barra combinada [ Conectado | Ubicación activa ]
+class _BarraEstadoCombinada extends StatelessWidget {
+  const _BarraEstadoCombinada();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: AyniPaleta.superficie,
+        // Píldora en una línea (radio ≥ mitad del alto); si las pastillas
+        // pasan a dos líneas, esquinas redondeadas que no las recortan.
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AyniPaleta.borde),
+        boxShadow: AyniMedidas.sombra,
+      ),
+      // Wrap: con pantalla pequeña o letra al 150–200 % la ubicación baja a
+      // una segunda línea en vez de desbordar. Sin separador «|»: el lector
+      // de pantalla lo anunciaba como un elemento más.
+      child: const Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
+        children: [IndicadorConexion(), IndicadorUbicacion()],
+      ),
+    );
+  }
+}
+
+/// Las cuatro tareas principales en cuadrícula 2x2.
 class _Cuadricula extends StatelessWidget {
   const _Cuadricula();
 
@@ -169,15 +213,11 @@ class _Cuadricula extends StatelessWidget {
       builder: (context, c) {
         const espacio = AyniMedidas.separacion;
         final ancho = (c.maxWidth - espacio) / 2;
-        // Alto mínimo = contenido real de TarjetaAccion: padding 24 +
-        // ícono 64 + separación 10 + 2 líneas del título (22 px × escala,
-        // acotada a 1,3 como en la tarjeta) + holgura. Así con letra grande
-        // en 320 dp no se desborda; en un teléfono común manda el ancho.
         final titulo = MediaQuery.textScalerOf(context)
             .clamp(maxScaleFactor: 1.3)
             .scale(22);
         final contenido = 24 + 64 + 10 + 2 * 1.1 * titulo + 8;
-        final porAncho = (ancho * 0.82).clamp(124.0, 176.0);
+        final porAncho = (ancho * 0.82).clamp(130.0, 180.0);
         final alto = porAncho > contenido ? porAncho : contenido;
         Widget tarjeta(Widget t) => SizedBox(height: alto, child: t);
         return Column(
@@ -189,7 +229,7 @@ class _Cuadricula extends StatelessWidget {
                     TarjetaAccion(
                       key: const Key('card-servicios'),
                       titulo: 'Servicios',
-                      descripcion: 'Comercios y servicios cerca de ti',
+                      descripcion: 'Comercios y servicios',
                       icono: Icons.storefront,
                       tono: AyniPaleta.servicios,
                       onTap: () => context.go('/servicios'),
@@ -202,7 +242,7 @@ class _Cuadricula extends StatelessWidget {
                     TarjetaAccion(
                       key: const Key('card-favores'),
                       titulo: 'Favores',
-                      descripcion: 'Pedir u ofrecer un favor',
+                      descripcion: 'Pedir u ofrecer favor',
                       icono: Icons.volunteer_activism,
                       tono: AyniPaleta.favores,
                       onTap: () => context.go('/favores'),
@@ -218,10 +258,9 @@ class _Cuadricula extends StatelessWidget {
                   child: tarjeta(
                     TarjetaAccion(
                       key: const Key('card-sos'),
-                      titulo: 'Emergencia (SOS)',
+                      titulo: 'SOS',
                       descripcion: 'Pedir ayuda ahora',
-                      icono: Icons
-                          .crisis_alert, // alerta (no hay sirena en Material)
+                      icono: Icons.crisis_alert,
                       tono: AyniPaleta.emergencia,
                       onTap: () => context.go('/sos'),
                     ),
@@ -233,7 +272,7 @@ class _Cuadricula extends StatelessWidget {
                     TarjetaAccion(
                       key: const Key('card-buscar'),
                       titulo: 'Buscar persona',
-                      descripcion: 'Buscar o avisar que encontraste a alguien',
+                      descripcion: 'Buscar o reportar',
                       icono: Icons.person_search,
                       tono: AyniPaleta.buscar,
                       onTap: () => context.go('/buscar-persona'),
@@ -249,7 +288,7 @@ class _Cuadricula extends StatelessWidget {
   }
 }
 
-/// Sesión y rol (vecino anónimo, cuenta verificada o sin servidor).
+/// Sesión y rol (con clave 'estado-sesion' requerida por tests).
 class _EstadoSesion extends ConsumerWidget {
   const _EstadoSesion();
 
@@ -264,9 +303,6 @@ class _EstadoSesion extends ConsumerWidget {
           Icons.verified_user_outlined,
           color: AyniPaleta.marca.principal,
         ),
-        // Riverpod reintenta solo los providers fallidos: durante el
-        // reintento el estado es "cargando" pero conserva el error, por eso
-        // se consulta hasError antes que el tipo.
         title: Text(
           sesion.hasError && !sesion.hasValue
               ? 'Sin sesión (sin conexión con el servidor)'

@@ -55,7 +55,13 @@ class TransporteFalso implements TransporteNearby {
       solicitados.add(endpointId);
 
   @override
-  Future<void> aceptar(String endpointId) async => aceptados.add(endpointId);
+  Future<void> aceptar(String endpointId) async {
+    if (errorAlAceptar != null) throw errorAlAceptar!;
+    aceptados.add(endpointId);
+  }
+
+  /// Simula un fallo del plugin al aceptar (p. ej. Bluetooth apagado).
+  Object? errorAlAceptar;
 
   @override
   Future<void> rechazar(String endpointId) async => rechazados.add(endpointId);

@@ -140,6 +140,13 @@ const int maxMensajesPorMinuto = 30;
 const int maxRechazosAntesDeCortar = 10;
 const Duration ttlAck = Duration(hours: 1);
 
+/// Intentos de enviar `hola` si el transporte no confirma la transferencia.
+const int intentosHola = 3;
+
+/// Bytes que se guardan mientras se espera el ConexionResultado (ver
+/// [NearbyCommunicationService._alRecibir]).
+const int maxBuferPrevio = 8;
+
 /// Comunicación DIRECTA entre teléfonos cercanos con Nearby Connections.
 ///
 /// Desacoplado de la UI y de Supabase: depende solo de [TransporteNearby]
@@ -175,6 +182,11 @@ class NearbyCommunicationService {
   final _rechazos = <String, int>{};
   final _envios = <String, Future<void>>{};
 
+  /// Bytes llegados en fase `aceptado`: el plugin solo entrega datos de una
+  /// conexión que ambos aceptaron, pero puede hacerlo antes del callback de
+  /// resultado. Se procesan al pasar a `conectado`.
+  final _buferPrevio = <String, List<Uint8List>>{};
+
   /// El usuario pidió «buscar más teléfonos»: no se pausa la búsqueda hasta
   /// que se conecte uno nuevo.
   bool _busquedaManual = false;
@@ -202,6 +214,7 @@ class NearbyCommunicationService {
 
   void _quitar(String endpointId) {
     final pares = {..._estado.pares}..remove(endpointId);
+    _buferPrevio.remove(endpointId);
     _ventanas.remove(endpointId);
     _rechazos.remove(endpointId);
     _emitir(_estado.copia(pares: pares));
@@ -270,6 +283,7 @@ class NearbyCommunicationService {
     _ventanas.clear();
     _rechazos.clear();
     _envios.clear();
+    _buferPrevio.clear();
     _emitir(const EstadoNearby());
   }
 
@@ -298,7 +312,15 @@ class NearbyCommunicationService {
     final par = _estado.pares[endpointId];
     if (par == null || par.fase != FasePar.porConfirmar) return;
     _par(endpointId, (p) => p!.copia(fase: FasePar.aceptado));
-    await transporte.aceptar(endpointId);
+    try {
+      await transporte.aceptar(endpointId);
+    } catch (e) {
+      // Sin esto el par quedaba en «aceptado» para siempre.
+      if (_estado.pares[endpointId]?.fase == FasePar.aceptado) {
+        _par(endpointId, (p) => p!.copia(fase: FasePar.porConfirmar));
+      }
+      _emitir(_estado.copia(error: '$e'));
+    }
   }
 
   Future<void> rechazar(String endpointId) async {
@@ -379,6 +401,7 @@ class NearbyCommunicationService {
         );
       case ConexionResultado(:final endpointId, :final conectado):
         if (!conectado) {
+          _buferPrevio.remove(endpointId);
           if (_estado.pares.containsKey(endpointId)) {
             _par(endpointId, (p) => p!.copia(fase: FasePar.encontrado));
           }
@@ -388,7 +411,13 @@ class NearbyCommunicationService {
         // Solo cuenta si pasó por la confirmación del código.
         if (previo == null || previo.fase != FasePar.aceptado) return;
         _par(endpointId, (p) => p!.copia(fase: FasePar.conectado));
-        await _enviar(endpointId, _mensaje(TipoMensaje.hola, const {}, ttlAck));
+        // El hola se encola primero; lo que llegó antes se procesa después.
+        final hola = _enviarHola(endpointId);
+        for (final b
+            in _buferPrevio.remove(endpointId) ?? const <Uint8List>[]) {
+          await _alRecibir(endpointId, b);
+        }
+        await hola;
       case Desconectado(:final endpointId):
         _quitar(endpointId);
       case BytesRecibidos(:final endpointId, :final bytes):
@@ -414,6 +443,11 @@ class NearbyCommunicationService {
 
   Future<void> _alRecibir(String endpointId, Uint8List bytes) async {
     final par = _estado.pares[endpointId];
+    if (par != null && par.fase == FasePar.aceptado) {
+      final b = _buferPrevio.putIfAbsent(endpointId, () => []);
+      if (b.length < maxBuferPrevio) b.add(bytes);
+      return;
+    }
     // Solo se escucha a conexiones que el usuario aceptó.
     if (par == null ||
         (par.fase != FasePar.conectado && par.fase != FasePar.listo)) {
@@ -496,6 +530,20 @@ class NearbyCommunicationService {
       expiraEn: expira ?? ahora.add(ttl),
       datos: datos,
     );
+  }
+
+  /// Presentación con reintento: sin `hola` el otro teléfono nunca pasa a
+  /// «listo» y no podría intercambiar SOS.
+  Future<void> _enviarHola(String endpointId) async {
+    for (var i = 0; i < intentosHola; i++) {
+      final f = _estado.pares[endpointId]?.fase;
+      if (f != FasePar.conectado && f != FasePar.listo) return;
+      final r = await _enviar(
+        endpointId,
+        _mensaje(TipoMensaje.hola, const {}, ttlAck),
+      );
+      if (r == ResultadoEnvio.transferido) return;
+    }
   }
 
   Future<ResultadoEnvio> _enviar(String endpointId, MensajeNearby m) =>

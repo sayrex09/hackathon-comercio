@@ -43,7 +43,7 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 | Qué | Se resuelve en |
 |---|---|
 | `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
-| Tablero, Directorio y Recursos llevan a `/sos` | Etapa 9 |
+| Tablero, Directorio y Recursos llevan a `/sos` | Etapas 7 y 9 |
 | `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
 | El modo `asistente` de `PublicarScreen` quedó inalcanzable | Etapa 6 (eliminar) |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |

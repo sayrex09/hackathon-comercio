@@ -12,6 +12,44 @@ import '../application/auth_providers.dart';
 String _cuenta(int n, String uno, String varios) =>
     '$n ${n == 1 ? uno : varios}';
 
+/// Cerrar sesión pide confirmación y avisa si falla (versión local previa
+/// al Rediseño v4): sin la clave no se puede volver a la cuenta.
+Future<void> _cerrarSesion(BuildContext context, WidgetRef ref) async {
+  final si = await mostrarAyniHoja<bool>(
+    context,
+    titulo: '¿Cerrar sesión?',
+    hijos: (hoja) => [
+      Text(
+        'Para volver a tu cuenta necesitarás tu correo y tu contraseña. '
+        'La app seguirá funcionando sin cuenta y «Mi familia» sigue '
+        'guardada en este teléfono.',
+        style: AyniTexto.cuerpo.copyWith(color: AyniColor.texto),
+      ),
+      AyniBoton(
+        'Sí, cerrar sesión',
+        key: const Key('confirmar-cerrar-sesion'),
+        alPresionar: () => Navigator.pop(hoja, true),
+      ),
+      AyniBoton(
+        'Cancelar',
+        estilo: EstiloBoton.secundario,
+        alPresionar: () => Navigator.pop(hoja, false),
+      ),
+    ],
+  );
+  if (si != true || !context.mounted) return;
+  final m = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(sesionProvider.notifier).cerrarSesion();
+  } on Object {
+    m.showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo cerrar sesión. Revisa la conexión.'),
+      ),
+    );
+  }
+}
+
 /// Pestaña Perfil. Lo que está en el teléfono sigue disponible aunque el
 /// perfil no se pueda descargar.
 class PerfilScreen extends ConsumerWidget {
@@ -138,7 +176,8 @@ class PerfilScreen extends ConsumerWidget {
           if (p != null && p.verificado)
             AyniEnlace(
               'Cerrar sesión',
-              alTocar: () => ref.read(sesionProvider.notifier).cerrarSesion(),
+              key: const Key('cerrar-sesion'),
+              alTocar: () => _cerrarSesion(context, ref),
             ),
         ],
       ),

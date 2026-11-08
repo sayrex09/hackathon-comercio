@@ -163,7 +163,13 @@ void main() {
       'clave-segura-1',
     );
     await tocar(tester, find.byKey(const Key('verificar-enviar')));
-    await tocar(tester, find.text('Cerrar sesión'));
+    // Cancelar no cierra la sesión.
+    await tocar(tester, find.byKey(const Key('cerrar-sesion')));
+    await tocar(tester, find.text('Cancelar'));
+    expect(app.auth.sesionActual!.anonima, isFalse);
+    // Confirmar sí la cierra.
+    await tocar(tester, find.byKey(const Key('cerrar-sesion')));
+    await tocar(tester, find.byKey(const Key('confirmar-cerrar-sesion')));
     expect(app.auth.sesionActual!.anonima, isTrue);
     expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
     await arriba(tester);

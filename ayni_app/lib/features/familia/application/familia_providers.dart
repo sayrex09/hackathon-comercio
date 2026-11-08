@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +7,7 @@ import '../../../core/db/cifrado.dart';
 import '../data/familia_almacen.dart';
 import '../data/familia_database.dart';
 import '../data/familia_repository.dart';
+import '../data/selector_foto.dart';
 
 /// Base "Mi familia" abierta. Se abre de forma perezosa (solo al entrar en
 /// la sección) y queda abierta mientras viva la app. En pruebas se
@@ -16,8 +18,14 @@ class FamiliaAbierta {
     required this.reiniciada,
     this.archivo,
     this.almacen,
+    this.cifrada = false,
   });
   final FamiliaDatabase db;
+
+  /// true solo si la base se abrió con [abrirFamiliaDatabase], que se niega
+  /// a abrir si SQLite no cifra (comprueba `sqlite3mc_version()` y la clave).
+  /// Las bases en memoria de las pruebas NO están cifradas: false.
+  final bool cifrada;
 
   /// La clave no estaba pero sí el archivo: se recreó vacía.
   final bool reiniciada;
@@ -35,6 +43,7 @@ final familiaAbiertaProvider = FutureProvider<FamiliaAbierta>((ref) async {
     reiniciada: r.reiniciada,
     archivo: await archivoFamilia(),
     almacen: almacenFamilia(),
+    cifrada: true,
   );
 });
 
@@ -79,3 +88,25 @@ Future<void> borrarTodaLaFamilia(WidgetRef ref) async {
   );
   ref.invalidate(familiaAbiertaProvider);
 }
+
+/// Foto de referencia de un integrante (bytes dentro de la base cifrada).
+final fotoFamiliarProvider = StreamProvider.family<Uint8List?, String>((
+  ref,
+  id,
+) async* {
+  final repo = await ref.watch(familiaRepositorioProvider.future);
+  yield* repo.vigilarFoto(id);
+});
+
+/// Reporte de búsqueda más reciente de un integrante (abierto o cerrado).
+final ultimoReporteProvider = StreamProvider.family<SolicitudBusqueda?, String>(
+  (ref, id) async* {
+    final repo = await ref.watch(familiaRepositorioProvider.future);
+    yield* repo.vigilarUltimaSolicitud(id);
+  },
+);
+
+/// Cámara/galería. En pruebas se sustituye por uno falso.
+final selectorFotoProvider = Provider<SelectorFoto>(
+  (_) => elegirFotoDelSistema,
+);

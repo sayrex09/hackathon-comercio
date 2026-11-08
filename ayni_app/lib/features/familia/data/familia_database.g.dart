@@ -118,6 +118,66 @@ class $FamiliaMiembrosTable extends FamiliaMiembros
         type: DriftSqlType.dateTime,
         requiredDuringInsert: true,
       );
+  static const VerificationMeta _fechaNacimientoMeta = const VerificationMeta(
+    'fechaNacimiento',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fechaNacimiento =
+      GeneratedColumn<DateTime>(
+        'fecha_nacimiento',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _nacimientoAproximadoMeta =
+      const VerificationMeta('nacimientoAproximado');
+  @override
+  late final GeneratedColumn<bool> nacimientoAproximado = GeneratedColumn<bool>(
+    'nacimiento_aproximado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("nacimiento_aproximado" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _contactoTipoMeta = const VerificationMeta(
+    'contactoTipo',
+  );
+  @override
+  late final GeneratedColumn<String> contactoTipo = GeneratedColumn<String>(
+    'contacto_tipo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactoTelefonoMeta = const VerificationMeta(
+    'contactoTelefono',
+  );
+  @override
+  late final GeneratedColumn<String> contactoTelefono = GeneratedColumn<String>(
+    'contacto_telefono',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactoMiembroIdMeta = const VerificationMeta(
+    'contactoMiembroId',
+  );
+  @override
+  late final GeneratedColumn<String> contactoMiembroId =
+      GeneratedColumn<String>(
+        'contacto_miembro_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -130,6 +190,11 @@ class $FamiliaMiembrosTable extends FamiliaMiembros
     notas,
     creadoEn,
     actualizadoEn,
+    fechaNacimiento,
+    nacimientoAproximado,
+    contactoTipo,
+    contactoTelefono,
+    contactoMiembroId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -220,6 +285,51 @@ class $FamiliaMiembrosTable extends FamiliaMiembros
     } else if (isInserting) {
       context.missing(_actualizadoEnMeta);
     }
+    if (data.containsKey('fecha_nacimiento')) {
+      context.handle(
+        _fechaNacimientoMeta,
+        fechaNacimiento.isAcceptableOrUnknown(
+          data['fecha_nacimiento']!,
+          _fechaNacimientoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('nacimiento_aproximado')) {
+      context.handle(
+        _nacimientoAproximadoMeta,
+        nacimientoAproximado.isAcceptableOrUnknown(
+          data['nacimiento_aproximado']!,
+          _nacimientoAproximadoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contacto_tipo')) {
+      context.handle(
+        _contactoTipoMeta,
+        contactoTipo.isAcceptableOrUnknown(
+          data['contacto_tipo']!,
+          _contactoTipoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contacto_telefono')) {
+      context.handle(
+        _contactoTelefonoMeta,
+        contactoTelefono.isAcceptableOrUnknown(
+          data['contacto_telefono']!,
+          _contactoTelefonoMeta,
+        ),
+      );
+    }
+    if (data.containsKey('contacto_miembro_id')) {
+      context.handle(
+        _contactoMiembroIdMeta,
+        contactoMiembroId.isAcceptableOrUnknown(
+          data['contacto_miembro_id']!,
+          _contactoMiembroIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -269,6 +379,26 @@ class $FamiliaMiembrosTable extends FamiliaMiembros
         DriftSqlType.dateTime,
         data['${effectivePrefix}actualizado_en'],
       )!,
+      fechaNacimiento: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fecha_nacimiento'],
+      ),
+      nacimientoAproximado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}nacimiento_aproximado'],
+      )!,
+      contactoTipo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contacto_tipo'],
+      ),
+      contactoTelefono: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contacto_telefono'],
+      ),
+      contactoMiembroId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contacto_miembro_id'],
+      ),
     );
   }
 
@@ -289,6 +419,23 @@ class Miembro extends DataClass implements Insertable<Miembro> {
   final String? notas;
   final DateTime creadoEn;
   final DateTime actualizadoEn;
+
+  /// Fecha exacta, si se conoce. [anioNacimiento] se sigue llenando (con el
+  /// año de esta fecha o el calculado desde la edad aproximada) para que el
+  /// código y los datos de v1/v2 sigan funcionando.
+  final DateTime? fechaNacimiento;
+
+  /// true = [anioNacimiento] viene de una edad aproximada, no de una fecha.
+  final bool nacimientoAproximado;
+
+  /// Contacto del hogar: `telefono` | `familiar` | `ninguno` (null = sin
+  /// elegir, registros anteriores a v3).
+  final String? contactoTipo;
+  final String? contactoTelefono;
+
+  /// Otro integrante responsable (sin FK: al borrar ese integrante se limpia
+  /// esta referencia en [FamiliaRepository.eliminarMiembro]).
+  final String? contactoMiembroId;
   const Miembro({
     required this.id,
     required this.nombre,
@@ -300,6 +447,11 @@ class Miembro extends DataClass implements Insertable<Miembro> {
     this.notas,
     required this.creadoEn,
     required this.actualizadoEn,
+    this.fechaNacimiento,
+    required this.nacimientoAproximado,
+    this.contactoTipo,
+    this.contactoTelefono,
+    this.contactoMiembroId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -326,6 +478,19 @@ class Miembro extends DataClass implements Insertable<Miembro> {
     }
     map['creado_en'] = Variable<DateTime>(creadoEn);
     map['actualizado_en'] = Variable<DateTime>(actualizadoEn);
+    if (!nullToAbsent || fechaNacimiento != null) {
+      map['fecha_nacimiento'] = Variable<DateTime>(fechaNacimiento);
+    }
+    map['nacimiento_aproximado'] = Variable<bool>(nacimientoAproximado);
+    if (!nullToAbsent || contactoTipo != null) {
+      map['contacto_tipo'] = Variable<String>(contactoTipo);
+    }
+    if (!nullToAbsent || contactoTelefono != null) {
+      map['contacto_telefono'] = Variable<String>(contactoTelefono);
+    }
+    if (!nullToAbsent || contactoMiembroId != null) {
+      map['contacto_miembro_id'] = Variable<String>(contactoMiembroId);
+    }
     return map;
   }
 
@@ -353,6 +518,19 @@ class Miembro extends DataClass implements Insertable<Miembro> {
           : Value(notas),
       creadoEn: Value(creadoEn),
       actualizadoEn: Value(actualizadoEn),
+      fechaNacimiento: fechaNacimiento == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fechaNacimiento),
+      nacimientoAproximado: Value(nacimientoAproximado),
+      contactoTipo: contactoTipo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactoTipo),
+      contactoTelefono: contactoTelefono == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactoTelefono),
+      contactoMiembroId: contactoMiembroId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactoMiembroId),
     );
   }
 
@@ -374,6 +552,15 @@ class Miembro extends DataClass implements Insertable<Miembro> {
       notas: serializer.fromJson<String?>(json['notas']),
       creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
       actualizadoEn: serializer.fromJson<DateTime>(json['actualizadoEn']),
+      fechaNacimiento: serializer.fromJson<DateTime?>(json['fechaNacimiento']),
+      nacimientoAproximado: serializer.fromJson<bool>(
+        json['nacimientoAproximado'],
+      ),
+      contactoTipo: serializer.fromJson<String?>(json['contactoTipo']),
+      contactoTelefono: serializer.fromJson<String?>(json['contactoTelefono']),
+      contactoMiembroId: serializer.fromJson<String?>(
+        json['contactoMiembroId'],
+      ),
     );
   }
   @override
@@ -390,6 +577,11 @@ class Miembro extends DataClass implements Insertable<Miembro> {
       'notas': serializer.toJson<String?>(notas),
       'creadoEn': serializer.toJson<DateTime>(creadoEn),
       'actualizadoEn': serializer.toJson<DateTime>(actualizadoEn),
+      'fechaNacimiento': serializer.toJson<DateTime?>(fechaNacimiento),
+      'nacimientoAproximado': serializer.toJson<bool>(nacimientoAproximado),
+      'contactoTipo': serializer.toJson<String?>(contactoTipo),
+      'contactoTelefono': serializer.toJson<String?>(contactoTelefono),
+      'contactoMiembroId': serializer.toJson<String?>(contactoMiembroId),
     };
   }
 
@@ -404,6 +596,11 @@ class Miembro extends DataClass implements Insertable<Miembro> {
     Value<String?> notas = const Value.absent(),
     DateTime? creadoEn,
     DateTime? actualizadoEn,
+    Value<DateTime?> fechaNacimiento = const Value.absent(),
+    bool? nacimientoAproximado,
+    Value<String?> contactoTipo = const Value.absent(),
+    Value<String?> contactoTelefono = const Value.absent(),
+    Value<String?> contactoMiembroId = const Value.absent(),
   }) => Miembro(
     id: id ?? this.id,
     nombre: nombre ?? this.nombre,
@@ -421,6 +618,17 @@ class Miembro extends DataClass implements Insertable<Miembro> {
     notas: notas.present ? notas.value : this.notas,
     creadoEn: creadoEn ?? this.creadoEn,
     actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+    fechaNacimiento: fechaNacimiento.present
+        ? fechaNacimiento.value
+        : this.fechaNacimiento,
+    nacimientoAproximado: nacimientoAproximado ?? this.nacimientoAproximado,
+    contactoTipo: contactoTipo.present ? contactoTipo.value : this.contactoTipo,
+    contactoTelefono: contactoTelefono.present
+        ? contactoTelefono.value
+        : this.contactoTelefono,
+    contactoMiembroId: contactoMiembroId.present
+        ? contactoMiembroId.value
+        : this.contactoMiembroId,
   );
   Miembro copyWithCompanion(FamiliaMiembrosCompanion data) {
     return Miembro(
@@ -446,6 +654,21 @@ class Miembro extends DataClass implements Insertable<Miembro> {
       actualizadoEn: data.actualizadoEn.present
           ? data.actualizadoEn.value
           : this.actualizadoEn,
+      fechaNacimiento: data.fechaNacimiento.present
+          ? data.fechaNacimiento.value
+          : this.fechaNacimiento,
+      nacimientoAproximado: data.nacimientoAproximado.present
+          ? data.nacimientoAproximado.value
+          : this.nacimientoAproximado,
+      contactoTipo: data.contactoTipo.present
+          ? data.contactoTipo.value
+          : this.contactoTipo,
+      contactoTelefono: data.contactoTelefono.present
+          ? data.contactoTelefono.value
+          : this.contactoTelefono,
+      contactoMiembroId: data.contactoMiembroId.present
+          ? data.contactoMiembroId.value
+          : this.contactoMiembroId,
     );
   }
 
@@ -461,7 +684,12 @@ class Miembro extends DataClass implements Insertable<Miembro> {
           ..write('medicacion: $medicacion, ')
           ..write('notas: $notas, ')
           ..write('creadoEn: $creadoEn, ')
-          ..write('actualizadoEn: $actualizadoEn')
+          ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('fechaNacimiento: $fechaNacimiento, ')
+          ..write('nacimientoAproximado: $nacimientoAproximado, ')
+          ..write('contactoTipo: $contactoTipo, ')
+          ..write('contactoTelefono: $contactoTelefono, ')
+          ..write('contactoMiembroId: $contactoMiembroId')
           ..write(')'))
         .toString();
   }
@@ -478,6 +706,11 @@ class Miembro extends DataClass implements Insertable<Miembro> {
     notas,
     creadoEn,
     actualizadoEn,
+    fechaNacimiento,
+    nacimientoAproximado,
+    contactoTipo,
+    contactoTelefono,
+    contactoMiembroId,
   );
   @override
   bool operator ==(Object other) =>
@@ -492,7 +725,12 @@ class Miembro extends DataClass implements Insertable<Miembro> {
           other.medicacion == this.medicacion &&
           other.notas == this.notas &&
           other.creadoEn == this.creadoEn &&
-          other.actualizadoEn == this.actualizadoEn);
+          other.actualizadoEn == this.actualizadoEn &&
+          other.fechaNacimiento == this.fechaNacimiento &&
+          other.nacimientoAproximado == this.nacimientoAproximado &&
+          other.contactoTipo == this.contactoTipo &&
+          other.contactoTelefono == this.contactoTelefono &&
+          other.contactoMiembroId == this.contactoMiembroId);
 }
 
 class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
@@ -506,6 +744,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
   final Value<String?> notas;
   final Value<DateTime> creadoEn;
   final Value<DateTime> actualizadoEn;
+  final Value<DateTime?> fechaNacimiento;
+  final Value<bool> nacimientoAproximado;
+  final Value<String?> contactoTipo;
+  final Value<String?> contactoTelefono;
+  final Value<String?> contactoMiembroId;
   final Value<int> rowid;
   const FamiliaMiembrosCompanion({
     this.id = const Value.absent(),
@@ -518,6 +761,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
     this.notas = const Value.absent(),
     this.creadoEn = const Value.absent(),
     this.actualizadoEn = const Value.absent(),
+    this.fechaNacimiento = const Value.absent(),
+    this.nacimientoAproximado = const Value.absent(),
+    this.contactoTipo = const Value.absent(),
+    this.contactoTelefono = const Value.absent(),
+    this.contactoMiembroId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   FamiliaMiembrosCompanion.insert({
@@ -531,6 +779,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
     this.notas = const Value.absent(),
     required DateTime creadoEn,
     required DateTime actualizadoEn,
+    this.fechaNacimiento = const Value.absent(),
+    this.nacimientoAproximado = const Value.absent(),
+    this.contactoTipo = const Value.absent(),
+    this.contactoTelefono = const Value.absent(),
+    this.contactoMiembroId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        nombre = Value(nombre),
@@ -547,6 +800,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
     Expression<String>? notas,
     Expression<DateTime>? creadoEn,
     Expression<DateTime>? actualizadoEn,
+    Expression<DateTime>? fechaNacimiento,
+    Expression<bool>? nacimientoAproximado,
+    Expression<String>? contactoTipo,
+    Expression<String>? contactoTelefono,
+    Expression<String>? contactoMiembroId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -560,6 +818,12 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
       if (notas != null) 'notas': notas,
       if (creadoEn != null) 'creado_en': creadoEn,
       if (actualizadoEn != null) 'actualizado_en': actualizadoEn,
+      if (fechaNacimiento != null) 'fecha_nacimiento': fechaNacimiento,
+      if (nacimientoAproximado != null)
+        'nacimiento_aproximado': nacimientoAproximado,
+      if (contactoTipo != null) 'contacto_tipo': contactoTipo,
+      if (contactoTelefono != null) 'contacto_telefono': contactoTelefono,
+      if (contactoMiembroId != null) 'contacto_miembro_id': contactoMiembroId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -575,6 +839,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
     Value<String?>? notas,
     Value<DateTime>? creadoEn,
     Value<DateTime>? actualizadoEn,
+    Value<DateTime?>? fechaNacimiento,
+    Value<bool>? nacimientoAproximado,
+    Value<String?>? contactoTipo,
+    Value<String?>? contactoTelefono,
+    Value<String?>? contactoMiembroId,
     Value<int>? rowid,
   }) {
     return FamiliaMiembrosCompanion(
@@ -588,6 +857,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
       notas: notas ?? this.notas,
       creadoEn: creadoEn ?? this.creadoEn,
       actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+      fechaNacimiento: fechaNacimiento ?? this.fechaNacimiento,
+      nacimientoAproximado: nacimientoAproximado ?? this.nacimientoAproximado,
+      contactoTipo: contactoTipo ?? this.contactoTipo,
+      contactoTelefono: contactoTelefono ?? this.contactoTelefono,
+      contactoMiembroId: contactoMiembroId ?? this.contactoMiembroId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -625,6 +899,21 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
     if (actualizadoEn.present) {
       map['actualizado_en'] = Variable<DateTime>(actualizadoEn.value);
     }
+    if (fechaNacimiento.present) {
+      map['fecha_nacimiento'] = Variable<DateTime>(fechaNacimiento.value);
+    }
+    if (nacimientoAproximado.present) {
+      map['nacimiento_aproximado'] = Variable<bool>(nacimientoAproximado.value);
+    }
+    if (contactoTipo.present) {
+      map['contacto_tipo'] = Variable<String>(contactoTipo.value);
+    }
+    if (contactoTelefono.present) {
+      map['contacto_telefono'] = Variable<String>(contactoTelefono.value);
+    }
+    if (contactoMiembroId.present) {
+      map['contacto_miembro_id'] = Variable<String>(contactoMiembroId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -644,6 +933,11 @@ class FamiliaMiembrosCompanion extends UpdateCompanion<Miembro> {
           ..write('notas: $notas, ')
           ..write('creadoEn: $creadoEn, ')
           ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('fechaNacimiento: $fechaNacimiento, ')
+          ..write('nacimientoAproximado: $nacimientoAproximado, ')
+          ..write('contactoTipo: $contactoTipo, ')
+          ..write('contactoTelefono: $contactoTelefono, ')
+          ..write('contactoMiembroId: $contactoMiembroId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2642,6 +2936,283 @@ class AutorizacionesCompartirCompanion
   }
 }
 
+class $FotosFamiliaresTable extends FotosFamiliares
+    with TableInfo<$FotosFamiliaresTable, FotoFamiliar> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FotosFamiliaresTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _miembroIdMeta = const VerificationMeta(
+    'miembroId',
+  );
+  @override
+  late final GeneratedColumn<String> miembroId = GeneratedColumn<String>(
+    'miembro_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES familia_miembros (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _bytesMeta = const VerificationMeta('bytes');
+  @override
+  late final GeneratedColumn<Uint8List> bytes = GeneratedColumn<Uint8List>(
+    'bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _actualizadoEnMeta = const VerificationMeta(
+    'actualizadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> actualizadoEn =
+      GeneratedColumn<DateTime>(
+        'actualizado_en',
+        aliasedName,
+        false,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: true,
+      );
+  @override
+  List<GeneratedColumn> get $columns => [miembroId, bytes, actualizadoEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fotos_familiares';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FotoFamiliar> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('miembro_id')) {
+      context.handle(
+        _miembroIdMeta,
+        miembroId.isAcceptableOrUnknown(data['miembro_id']!, _miembroIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_miembroIdMeta);
+    }
+    if (data.containsKey('bytes')) {
+      context.handle(
+        _bytesMeta,
+        bytes.isAcceptableOrUnknown(data['bytes']!, _bytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bytesMeta);
+    }
+    if (data.containsKey('actualizado_en')) {
+      context.handle(
+        _actualizadoEnMeta,
+        actualizadoEn.isAcceptableOrUnknown(
+          data['actualizado_en']!,
+          _actualizadoEnMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actualizadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {miembroId};
+  @override
+  FotoFamiliar map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FotoFamiliar(
+      miembroId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}miembro_id'],
+      )!,
+      bytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bytes'],
+      )!,
+      actualizadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}actualizado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $FotosFamiliaresTable createAlias(String alias) {
+    return $FotosFamiliaresTable(attachedDatabase, alias);
+  }
+}
+
+class FotoFamiliar extends DataClass implements Insertable<FotoFamiliar> {
+  final String miembroId;
+  final Uint8List bytes;
+  final DateTime actualizadoEn;
+  const FotoFamiliar({
+    required this.miembroId,
+    required this.bytes,
+    required this.actualizadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['miembro_id'] = Variable<String>(miembroId);
+    map['bytes'] = Variable<Uint8List>(bytes);
+    map['actualizado_en'] = Variable<DateTime>(actualizadoEn);
+    return map;
+  }
+
+  FotosFamiliaresCompanion toCompanion(bool nullToAbsent) {
+    return FotosFamiliaresCompanion(
+      miembroId: Value(miembroId),
+      bytes: Value(bytes),
+      actualizadoEn: Value(actualizadoEn),
+    );
+  }
+
+  factory FotoFamiliar.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FotoFamiliar(
+      miembroId: serializer.fromJson<String>(json['miembroId']),
+      bytes: serializer.fromJson<Uint8List>(json['bytes']),
+      actualizadoEn: serializer.fromJson<DateTime>(json['actualizadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'miembroId': serializer.toJson<String>(miembroId),
+      'bytes': serializer.toJson<Uint8List>(bytes),
+      'actualizadoEn': serializer.toJson<DateTime>(actualizadoEn),
+    };
+  }
+
+  FotoFamiliar copyWith({
+    String? miembroId,
+    Uint8List? bytes,
+    DateTime? actualizadoEn,
+  }) => FotoFamiliar(
+    miembroId: miembroId ?? this.miembroId,
+    bytes: bytes ?? this.bytes,
+    actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+  );
+  FotoFamiliar copyWithCompanion(FotosFamiliaresCompanion data) {
+    return FotoFamiliar(
+      miembroId: data.miembroId.present ? data.miembroId.value : this.miembroId,
+      bytes: data.bytes.present ? data.bytes.value : this.bytes,
+      actualizadoEn: data.actualizadoEn.present
+          ? data.actualizadoEn.value
+          : this.actualizadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotoFamiliar(')
+          ..write('miembroId: $miembroId, ')
+          ..write('bytes: $bytes, ')
+          ..write('actualizadoEn: $actualizadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(miembroId, $driftBlobEquality.hash(bytes), actualizadoEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FotoFamiliar &&
+          other.miembroId == this.miembroId &&
+          $driftBlobEquality.equals(other.bytes, this.bytes) &&
+          other.actualizadoEn == this.actualizadoEn);
+}
+
+class FotosFamiliaresCompanion extends UpdateCompanion<FotoFamiliar> {
+  final Value<String> miembroId;
+  final Value<Uint8List> bytes;
+  final Value<DateTime> actualizadoEn;
+  final Value<int> rowid;
+  const FotosFamiliaresCompanion({
+    this.miembroId = const Value.absent(),
+    this.bytes = const Value.absent(),
+    this.actualizadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FotosFamiliaresCompanion.insert({
+    required String miembroId,
+    required Uint8List bytes,
+    required DateTime actualizadoEn,
+    this.rowid = const Value.absent(),
+  }) : miembroId = Value(miembroId),
+       bytes = Value(bytes),
+       actualizadoEn = Value(actualizadoEn);
+  static Insertable<FotoFamiliar> custom({
+    Expression<String>? miembroId,
+    Expression<Uint8List>? bytes,
+    Expression<DateTime>? actualizadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (miembroId != null) 'miembro_id': miembroId,
+      if (bytes != null) 'bytes': bytes,
+      if (actualizadoEn != null) 'actualizado_en': actualizadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FotosFamiliaresCompanion copyWith({
+    Value<String>? miembroId,
+    Value<Uint8List>? bytes,
+    Value<DateTime>? actualizadoEn,
+    Value<int>? rowid,
+  }) {
+    return FotosFamiliaresCompanion(
+      miembroId: miembroId ?? this.miembroId,
+      bytes: bytes ?? this.bytes,
+      actualizadoEn: actualizadoEn ?? this.actualizadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (miembroId.present) {
+      map['miembro_id'] = Variable<String>(miembroId.value);
+    }
+    if (bytes.present) {
+      map['bytes'] = Variable<Uint8List>(bytes.value);
+    }
+    if (actualizadoEn.present) {
+      map['actualizado_en'] = Variable<DateTime>(actualizadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FotosFamiliaresCompanion(')
+          ..write('miembroId: $miembroId, ')
+          ..write('bytes: $bytes, ')
+          ..write('actualizadoEn: $actualizadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$FamiliaDatabase extends GeneratedDatabase {
   _$FamiliaDatabase(QueryExecutor e) : super(e);
   $FamiliaDatabaseManager get managers => $FamiliaDatabaseManager(this);
@@ -2657,6 +3228,9 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
       $SolicitudesBusquedaTable(this);
   late final $AutorizacionesCompartirTable autorizacionesCompartir =
       $AutorizacionesCompartirTable(this);
+  late final $FotosFamiliaresTable fotosFamiliares = $FotosFamiliaresTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2667,6 +3241,7 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
     perfilesBusqueda,
     solicitudesBusqueda,
     autorizacionesCompartir,
+    fotosFamiliares,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2700,6 +3275,13 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
         TableUpdate('autorizaciones_compartir', kind: UpdateKind.delete),
       ],
     ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'familia_miembros',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('fotos_familiares', kind: UpdateKind.delete)],
+    ),
   ]);
 }
 
@@ -2715,6 +3297,11 @@ typedef $$FamiliaMiembrosTableCreateCompanionBuilder =
       Value<String?> notas,
       required DateTime creadoEn,
       required DateTime actualizadoEn,
+      Value<DateTime?> fechaNacimiento,
+      Value<bool> nacimientoAproximado,
+      Value<String?> contactoTipo,
+      Value<String?> contactoTelefono,
+      Value<String?> contactoMiembroId,
       Value<int> rowid,
     });
 typedef $$FamiliaMiembrosTableUpdateCompanionBuilder =
@@ -2729,6 +3316,11 @@ typedef $$FamiliaMiembrosTableUpdateCompanionBuilder =
       Value<String?> notas,
       Value<DateTime> creadoEn,
       Value<DateTime> actualizadoEn,
+      Value<DateTime?> fechaNacimiento,
+      Value<bool> nacimientoAproximado,
+      Value<String?> contactoTipo,
+      Value<String?> contactoTelefono,
+      Value<String?> contactoMiembroId,
       Value<int> rowid,
     });
 
@@ -2830,6 +3422,27 @@ final class $$FamiliaMiembrosTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$FotosFamiliaresTable, List<FotoFamiliar>>
+  _fotosFamiliaresRefsTable(_$FamiliaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.fotosFamiliares,
+        aliasName: 'familia_miembros__id__fotos_familiares__miembro_id',
+      );
+
+  $$FotosFamiliaresTableProcessedTableManager get fotosFamiliaresRefs {
+    final manager = $$FotosFamiliaresTableTableManager(
+      $_db,
+      $_db.fotosFamiliares,
+    ).filter((f) => f.miembroId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _fotosFamiliaresRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$FamiliaMiembrosTableFilterComposer
@@ -2888,6 +3501,31 @@ class $$FamiliaMiembrosTableFilterComposer
 
   ColumnFilters<DateTime> get actualizadoEn => $composableBuilder(
     column: $table.actualizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get nacimientoAproximado => $composableBuilder(
+    column: $table.nacimientoAproximado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactoTipo => $composableBuilder(
+    column: $table.contactoTipo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactoTelefono => $composableBuilder(
+    column: $table.contactoTelefono,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactoMiembroId => $composableBuilder(
+    column: $table.contactoMiembroId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2991,6 +3629,31 @@ class $$FamiliaMiembrosTableFilterComposer
         );
     return f(composer);
   }
+
+  Expression<bool> fotosFamiliaresRefs(
+    Expression<bool> Function($$FotosFamiliaresTableFilterComposer f) f,
+  ) {
+    final $$FotosFamiliaresTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fotosFamiliares,
+      getReferencedColumn: (t) => t.miembroId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FotosFamiliaresTableFilterComposer(
+            $db: $db,
+            $table: $db.fotosFamiliares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FamiliaMiembrosTableOrderingComposer
@@ -3051,6 +3714,31 @@ class $$FamiliaMiembrosTableOrderingComposer
     column: $table.actualizadoEn,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get nacimientoAproximado => $composableBuilder(
+    column: $table.nacimientoAproximado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactoTipo => $composableBuilder(
+    column: $table.contactoTipo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactoTelefono => $composableBuilder(
+    column: $table.contactoTelefono,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactoMiembroId => $composableBuilder(
+    column: $table.contactoMiembroId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$FamiliaMiembrosTableAnnotationComposer
@@ -3101,6 +3789,31 @@ class $$FamiliaMiembrosTableAnnotationComposer
 
   GeneratedColumn<DateTime> get actualizadoEn => $composableBuilder(
     column: $table.actualizadoEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fechaNacimiento => $composableBuilder(
+    column: $table.fechaNacimiento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get nacimientoAproximado => $composableBuilder(
+    column: $table.nacimientoAproximado,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactoTipo => $composableBuilder(
+    column: $table.contactoTipo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactoTelefono => $composableBuilder(
+    column: $table.contactoTelefono,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get contactoMiembroId => $composableBuilder(
+    column: $table.contactoMiembroId,
     builder: (column) => column,
   );
 
@@ -3207,6 +3920,31 @@ class $$FamiliaMiembrosTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> fotosFamiliaresRefs<T extends Object>(
+    Expression<T> Function($$FotosFamiliaresTableAnnotationComposer a) f,
+  ) {
+    final $$FotosFamiliaresTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.fotosFamiliares,
+      getReferencedColumn: (t) => t.miembroId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FotosFamiliaresTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fotosFamiliares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FamiliaMiembrosTableTableManager
@@ -3227,6 +3965,7 @@ class $$FamiliaMiembrosTableTableManager
             bool perfilesBusquedaRefs,
             bool solicitudesBusquedaRefs,
             bool autorizacionesCompartirRefs,
+            bool fotosFamiliaresRefs,
           })
         > {
   $$FamiliaMiembrosTableTableManager(
@@ -3254,6 +3993,11 @@ class $$FamiliaMiembrosTableTableManager
                 Value<String?> notas = const Value.absent(),
                 Value<DateTime> creadoEn = const Value.absent(),
                 Value<DateTime> actualizadoEn = const Value.absent(),
+                Value<DateTime?> fechaNacimiento = const Value.absent(),
+                Value<bool> nacimientoAproximado = const Value.absent(),
+                Value<String?> contactoTipo = const Value.absent(),
+                Value<String?> contactoTelefono = const Value.absent(),
+                Value<String?> contactoMiembroId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamiliaMiembrosCompanion(
                 id: id,
@@ -3266,6 +4010,11 @@ class $$FamiliaMiembrosTableTableManager
                 notas: notas,
                 creadoEn: creadoEn,
                 actualizadoEn: actualizadoEn,
+                fechaNacimiento: fechaNacimiento,
+                nacimientoAproximado: nacimientoAproximado,
+                contactoTipo: contactoTipo,
+                contactoTelefono: contactoTelefono,
+                contactoMiembroId: contactoMiembroId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3280,6 +4029,11 @@ class $$FamiliaMiembrosTableTableManager
                 Value<String?> notas = const Value.absent(),
                 required DateTime creadoEn,
                 required DateTime actualizadoEn,
+                Value<DateTime?> fechaNacimiento = const Value.absent(),
+                Value<bool> nacimientoAproximado = const Value.absent(),
+                Value<String?> contactoTipo = const Value.absent(),
+                Value<String?> contactoTelefono = const Value.absent(),
+                Value<String?> contactoMiembroId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => FamiliaMiembrosCompanion.insert(
                 id: id,
@@ -3292,6 +4046,11 @@ class $$FamiliaMiembrosTableTableManager
                 notas: notas,
                 creadoEn: creadoEn,
                 actualizadoEn: actualizadoEn,
+                fechaNacimiento: fechaNacimiento,
+                nacimientoAproximado: nacimientoAproximado,
+                contactoTipo: contactoTipo,
+                contactoTelefono: contactoTelefono,
+                contactoMiembroId: contactoMiembroId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3308,6 +4067,7 @@ class $$FamiliaMiembrosTableTableManager
                 perfilesBusquedaRefs = false,
                 solicitudesBusquedaRefs = false,
                 autorizacionesCompartirRefs = false,
+                fotosFamiliaresRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3316,6 +4076,7 @@ class $$FamiliaMiembrosTableTableManager
                     if (perfilesBusquedaRefs) db.perfilesBusqueda,
                     if (solicitudesBusquedaRefs) db.solicitudesBusqueda,
                     if (autorizacionesCompartirRefs) db.autorizacionesCompartir,
+                    if (fotosFamiliaresRefs) db.fotosFamiliares,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3400,6 +4161,26 @@ class $$FamiliaMiembrosTableTableManager
                           referencedColumn: 'miembro_id',
                           typedResults: items,
                         ),
+                      if (fotosFamiliaresRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Miembro,
+                          $FamiliaMiembrosTable,
+                          FotoFamiliar,
+                          $FotosFamiliaresTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FamiliaMiembrosTableReferences
+                              ._fotosFamiliaresRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FamiliaMiembrosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).fotosFamiliaresRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'miembro_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3425,6 +4206,7 @@ typedef $$FamiliaMiembrosTableProcessedTableManager =
         bool perfilesBusquedaRefs,
         bool solicitudesBusquedaRefs,
         bool autorizacionesCompartirRefs,
+        bool fotosFamiliaresRefs,
       })
     >;
 typedef $$ContactosEmergenciaTableCreateCompanionBuilder =
@@ -4959,6 +5741,293 @@ typedef $$AutorizacionesCompartirTableProcessedTableManager =
       AutorizacionCompartir,
       PrefetchHooks Function({bool miembroId})
     >;
+typedef $$FotosFamiliaresTableCreateCompanionBuilder =
+    FotosFamiliaresCompanion Function({
+      required String miembroId,
+      required Uint8List bytes,
+      required DateTime actualizadoEn,
+      Value<int> rowid,
+    });
+typedef $$FotosFamiliaresTableUpdateCompanionBuilder =
+    FotosFamiliaresCompanion Function({
+      Value<String> miembroId,
+      Value<Uint8List> bytes,
+      Value<DateTime> actualizadoEn,
+      Value<int> rowid,
+    });
+
+final class $$FotosFamiliaresTableReferences
+    extends
+        BaseReferences<_$FamiliaDatabase, $FotosFamiliaresTable, FotoFamiliar> {
+  $$FotosFamiliaresTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FamiliaMiembrosTable _miembroIdTable(_$FamiliaDatabase db) => db
+      .familiaMiembros
+      .createAlias('fotos_familiares__miembro_id__familia_miembros__id');
+
+  $$FamiliaMiembrosTableProcessedTableManager get miembroId {
+    final $_column = $_itemColumn<String>('miembro_id')!;
+
+    final manager = $$FamiliaMiembrosTableTableManager(
+      $_db,
+      $_db.familiaMiembros,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_miembroIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FotosFamiliaresTableFilterComposer
+    extends Composer<_$FamiliaDatabase, $FotosFamiliaresTable> {
+  $$FotosFamiliaresTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FamiliaMiembrosTableFilterComposer get miembroId {
+    final $$FamiliaMiembrosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableFilterComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FotosFamiliaresTableOrderingComposer
+    extends Composer<_$FamiliaDatabase, $FotosFamiliaresTable> {
+  $$FotosFamiliaresTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<Uint8List> get bytes => $composableBuilder(
+    column: $table.bytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FamiliaMiembrosTableOrderingComposer get miembroId {
+    final $$FamiliaMiembrosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableOrderingComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FotosFamiliaresTableAnnotationComposer
+    extends Composer<_$FamiliaDatabase, $FotosFamiliaresTable> {
+  $$FotosFamiliaresTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<Uint8List> get bytes =>
+      $composableBuilder(column: $table.bytes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get actualizadoEn => $composableBuilder(
+    column: $table.actualizadoEn,
+    builder: (column) => column,
+  );
+
+  $$FamiliaMiembrosTableAnnotationComposer get miembroId {
+    final $$FamiliaMiembrosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FotosFamiliaresTableTableManager
+    extends
+        RootTableManager<
+          _$FamiliaDatabase,
+          $FotosFamiliaresTable,
+          FotoFamiliar,
+          $$FotosFamiliaresTableFilterComposer,
+          $$FotosFamiliaresTableOrderingComposer,
+          $$FotosFamiliaresTableAnnotationComposer,
+          $$FotosFamiliaresTableCreateCompanionBuilder,
+          $$FotosFamiliaresTableUpdateCompanionBuilder,
+          (FotoFamiliar, $$FotosFamiliaresTableReferences),
+          FotoFamiliar,
+          PrefetchHooks Function({bool miembroId})
+        > {
+  $$FotosFamiliaresTableTableManager(
+    _$FamiliaDatabase db,
+    $FotosFamiliaresTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FotosFamiliaresTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FotosFamiliaresTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FotosFamiliaresTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> miembroId = const Value.absent(),
+                Value<Uint8List> bytes = const Value.absent(),
+                Value<DateTime> actualizadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FotosFamiliaresCompanion(
+                miembroId: miembroId,
+                bytes: bytes,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String miembroId,
+                required Uint8List bytes,
+                required DateTime actualizadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => FotosFamiliaresCompanion.insert(
+                miembroId: miembroId,
+                bytes: bytes,
+                actualizadoEn: actualizadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FotosFamiliaresTable, FotoFamiliar>(table),
+                  $$FotosFamiliaresTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({miembroId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (miembroId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.miembroId,
+                        referencedTable: $$FotosFamiliaresTableReferences
+                            ._miembroIdTable(db),
+                        referencedColumn: $$FotosFamiliaresTableReferences
+                            ._miembroIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FotosFamiliaresTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FamiliaDatabase,
+      $FotosFamiliaresTable,
+      FotoFamiliar,
+      $$FotosFamiliaresTableFilterComposer,
+      $$FotosFamiliaresTableOrderingComposer,
+      $$FotosFamiliaresTableAnnotationComposer,
+      $$FotosFamiliaresTableCreateCompanionBuilder,
+      $$FotosFamiliaresTableUpdateCompanionBuilder,
+      (FotoFamiliar, $$FotosFamiliaresTableReferences),
+      FotoFamiliar,
+      PrefetchHooks Function({bool miembroId})
+    >;
 
 class $FamiliaDatabaseManager {
   final _$FamiliaDatabase _db;
@@ -4976,4 +6045,6 @@ class $FamiliaDatabaseManager {
         _db,
         _db.autorizacionesCompartir,
       );
+  $$FotosFamiliaresTableTableManager get fotosFamiliares =>
+      $$FotosFamiliaresTableTableManager(_db, _db.fotosFamiliares);
 }

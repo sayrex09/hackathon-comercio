@@ -7,6 +7,73 @@ import 'package:uuid/uuid.dart';
 import '../../../core/db/cifrado.dart';
 import 'familia_database.dart';
 
+/// Parentescos del formulario. Un valor guardado que no esté en la lista
+/// (registros anteriores con texto libre) se conserva tal cual.
+const opcionesParentesco = [
+  'Hijo/a',
+  'Padre',
+  'Madre',
+  'Hermano/a',
+  'Abuelo/a',
+  'Nieto/a',
+  'Pareja',
+  'Tutor/a',
+  'Otro',
+];
+
+/// Cómo contactar a un responsable del integrante.
+enum ContactoHogar { telefono, familiar, ninguno }
+
+const largoMinimoNombre = 2;
+const largoMaximoNombre = 80;
+const edadMaxima = 120;
+
+/// Foto de referencia: tope tras la compresión del selector (≈ 1280 px).
+const maxBytesFoto = 3 * 1024 * 1024;
+
+/// Todo lo que edita el formulario «Agregar / Editar familiar». Los datos de
+/// búsqueda extra (estatura, ropa, lugares, campos autorizados) se siguen
+/// editando aparte y aquí no se tocan.
+class DatosFamiliar {
+  const DatosFamiliar({
+    required this.nombre,
+    required this.parentesco,
+    this.fechaNacimiento,
+    this.edadAproximada,
+    this.grupoSanguineo,
+    this.condicionesMedicas,
+    this.medicacion,
+    this.notas,
+    this.descripcionFisica,
+    this.senasParticulares,
+    this.contacto,
+    this.contactoTelefono,
+    this.contactoMiembroId,
+    this.fotoNueva,
+    this.quitarFoto = false,
+  });
+
+  final String nombre;
+  final String? parentesco;
+
+  /// Se usa la fecha si hay; si no, la edad aproximada; si no, ninguna.
+  final DateTime? fechaNacimiento;
+  final int? edadAproximada;
+  final String? grupoSanguineo;
+  final String? condicionesMedicas;
+  final String? medicacion;
+  final String? notas;
+  final String? descripcionFisica;
+  final String? senasParticulares;
+  final ContactoHogar? contacto;
+  final String? contactoTelefono;
+  final String? contactoMiembroId;
+
+  /// null = la foto no cambia (salvo que [quitarFoto]).
+  final Uint8List? fotoNueva;
+  final bool quitarFoto;
+}
+
 /// Registro familiar privado. A propósito NO importa Supabase ni el motor de
 /// sincronización: no hay ningún camino de código que envíe estos datos a la
 /// red (lo comprueba test/familia/familia_aislamiento_test.dart).
@@ -69,6 +136,177 @@ class FamiliaRepository {
         .replace(m.copyWith(nombre: limpio, actualizadoEn: _reloj()));
   }
 
+  // ---- formulario «Agregar / Editar familiar» ----------------------------
+
+  /// Quita espacios de más (al inicio, al final y repetidos).
+  static String limpiarNombre(String s) =>
+      s.trim().replaceAll(RegExp(r'\s+'), ' ');
+
+  /// Mensaje de error del nombre o null si es válido.
+  static String? errorNombre(String nombre) {
+    final n = limpiarNombre(nombre);
+    if (n.isEmpty) return 'Escribe su nombre.';
+    if (n.length < largoMinimoNombre) return 'El nombre es muy corto.';
+    if (n.length > largoMaximoNombre) {
+      return 'Máximo $largoMaximoNombre letras.';
+    }
+    return null;
+  }
+
+  /// Fecha o edad imposibles (futuro, antes de 1900, más de 120 años).
+  static String? errorNacimiento({
+    DateTime? fecha,
+    int? edad,
+    required DateTime hoy,
+  }) {
+    if (fecha != null) {
+      final dia = DateTime(fecha.year, fecha.month, fecha.day);
+      if (dia.isAfter(DateTime(hoy.year, hoy.month, hoy.day))) {
+        return 'La fecha no puede ser futura.';
+      }
+      if (fecha.year < 1900) return 'Revisa el año: es muy antiguo.';
+    }
+    if (edad != null && (edad < 0 || edad > edadMaxima)) {
+      return 'Escribe una edad entre 0 y $edadMaxima.';
+    }
+    return null;
+  }
+
+  /// Teléfono del contacto del hogar sin espacios ni guiones, o error.
+  static String telefonoHogar(String telefono) {
+    final tel = telefono.replaceAll(RegExp(r'[\s-]'), '');
+    if (!RegExp(r'^\+?\d{6,15}$').hasMatch(tel)) {
+      throw ArgumentError('Escribe un teléfono de 6 a 15 números.');
+    }
+    return tel;
+  }
+
+  static String _clave(String nombre) => limpiarNombre(nombre).toLowerCase();
+
+  /// Otro integrante con el mismo nombre (sin distinguir mayúsculas ni
+  /// espacios), para avisar antes de crear un duplicado.
+  Future<Miembro?> posibleDuplicado(String nombre, {String? excluirId}) async {
+    final clave = _clave(nombre);
+    for (final m in await miembros()) {
+      if (m.id != excluirId && _clave(m.nombre) == clave) return m;
+    }
+    return null;
+  }
+
+  /// Crea ([id] nulo) o actualiza un integrante con sus señas, su contacto
+  /// del hogar y su foto, todo en UNA transacción: o se guarda todo o nada.
+  /// Devuelve el id. Lanza [ArgumentError] con un mensaje para la persona.
+  Future<String> guardarFamiliar(DatosFamiliar d, {String? id}) async {
+    final ahora = _reloj();
+    if (errorNombre(d.nombre) case final e?) throw ArgumentError(e);
+    final parentesco = _nulo(d.parentesco);
+    if (parentesco == null) throw ArgumentError('Elige el parentesco.');
+    final fecha = d.fechaNacimiento;
+    final edad = fecha == null ? d.edadAproximada : null;
+    if (errorNacimiento(fecha: fecha, edad: edad, hoy: ahora) case final e?) {
+      throw ArgumentError(e);
+    }
+    final foto = d.fotoNueva;
+    if (foto != null && (foto.isEmpty || foto.length > maxBytesFoto)) {
+      throw ArgumentError('La foto es muy pesada. Prueba con otra.');
+    }
+    String? telefono;
+    String? otro;
+    switch (d.contacto) {
+      case ContactoHogar.telefono:
+        telefono = telefonoHogar(d.contactoTelefono ?? '');
+      case ContactoHogar.familiar:
+        otro = d.contactoMiembroId;
+        if (otro == null) throw ArgumentError('Elige al familiar de contacto.');
+      case ContactoHogar.ninguno || null:
+        break;
+    }
+    final nuevoId = id ?? _uuid.v4();
+    final fila = FamiliaMiembrosCompanion(
+      nombre: Value(limpiarNombre(d.nombre)),
+      parentesco: Value(parentesco),
+      fechaNacimiento: Value(fecha),
+      nacimientoAproximado: Value(edad != null),
+      anioNacimiento: Value(
+        fecha?.year ?? (edad == null ? null : ahora.year - edad),
+      ),
+      grupoSanguineo: Value(_nulo(d.grupoSanguineo)),
+      condicionesMedicas: Value(_nulo(d.condicionesMedicas)),
+      medicacion: Value(_nulo(d.medicacion)),
+      notas: Value(_nulo(d.notas)),
+      contactoTipo: Value(d.contacto?.name),
+      contactoTelefono: Value(telefono),
+      contactoMiembroId: Value(otro),
+      actualizadoEn: Value(ahora),
+    );
+    await _db.transaction(() async {
+      if (otro != null) {
+        if (otro == nuevoId) {
+          throw ArgumentError('No puede ser su propio contacto.');
+        }
+        final o = await miembro(otro);
+        if (o == null) throw ArgumentError('Ese familiar ya no existe.');
+        if (o.contactoMiembroId == nuevoId) {
+          throw ArgumentError(
+            '${o.nombre} ya tiene a esta persona como contacto. Elige a '
+            'otra persona o un teléfono.',
+          );
+        }
+      }
+      if (id == null) {
+        await _db
+            .into(_db.familiaMiembros)
+            .insert(fila.copyWith(id: Value(nuevoId), creadoEn: Value(ahora)));
+      } else {
+        final n = await (_db.update(
+          _db.familiaMiembros,
+        )..where((t) => t.id.equals(id))).write(fila);
+        if (n == 0) throw ArgumentError('Ese familiar ya no existe.');
+      }
+      final desc = _nulo(d.descripcionFisica);
+      final senas = _nulo(d.senasParticulares);
+      if (desc != null ||
+          senas != null ||
+          await perfilBusqueda(nuevoId) != null) {
+        await _upsertPerfil(
+          nuevoId,
+          PerfilesBusquedaCompanion(
+            descripcionFisica: Value(desc),
+            senasParticulares: Value(senas),
+          ),
+        );
+      }
+      if (foto != null) {
+        await _db
+            .into(_db.fotosFamiliares)
+            .insertOnConflictUpdate(
+              FotosFamiliaresCompanion.insert(
+                miembroId: nuevoId,
+                bytes: foto,
+                actualizadoEn: ahora,
+              ),
+            );
+      } else if (d.quitarFoto) {
+        await (_db.delete(
+          _db.fotosFamiliares,
+        )..where((t) => t.miembroId.equals(nuevoId))).go();
+      }
+    });
+    return nuevoId;
+  }
+
+  // ---- foto de referencia (solo local, nunca entra en una ficha) ----------
+
+  Future<Uint8List?> foto(String miembroId) async => (await (_db.select(
+    _db.fotosFamiliares,
+  )..where((t) => t.miembroId.equals(miembroId))).getSingleOrNull())?.bytes;
+
+  Stream<Uint8List?> vigilarFoto(String miembroId) =>
+      (_db.select(_db.fotosFamiliares)
+            ..where((t) => t.miembroId.equals(miembroId)))
+          .watchSingleOrNull()
+          .map((f) => f?.bytes);
+
   Future<Miembro?> miembro(String id) => (_db.select(
     _db.familiaMiembros,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -77,7 +315,7 @@ class FamiliaRepository {
     _db.familiaMiembros,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
-  /// Borra al integrante con sus contactos y su perfil de búsqueda. Se
+  /// Borra al integrante con sus contactos, su perfil de búsqueda y su foto. Se
   /// borran explícitamente (además de la cascada de la FK) para no depender
   /// de `pragma foreign_keys`. `secure_delete` sobrescribe las páginas.
   Future<void> eliminarMiembro(String id) => _db.transaction(() async {
@@ -93,6 +331,18 @@ class FamiliaRepository {
     await (_db.delete(
       _db.autorizacionesCompartir,
     )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(
+      _db.fotosFamiliares,
+    )..where((t) => t.miembroId.equals(id))).go();
+    // Quien lo tenía como contacto del hogar queda «sin elegir».
+    await (_db.update(
+      _db.familiaMiembros,
+    )..where((t) => t.contactoMiembroId.equals(id))).write(
+      const FamiliaMiembrosCompanion(
+        contactoTipo: Value(null),
+        contactoMiembroId: Value(null),
+      ),
+    );
     await (_db.delete(_db.familiaMiembros)..where((t) => t.id.equals(id))).go();
   });
 
@@ -196,6 +446,50 @@ class FamiliaRepository {
         ),
       );
 
+  /// Guarda solo las columnas presentes en [cambios]; el resto del perfil
+  /// (si ya existía) no se toca.
+  Future<void> _upsertPerfil(
+    String miembroId,
+    PerfilesBusquedaCompanion cambios,
+  ) {
+    final c = cambios.copyWith(
+      miembroId: Value(miembroId),
+      actualizadoEn: Value(_reloj()),
+    );
+    return _db
+        .into(_db.perfilesBusqueda)
+        .insert(
+          c,
+          onConflict: DoUpdate(
+            (_) => c.copyWith(miembroId: const Value.absent()),
+          ),
+        );
+  }
+
+  /// Datos extra de búsqueda (los que NO están en el formulario principal):
+  /// conserva la descripción física y las señas.
+  Future<void> guardarPerfilBusquedaExtra({
+    required String miembroId,
+    int? estaturaCm,
+    String? ropaHabitual,
+    String? lugaresFrecuentes,
+    Set<CampoCompartible> autorizados = const {CampoCompartible.nombre},
+  }) => _upsertPerfil(
+    miembroId,
+    PerfilesBusquedaCompanion(
+      estaturaCm: Value(estaturaCm),
+      ropaHabitual: Value(_nulo(ropaHabitual)),
+      lugaresFrecuentes: Value(_nulo(lugaresFrecuentes)),
+      camposAutorizados: Value(autorizados.map((c) => c.name).join(',')),
+    ),
+  );
+
+  /// Vista previa de lo que llevaría un reporte con [campos] (no guarda).
+  Future<Map<String, Object>> fichaCon(
+    String miembroId,
+    Set<CampoCompartible> campos,
+  ) => _ficha(miembroId, campos);
+
   /// Ficha para una alerta de búsqueda con SOLO los campos autorizados.
   /// No envía nada: la usará la búsqueda colaborativa (paso posterior), que
   /// deberá pedir confirmación explícita antes de compartirla.
@@ -210,9 +504,19 @@ class FamiliaRepository {
       .expand((e) => e)
       .toSet();
 
-  /// Edad aproximada (por año de nacimiento) o null si no se registró.
-  int? edadDe(Miembro m) =>
-      m.anioNacimiento == null ? null : _reloj().year - m.anioNacimiento!;
+  /// Edad en [hoy]: exacta si hay fecha de nacimiento; si no, por el año
+  /// (registros anteriores o edad aproximada). null si no se registró.
+  static int? edadEn(Miembro m, DateTime hoy) {
+    final f = m.fechaNacimiento;
+    if (f != null) {
+      final cumplio =
+          hoy.month > f.month || (hoy.month == f.month && hoy.day >= f.day);
+      return hoy.year - f.year - (cumplio ? 0 : 1);
+    }
+    return m.anioNacimiento == null ? null : hoy.year - m.anioNacimiento!;
+  }
+
+  int? edadDe(Miembro m) => edadEn(m, _reloj());
 
   Future<Map<String, Object>> _ficha(
     String miembroId,
@@ -337,6 +641,14 @@ class FamiliaRepository {
 
   static bool _abierta(String estado) =>
       estado == 'borrador' || estado == 'activa';
+
+  /// Reporte más reciente (abierto o cerrado) para mostrar su estado real.
+  Stream<SolicitudBusqueda?> vigilarUltimaSolicitud(String miembroId) =>
+      (_db.select(_db.solicitudesBusqueda)
+            ..where((t) => t.miembroId.equals(miembroId))
+            ..orderBy([(t) => OrderingTerm.desc(t.creadaEn)])
+            ..limit(1))
+          .watchSingleOrNull();
 
   Future<SolicitudBusqueda?> solicitudAbierta(String miembroId) =>
       (_db.select(_db.solicitudesBusqueda)

@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/almacen_claves_memoria.dart';
+import '../helpers/familia_v2.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -194,7 +195,7 @@ void main() {
     expect(await db.select(db.autorizacionesCompartir).get(), isEmpty);
   });
 
-  group('migración v1 → v2 sobre el archivo CIFRADO', () {
+  group('migración v1 → v3 sobre el archivo CIFRADO', () {
     late Directory dir;
     setUp(() => dir = Directory.systemTemp.createTempSync('ayni_fam_mig'));
     tearDown(() => dir.deleteSync(recursive: true));
@@ -209,10 +210,11 @@ void main() {
           .agregarMiembro(nombre: 'Rosa', condicionesMedicas: 'diabetes');
       await r1.db.customStatement('DROP TABLE solicitudes_busqueda');
       await r1.db.customStatement('DROP TABLE autorizaciones_compartir');
+      await quitarV3(r1.db);
       await r1.db.customStatement('PRAGMA user_version = 1');
       await r1.db.close();
 
-      // 2) Reabrir con la app v2: onUpgrade(1→2).
+      // 2) Reabrir con la app actual: onUpgrade(1→3).
       final r2 = await abrirFamiliaDatabase(archivo: archivo, almacen: almacen);
       addTearDown(r2.db.close);
       final repo2 = FamiliaRepository(r2.db);
@@ -220,7 +222,7 @@ void main() {
       expect(m!.nombre, 'Rosa');
       expect(m.condicionesMedicas, 'diabetes');
       final v = await r2.db.customSelect('PRAGMA user_version').getSingle();
-      expect(v.read<int>('user_version'), 2);
+      expect(v.read<int>('user_version'), 3);
       final s = await repo2.crearSolicitud(
         miembroId: id,
         campos: {CampoCompartible.nombre},
@@ -242,6 +244,7 @@ void main() {
       'perfiles_busqueda',
       'solicitudes_busqueda',
       'autorizaciones_compartir',
+      'fotos_familiares',
     });
   });
 }

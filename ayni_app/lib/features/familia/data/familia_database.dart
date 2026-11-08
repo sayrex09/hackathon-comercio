@@ -21,8 +21,42 @@ class FamiliaMiembros extends Table {
   DateTimeColumn get creadoEn => dateTime()();
   DateTimeColumn get actualizadoEn => dateTime()();
 
+  // ---- v3 -----------------------------------------------------------------
+  /// Fecha exacta, si se conoce. [anioNacimiento] se sigue llenando (con el
+  /// año de esta fecha o el calculado desde la edad aproximada) para que el
+  /// código y los datos de v1/v2 sigan funcionando.
+  DateTimeColumn get fechaNacimiento => dateTime().nullable()();
+
+  /// true = [anioNacimiento] viene de una edad aproximada, no de una fecha.
+  BoolColumn get nacimientoAproximado =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Contacto del hogar: `telefono` | `familiar` | `ninguno` (null = sin
+  /// elegir, registros anteriores a v3).
+  TextColumn get contactoTipo => text().nullable()();
+  TextColumn get contactoTelefono => text().nullable()();
+
+  /// Otro integrante responsable (sin FK: al borrar ese integrante se limpia
+  /// esta referencia en [FamiliaRepository.eliminarMiembro]).
+  TextColumn get contactoMiembroId => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Foto de referencia de un integrante. Va DENTRO de la base cifrada (no
+/// como archivo suelto): queda protegida con la misma clave y se borra con
+/// el integrante o con «Borrar todo». Tabla aparte para que las listas no
+/// carguen las imágenes.
+@DataClassName('FotoFamiliar')
+class FotosFamiliares extends Table {
+  TextColumn get miembroId =>
+      text().references(FamiliaMiembros, #id, onDelete: KeyAction.cascade)();
+  BlobColumn get bytes => blob()();
+  DateTimeColumn get actualizadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {miembroId};
 }
 
 /// Contactos de emergencia; `miembroId` nulo = contacto de todo el hogar.
@@ -122,6 +156,7 @@ enum CampoCompartible {
     PerfilesBusqueda,
     SolicitudesBusqueda,
     AutorizacionesCompartir,
+    FotosFamiliares,
   ],
 )
 class FamiliaDatabase extends _$FamiliaDatabase {
@@ -130,11 +165,13 @@ class FamiliaDatabase extends _$FamiliaDatabase {
   /// v1: miembros, contactos y perfiles de búsqueda.
   /// v2: + solicitudes_busqueda y autorizaciones_compartir (solo tablas
   ///     nuevas; los datos de v1 no se tocan).
+  /// v3: + columnas de nacimiento exacto/aproximado y contacto del hogar en
+  ///     familia_miembros (todas opcionales) y tabla fotos_familiares.
   /// Bajada de versión NO soportada: un APK con v1 no abre una base v2
   /// (drift lanza al no saber migrar 2→1). Para volver atrás hay que usar
   /// «Borrar todo» en Mi familia, que destruye archivo y clave.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -143,6 +180,15 @@ class FamiliaDatabase extends _$FamiliaDatabase {
       if (from < 2) {
         await m.createTable(solicitudesBusqueda);
         await m.createTable(autorizacionesCompartir);
+      }
+      if (from < 3) {
+        final t = familiaMiembros;
+        await m.addColumn(t, t.fechaNacimiento);
+        await m.addColumn(t, t.nacimientoAproximado);
+        await m.addColumn(t, t.contactoTipo);
+        await m.addColumn(t, t.contactoTelefono);
+        await m.addColumn(t, t.contactoMiembroId);
+        await m.createTable(fotosFamiliares);
       }
     },
   );

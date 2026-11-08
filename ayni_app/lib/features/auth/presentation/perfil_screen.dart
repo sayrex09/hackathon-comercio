@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/location/proveedor_gps.dart';
+import '../../../core/location/ubicacion_providers.dart';
 import '../../../core/sync/api_remota.dart';
 import '../../../shared/ui/componentes.dart';
+import '../../../shared/ui/indicadores.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../application/auth_providers.dart';
 import '../domain/perfil.dart';
+
+// «Mi perfil»: lo esencial arriba (quién soy, rol, verificación) y lo
+// secundario por secciones. El formulario de correo vive en su propio flujo
+// (cuenta_screen.dart, ruta /perfil/cuenta). Esta pantalla NO abre la base
+// de «Mi familia» (solo enlaza a /familia): sus datos siguen solo en
+// familia.db cifrada y se abren al entrar en esa sección.
 
 class PerfilScreen extends ConsumerWidget {
   const PerfilScreen({super.key});
@@ -51,52 +60,318 @@ class _Contenido extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Solo una cuenta con correo puede salir y volver a entrar; cerrar una
+    // sesión anónima la perdería para siempre, por eso no se ofrece.
+    final conCuenta = ref.watch(sesionProvider).value?.anonima == false;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      key: const Key('perfil-lista'),
+      padding: const EdgeInsets.fromLTRB(
+        AyniMedidas.margen,
+        AyniMedidas.margen,
+        AyniMedidas.margen,
+        32,
+      ),
       children: [
-        ListTile(
-          leading: const Icon(Icons.person),
-          title: Text(perfil.nombre, key: const Key('perfil-nombre')),
-          subtitle: Text(
-            '${perfil.esModerador ? 'Moderador' : 'Vecino'} · '
-            '${perfil.verificado ? 'verificado' : 'sin verificar'}',
-            key: const Key('perfil-estado'),
-          ),
-        ),
-        _DatosEditables(perfil: perfil),
-        const Divider(),
-        ListTile(
-          key: const Key('perfil-privacidad'),
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Tu ubicación no se guarda en tu perfil'),
-          subtitle: const Text(
-            'El GPS solo se usa en el teléfono para buscar cerca y para '
-            'ubicar lo que publicas. Otros vecinos ven un punto aproximado '
-            'hasta que el servidor los autoriza.',
-          ),
-        ),
-        const Divider(),
+        _CabeceraPerfil(perfil: perfil),
         if (!perfil.verificado) ...[
-          const _FormularioCorreo(modo: _Modo.verificar),
-          const SizedBox(height: 24),
-          const _FormularioCorreo(modo: _Modo.ingresar),
-          const SizedBox(height: 16),
-          const Text(
-            'Google: pendiente (requiere deep link y credenciales OAuth).',
-          ),
-        ] else
-          FilledButton.tonal(
-            onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
-            child: const Text('Cerrar sesión'),
-          ),
+          const SizedBox(height: AyniMedidas.separacion),
+          const _ProtegeTuCuenta(),
+        ],
+        const TituloSeccion('Mi cuenta'),
+        _Grupo(
+          children: [
+            _DatosEditables(perfil: perfil),
+            const Divider(height: 1),
+            _Opcion(
+              key: const Key('perfil-familia'),
+              icono: Icons.family_restroom,
+              titulo: 'Mi familia',
+              subtitulo:
+                  'Integrantes y contactos. Se guardan solo en este '
+                  'teléfono, cifrados.',
+              onTap: () => context.push('/familia'),
+            ),
+            if (perfil.esModerador) ...[
+              const Divider(height: 1),
+              _Opcion(
+                key: const Key('perfil-moderacion'),
+                icono: Icons.admin_panel_settings_outlined,
+                titulo: 'Moderación',
+                subtitulo: 'Revisar reportes del barrio',
+                onTap: () => context.push('/moderacion'),
+              ),
+            ],
+          ],
+        ),
+        const TituloSeccion('Ubicación y privacidad'),
+        const _Grupo(
+          children: [_Privacidad(), Divider(height: 1), _EstadoGps()],
+        ),
+        const SizedBox(height: AyniMedidas.separacion),
+        const _Grupo(children: [_RadioBusqueda()]),
+        if (conCuenta) ...[
+          const TituloSeccion('Sesión'),
+          const _Grupo(children: [_CerrarSesion()]),
+        ],
       ],
     );
   }
 }
 
-/// Datos que el propio usuario puede editar (columnas con `grant update`
-/// en el servidor: nombre y teléfono). Requiere conexión; el teléfono solo
-/// lo leen tú (`mi_perfil`) y quien el servidor autorice.
+// ---------------------------------------------------------------------------
+// Cabecera: avatar, nombre, rol real y estado de verificación.
+
+class _CabeceraPerfil extends StatelessWidget {
+  const _CabeceraPerfil({required this.perfil});
+
+  final Perfil perfil;
+
+  static String _rol(String rol) => switch (rol) {
+    'vecino' || '' => 'Vecino',
+    'moderador' => 'Moderador',
+    _ => '${rol[0].toUpperCase()}${rol.substring(1)}',
+  };
+
+  static String _iniciales(String nombre) {
+    final partes = nombre.trim().split(RegExp(r'\s+'))
+      ..removeWhere((p) => p.isEmpty);
+    if (partes.isEmpty) return '?';
+    final a = partes.first.characters.first;
+    final b = partes.length > 1 ? partes[1].characters.first : '';
+    return (a + b).toUpperCase();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Con letra grande el avatar va arriba para dejarle todo el ancho al
+    // nombre (sin cortar palabras ni desbordar).
+    final apilar = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final avatar = ExcludeSemantics(
+      child: CircleAvatar(
+        radius: 32,
+        backgroundColor: AyniPaleta.marca.principal,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: FittedBox(
+            child: Text(
+              _iniciales(perfil.nombre),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final datos = Column(
+      crossAxisAlignment: apilar
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        Text(
+          perfil.nombre,
+          key: const Key('perfil-nombre'),
+          textAlign: apilar ? TextAlign.center : TextAlign.start,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          alignment: apilar ? WrapAlignment.center : WrapAlignment.start,
+          children: [
+            _Etiqueta(
+              key: const Key('perfil-rol'),
+              icono: perfil.esModerador
+                  ? Icons.shield_moon_outlined
+                  : Icons.home_outlined,
+              texto: _rol(perfil.rol),
+              color: AyniPaleta.textoSuave,
+            ),
+            _Etiqueta(
+              key: const Key('perfil-estado'),
+              icono: perfil.verificado
+                  ? Icons.verified_outlined
+                  : Icons.error_outline,
+              texto: perfil.verificado
+                  ? 'Cuenta verificada'
+                  : 'Cuenta sin verificar',
+              color: perfil.verificado
+                  ? AyniColors.verde
+                  : AyniPaleta.pendiente,
+            ),
+          ],
+        ),
+      ],
+    );
+    return Container(
+      key: const Key('perfil-cabecera'),
+      padding: const EdgeInsets.all(AyniMedidas.margen),
+      decoration: BoxDecoration(
+        color: AyniPaleta.superficie,
+        borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
+        boxShadow: AyniMedidas.sombra,
+      ),
+      child: apilar
+          ? Column(children: [avatar, const SizedBox(height: 12), datos])
+          : Row(
+              children: [
+                avatar,
+                const SizedBox(width: 16),
+                Expanded(child: datos),
+              ],
+            ),
+    );
+  }
+}
+
+class _Etiqueta extends StatelessWidget {
+  const _Etiqueta({
+    required this.icono,
+    required this.texto,
+    required this.color,
+    super.key,
+  });
+
+  final IconData icono;
+  final String texto;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(AyniMedidas.radioChip),
+      border: Border.all(color: color),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icono, size: 18, color: color),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            texto,
+            style: TextStyle(
+              fontSize: AyniA11y.letraMinima,
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// «Protege tu cuenta»: solo con la cuenta sin verificar.
+
+class _ProtegeTuCuenta extends StatelessWidget {
+  const _ProtegeTuCuenta();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const Key('tarjeta-proteger'),
+    padding: const EdgeInsets.all(AyniMedidas.margen),
+    decoration: BoxDecoration(
+      color: AyniPaleta.marca.suave,
+      borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
+      border: Border.all(color: AyniPaleta.marca.principal),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.shield_outlined, color: AyniPaleta.marca.texto),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(
+                  'Protege tu cuenta',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Agrega un correo y una contraseña para no perder tu cuenta y '
+          'poder avalar a tus vecinos.',
+        ),
+        const SizedBox(height: 12),
+        BotonPrincipal(
+          key: const Key('abrir-verificar'),
+          etiqueta: 'Proteger mi cuenta',
+          icono: Icons.shield_outlined,
+          onPressed: () => context.push('/perfil/cuenta?modo=verificar'),
+        ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const Key('abrir-ingresar'),
+          onPressed: () => context.push('/perfil/cuenta?modo=ingresar'),
+          child: const Text(
+            'Ya tengo una cuenta: entrar',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Bloques de sección.
+
+class _Grupo extends StatelessWidget {
+  const _Grupo({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AyniPaleta.superficie,
+    borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
+    clipBehavior: Clip.antiAlias,
+    child: Column(children: children),
+  );
+}
+
+class _Opcion extends StatelessWidget {
+  const _Opcion({
+    required this.icono,
+    required this.titulo,
+    required this.onTap,
+    this.subtitulo,
+    super.key,
+  });
+
+  final IconData icono;
+  final String titulo;
+  final String? subtitulo;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: Icon(icono, color: AyniPaleta.marca.texto),
+    title: Text(titulo, style: Theme.of(context).textTheme.titleSmall),
+    subtitle: subtitulo == null ? null : Text(subtitulo!),
+    trailing: const Icon(Icons.chevron_right),
+    onTap: onTap,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Mis datos: nombre y teléfono (columnas con `grant update` en el servidor).
+// Requiere conexión; el teléfono solo lo leen tú (`mi_perfil`) y quien el
+// servidor autorice.
+
 class _DatosEditables extends ConsumerStatefulWidget {
   const _DatosEditables({required this.perfil});
   final Perfil perfil;
@@ -153,13 +428,18 @@ class _DatosEditablesState extends ConsumerState<_DatosEditables> {
   Widget build(BuildContext context) {
     return ExpansionTile(
       key: const Key('editar-perfil'),
-      title: const Text('Editar mis datos'),
-      childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
+      leading: Icon(Icons.badge_outlined, color: AyniPaleta.marca.texto),
+      title: Text('Mis datos', style: Theme.of(context).textTheme.titleSmall),
+      subtitle: const Text('Nombre y teléfono'),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       children: [
         TextField(
           key: const Key('perfil-editar-nombre'),
           controller: _nombre,
           maxLength: 60,
+          textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(labelText: 'Nombre visible'),
         ),
         TextField(
@@ -170,125 +450,221 @@ class _DatosEditablesState extends ConsumerState<_DatosEditables> {
             labelText: 'Teléfono (opcional, privado)',
           ),
         ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            key: const Key('perfil-guardar'),
-            onPressed: _ocupado ? null : _guardar,
-            child: const Text('Guardar'),
-          ),
+        const SizedBox(height: 12),
+        BotonPrincipal(
+          key: const Key('perfil-guardar'),
+          etiqueta: 'Guardar',
+          onPressed: _ocupado ? null : _guardar,
         ),
       ],
     );
   }
 }
 
-enum _Modo { verificar, ingresar }
+// ---------------------------------------------------------------------------
+// Ubicación y privacidad.
 
-class _FormularioCorreo extends ConsumerStatefulWidget {
-  const _FormularioCorreo({required this.modo});
-
-  final _Modo modo;
+class _Privacidad extends StatelessWidget {
+  const _Privacidad();
 
   @override
-  ConsumerState<_FormularioCorreo> createState() => _FormularioCorreoState();
+  Widget build(BuildContext context) => ListTile(
+    key: const Key('perfil-privacidad'),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: Icon(Icons.privacy_tip_outlined, color: AyniPaleta.marca.texto),
+    title: Text(
+      'Tu ubicación no se guarda en tu perfil',
+      style: Theme.of(context).textTheme.titleSmall,
+    ),
+    subtitle: const Text(
+      'Se usa en el teléfono para mostrarte lo cercano y ubicar lo que '
+      'publicas. Otros vecinos ven solo un punto aproximado.',
+    ),
+  );
 }
 
-class _FormularioCorreoState extends ConsumerState<_FormularioCorreo> {
-  final _nombre = TextEditingController();
-  final _correo = TextEditingController();
-  final _clave = TextEditingController();
-  bool _enviando = false;
-  String? _error;
-
-  bool get _verificar => widget.modo == _Modo.verificar;
+/// Estado real del GPS (mismo criterio que [IndicadorUbicacion]: «GPS
+/// activo» solo con lectura de esta sesión y permiso concedido) y el único
+/// control que corresponde. El diálogo de permiso solo aparece al tocar
+/// «Usar mi GPS».
+class _EstadoGps extends ConsumerWidget {
+  const _EstadoGps();
 
   @override
-  void dispose() {
-    _nombre.dispose();
-    _correo.dispose();
-    _clave.dispose();
-    super.dispose();
-  }
-
-  Future<void> _enviar() async {
-    if (_clave.text.length < 8 || !_correo.text.contains('@')) {
-      setState(() => _error = 'Correo válido y contraseña de 8+ caracteres.');
-      return;
-    }
-    setState(() {
-      _enviando = true;
-      _error = null;
-    });
-    final ctrl = ref.read(sesionProvider.notifier);
-    try {
-      if (_verificar) {
-        await ctrl.verificarConCorreo(
-          correo: _correo.text,
-          clave: _clave.text,
-          nombre: _nombre.text,
-        );
-      } else {
-        await ctrl.iniciarSesionConCorreo(
-          correo: _correo.text,
-          clave: _clave.text,
-        );
-      }
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } on Object {
-      if (mounted) setState(() => _error = 'No se pudo completar. Reintenta.');
-    } finally {
-      if (mounted) setState(() => _enviando = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = _verificar ? 'verificar' : 'ingresar';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          _verificar
-              ? 'Verificar mi cuenta con correo'
-              : 'Ya tengo cuenta: iniciar sesión',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        if (_verificar)
-          TextField(
-            key: Key('$p-nombre'),
-            controller: _nombre,
-            decoration: const InputDecoration(labelText: 'Nombre'),
-          ),
-        TextField(
-          key: Key('$p-correo'),
-          controller: _correo,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Correo'),
-        ),
-        TextField(
-          key: Key('$p-clave'),
-          controller: _clave,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Contraseña'),
-        ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final u = ref.watch(ubicacionProvider);
+    final (icono, texto, lector) = textoIndicadorUbicacion(u);
+    final actual =
+        u.fuente == FuenteUbicacion.gps && u.permiso == PermisoGps.concedido;
+    final explicacion = actual
+        ? 'El teléfono usa tu ubicación de ahora.'
+        : u.esGps
+        ? 'Es la última vez que el teléfono la registró. No es la de ahora.'
+        : 'Se usa una zona de referencia para mostrarte lo cercano.';
+    final bloqueado =
+        u.permiso == PermisoGps.denegadoSiempre ||
+        u.permiso == PermisoGps.servicioApagado;
+    final ctrl = ref.read(ubicacionProvider.notifier);
+    final estiloBoton = OutlinedButton.styleFrom(
+      minimumSize: const Size.fromHeight(AyniA11y.toqueMinimo),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            key: const Key('perfil-ubicacion-estado'),
+            label: '$lector. $explicacion',
+            excludeSemantics: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icono, color: AyniPaleta.textoSuave),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        texto,
+                        key: const Key('perfil-ubicacion-texto'),
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      Text(
+                        explicacion,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        const SizedBox(height: 8),
-        FilledButton(
-          key: Key('$p-enviar'),
-          onPressed: _enviando ? null : _enviar,
-          child: Text(_verificar ? 'Verificar' : 'Iniciar sesión'),
-        ),
-      ],
+          if (u.aviso != null && u.aviso!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              u.aviso!,
+              key: const Key('perfil-ubicacion-aviso'),
+              style: const TextStyle(color: AyniPaleta.pendiente),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (u.buscando)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(8),
+                child: CircularProgressIndicator(),
+              ),
+            )
+          else if (bloqueado)
+            OutlinedButton.icon(
+              key: const Key('perfil-abrir-ajustes'),
+              style: estiloBoton,
+              onPressed: ctrl.abrirAjustes,
+              icon: const Icon(Icons.settings_outlined),
+              label: Text(
+                u.permiso == PermisoGps.servicioApagado
+                    ? 'Encender el GPS en Ajustes'
+                    : 'Dar permiso en Ajustes',
+                textAlign: TextAlign.center,
+              ),
+            )
+          else
+            OutlinedButton.icon(
+              key: const Key('perfil-usar-gps'),
+              style: estiloBoton,
+              onPressed: ctrl.usarGps,
+              icon: const Icon(Icons.my_location),
+              label: Text(
+                actual ? 'Actualizar mi ubicación' : 'Usar mi GPS',
+                textAlign: TextAlign.center,
+              ),
+            ),
+        ],
+      ),
     );
   }
+}
+
+/// Ajuste existente: radio de búsqueda (se guarda en la base local).
+class _RadioBusqueda extends ConsumerWidget {
+  const _RadioBusqueda();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final radio = ref.watch(radioProvider);
+    return _Opcion(
+      key: const Key('perfil-radio'),
+      icono: Icons.radar,
+      titulo: 'Distancia para buscar cerca',
+      subtitulo: 'Hasta ${etiquetaRadio(radio)}',
+      onTap: () async {
+        final elegido = await showDialog<int>(
+          context: context,
+          builder: (d) => SimpleDialog(
+            title: const Text('Buscar cerca hasta'),
+            children: [
+              for (final m in radiosBusqueda)
+                ListTile(
+                  key: Key('radio-$m'),
+                  title: Text(etiquetaRadio(m)),
+                  leading: Icon(
+                    m == radio
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                    color: AyniPaleta.marca.texto,
+                  ),
+                  selected: m == radio,
+                  onTap: () => Navigator.pop(d, m),
+                ),
+            ],
+          ),
+        );
+        if (elegido != null) {
+          await ref.read(radioProvider.notifier).fijar(elegido);
+        }
+      },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Sesión: solo con cuenta de correo y siempre con confirmación.
+
+class _CerrarSesion extends ConsumerWidget {
+  const _CerrarSesion();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ListTile(
+    key: const Key('cerrar-sesion'),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: Icon(Icons.logout, color: AyniPaleta.marca.texto),
+    title: Text('Cerrar sesión', style: Theme.of(context).textTheme.titleSmall),
+    subtitle: const Text('Para volver necesitarás tu correo y contraseña.'),
+    onTap: () async {
+      final si = await mostrarHojaConfirmacion(
+        context,
+        titulo: '¿Cerrar sesión?',
+        mensaje:
+            'Para volver a tu cuenta necesitarás tu correo y tu contraseña. '
+            'La app seguirá funcionando sin cuenta y «Mi familia» sigue '
+            'guardada en este teléfono.',
+        confirmar: 'Sí, cerrar sesión',
+        icono: Icons.logout,
+        claveConfirmar: const Key('confirmar-cerrar-sesion'),
+      );
+      if (!si || !context.mounted) return;
+      final m = ScaffoldMessenger.of(context);
+      try {
+        await ref.read(sesionProvider.notifier).cerrarSesion();
+      } on Object {
+        m.showSnackBar(
+          const SnackBar(
+            content: Text('No se pudo cerrar sesión. Revisa la conexión.'),
+          ),
+        );
+      }
+    },
+  );
 }

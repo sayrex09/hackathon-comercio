@@ -273,8 +273,7 @@ void main() {
     ) async {
       await tester.tap(find.byKey(const Key('ir-perfil')));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('editar-perfil')));
-      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('editar-perfil')));
       await tester.enterText(
         find.byKey(const Key('perfil-editar-nombre')),
         'Rosa',

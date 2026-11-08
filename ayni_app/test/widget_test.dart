@@ -122,9 +122,12 @@ void main() {
     final idAnonimo = app.auth.sesionActual!.usuarioId;
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    expect(find.text('Vecino · sin verificar'), findsOneWidget);
+    expect(find.text('Cuenta sin verificar'), findsOneWidget);
+    expect(find.text('Vecino'), findsWidgets);
 
-    await ver(tester, find.byKey(const Key('verificar-nombre')));
+    // El formulario ya no está en el perfil: se abre en su propio flujo.
+    expect(find.byKey(const Key('verificar-correo')), findsNothing);
+    await tocar(tester, find.byKey(const Key('abrir-verificar')));
     await tester.enterText(find.byKey(const Key('verificar-nombre')), 'Rosa');
     await tester.enterText(
       find.byKey(const Key('verificar-correo')),
@@ -137,14 +140,18 @@ void main() {
     await tocar(tester, find.byKey(const Key('verificar-enviar')));
 
     expect(app.auth.sesionActual!.usuarioId, idAnonimo);
-    expect(find.text('Vecino · verificado'), findsOneWidget);
+    // Vuelve solo al perfil, ya verificado y sin la tarjeta.
+    await arriba(tester);
+    await ver(tester, find.text('Cuenta verificada'));
+    expect(find.text('Cuenta verificada'), findsOneWidget);
+    expect(find.byKey(const Key('tarjeta-proteger')), findsNothing);
     expect(find.text('Rosa'), findsOneWidget);
   });
 
   testApp('clave corta se rechaza sin llamar al servidor', (tester, app) async {
     await tester.tap(find.byKey(const Key('ir-perfil')));
     await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('ingresar-correo')));
+    await tocar(tester, find.byKey(const Key('abrir-ingresar')));
     await tester.enterText(find.byKey(const Key('ingresar-correo')), 'a@b.pe');
     await tester.enterText(find.byKey(const Key('ingresar-clave')), '123');
     await tocar(tester, find.byKey(const Key('ingresar-enviar')));
@@ -152,23 +159,29 @@ void main() {
     expect(app.auth.sesionActual!.anonima, isTrue);
   });
 
-  testApp('cerrar sesión vuelve a una sesión anónima nueva', (
-    tester,
-    app,
-  ) async {
-    final idAnonimo = app.auth.sesionActual!.usuarioId;
-    await tester.tap(find.byKey(const Key('ir-perfil')));
-    await tester.pumpAndSettle();
-    await ver(tester, find.byKey(const Key('verificar-correo')));
-    await tester.enterText(find.byKey(const Key('verificar-correo')), 'x@y.pe');
-    await tester.enterText(
-      find.byKey(const Key('verificar-clave')),
-      'clave-segura-1',
-    );
-    await tocar(tester, find.byKey(const Key('verificar-enviar')));
-    await tocar(tester, find.text('Cerrar sesión'));
-    expect(app.auth.sesionActual!.anonima, isTrue);
-    expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
-    expect(find.text('Vecino · sin verificar'), findsOneWidget);
-  });
+  testApp(
+    'cerrar sesión (con confirmación) vuelve a una sesión anónima nueva',
+    (tester, app) async {
+      final idAnonimo = app.auth.sesionActual!.usuarioId;
+      await tester.tap(find.byKey(const Key('ir-perfil')));
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('abrir-verificar')));
+      await tester.enterText(
+        find.byKey(const Key('verificar-correo')),
+        'x@y.pe',
+      );
+      await tester.enterText(
+        find.byKey(const Key('verificar-clave')),
+        'clave-segura-1',
+      );
+      await tocar(tester, find.byKey(const Key('verificar-enviar')));
+      await tocar(tester, find.byKey(const Key('cerrar-sesion')));
+      await tocar(tester, find.byKey(const Key('confirmar-cerrar-sesion')));
+      expect(app.auth.sesionActual!.anonima, isTrue);
+      expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
+      await arriba(tester);
+      await ver(tester, find.text('Cuenta sin verificar'));
+      expect(find.text('Cuenta sin verificar'), findsOneWidget);
+    },
+  );
 }

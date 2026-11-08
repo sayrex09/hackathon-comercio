@@ -563,7 +563,8 @@ Future<bool> mostrarHojaConfirmacion(
       showDragHandle: true,
       isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Padding(
+        // Con letra al 150-200 % el contenido puede no caber: se desplaza.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,

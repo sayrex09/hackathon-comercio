@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/presentation/cuenta_screen.dart';
 import '../features/auth/presentation/perfil_screen.dart';
 import '../features/community/presentation/buscar_persona_screen.dart';
 import '../features/community/presentation/cola_screen.dart';
@@ -78,7 +79,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(path: '/perfil', builder: (_, _) => const PerfilScreen()),
+              GoRoute(
+                path: '/perfil',
+                builder: (_, _) => const PerfilScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'cuenta',
+                    builder: (_, s) => CuentaScreen(
+                      modo: s.uri.queryParameters['modo'] == 'ingresar'
+                          ? ModoCuenta.ingresar
+                          : ModoCuenta.verificar,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ],

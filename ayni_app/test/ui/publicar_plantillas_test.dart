@@ -32,9 +32,11 @@ void main() {
 
     test('la lista tipo↔categoría del servidor es la del catálogo de la app '
         '(si no, el servidor rechazaría con AY010)', () {
-      final sql = File(
-        '../supabase/migrations/20261108020000_publicar_validado.sql',
-      ).readAsStringSync();
+      // Toda migración que añade filas a privado.categorias_publicacion.
+      final sql = [
+        '20261108020000_publicar_validado.sql',
+        '20261108030000_sos_desaparecido.sql',
+      ].map((f) => File('../supabase/migrations/$f').readAsStringSync()).join();
       final servidor = {
         for (final m in RegExp(r"\('([a-z_]+)', '([a-z_]+)'\)").allMatches(sql))
           (m.group(1)!, m.group(2)!),
@@ -42,8 +44,14 @@ void main() {
       final app = {
         for (final t in tipos.entries)
           for (final c in t.value.categorias) (t.key, c),
+        ...categoriasDeFlujoPropio,
       };
       expect(servidor, app);
+      // Las de flujo propio no aparecen en la cuadrícula genérica.
+      for (final (t, c) in categoriasDeFlujoPropio) {
+        expect(infoTipo(t).categorias, isNot(contains(c)));
+        expect(etiquetaCategoria(c), isNot(c), reason: 'sin etiqueta: $c');
+      }
     });
   });
 

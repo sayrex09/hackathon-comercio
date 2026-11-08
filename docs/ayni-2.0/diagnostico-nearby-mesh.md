@@ -115,6 +115,26 @@ Criterio: solo se puede marcar «Nearby v1 verificado en físico» si F1–F4 y 
 
 Con el corte del domingo a las 17:00, lo realista es llegar a las **fases 0–3**. La malla (fases 4–7) se presenta como diseño, no como funcionalidad.
 
+## 5 bis. Actualización 2026-11-08 — rama `feat/nearby-prueba-fisica`
+
+La rama parte de `flutter/ayni-2.0` (`1df9c2f`). Entre esa rama y `feat/ayni-ui-rediseno`, el código de `lib/core/nearby` y `test/core/nearby` es idéntico.
+
+**Fase 1, hecha (solo host).**
+- `hola` temprano: el defecto se reprodujo con una prueba que falló antes de la corrección (`fase=conectado`). Los bytes que llegan en `aceptado` se guardan en un búfer (máx. 8) y se procesan al pasar a `conectado`, después de encolar el `hola` propio. Los bytes que llegan antes de aceptar se siguen descartando, y una prueba lo comprueba.
+- Reintento de `hola`: hasta 3 intentos si el transporte no confirma la transferencia.
+- `aceptar` con error del plugin: antes el par se quedaba para siempre en `aceptado`. Ahora vuelve a `porConfirmar` y muestra el error.
+- Resultado: `flutter test` pasa de 217 a 221 ✔ (16 omitidas, 0 fallos) y `flutter analyze` no da avisos.
+- **No hecho:** el aviso de ubicación apagada. Se deja para después de F2: el texto del error genérico ya pide encenderla, y no se sabe si el Motorola (Android 14) la necesita.
+
+**Fase 0/2, preparada pero no ejecutada.** Están listos `tool/prueba_fisica_nearby.sh` (excluye emuladores y no desinstala) y la plantilla `prueba-fisica-nearby.md`. Hoy `adb devices` solo muestra `emulator-5554`.
+
+**Hallazgos adicionales que afectan a la v2** (no son fallos de la v1):
+1. `maxMensajesPorMinuto = 30` por endpoint, y cuenta también los ACK. Un relé que vacíe una cola de más de 30 mensajes sería cortado por su vecino. En la v2, el límite debe aplicarse por origen firmado y por tipo, y los ACK deben llevar su propio contador.
+2. `maxEntrantesGuardados = 200` desaloja el mensaje más antiguo sin mirar el tipo. En la v2 hay que desalojar primero lo que está en tránsito y no es SOS (ya está previsto en §4).
+3. No hay servicio en primer plano. Con la app cerrada no hay Store-and-Forward, y F6 lo medirá. Un relé real necesita un `ForegroundService` de tipo `connectedDevice`, con una notificación visible y la opción de apagarlo.
+4. Identidad: `o` es un id aleatorio sin relación con ninguna clave, así que un `hola` puede declarar cualquier id. En la v2 conviene que `o` = los primeros 16 bytes de SHA-256 de la clave pública Ed25519: un id autocertificado, que no se puede reclamar sin la clave privada. Eso refuerza el TOFU de §4.
+5. `_recibidos` (ids de payload en el transporte) crece sin límite mientras dura la sesión. Es menor, pero conviene acotarlo en la v2, que tendrá más tráfico.
+
 ## 6. NerviSonar (sonar-phones): módulo experimental futuro, no se incorpora
 
 - Repositorio: `VALKYR3000/sonar-phones`. Un solo commit (2026-11-07) y 0 estrellas.

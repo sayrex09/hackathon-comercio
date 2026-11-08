@@ -3,14 +3,56 @@
 | | |
 |---|---|
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
-| **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `newui` (commit `1df9c2f`) |
+| **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | Plan. Todavía no se ha escrito código de producción. |
+| **Estado** | En curso: etapas 0, 1 y 2 hechas e integradas. Siguiente: Etapa 3 (moderación). |
+
+## Estado de avance
+
+Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hecho sobre el commit `1df9c2f`. Esta sección y las marcas de la sección 9 indican el estado real.
+
+| Etapa | Alcance | Estado | Commit o condición para empezar |
+|---|---|---|---|
+| 0 | Fundación | ✅ Hecha | `6318bea` |
+| 1 | Primer uso, cuenta y ubicación | ✅ Hecha | `d6e92bb` |
+| 2 | Inicio según modo y rol | ✅ Hecha | `1524e6b` |
+| 3 | Moderación | ⏭ Siguiente | Sin bloqueos |
+| 4 | Red cercana | Pendiente | Probar Nearby entre dos teléfonos físicos |
+| 5 | Servicios y Favores | Pendiente | Decidir D3 |
+| 6 | Publicar con plantillas | Pendiente | Decidir D3 |
+| 7 | SOS | Pendiente | Decidir D1 y D4 |
+| 8A | Mi familia sin rostro | Pendiente | Decidir D5 |
+| 8B | Reconocimiento facial | Pendiente, opcional | Decidir D2, con revisión legal |
+| 9 | Modo emergencia del vecino | Pendiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
+| 10 | Perfil, mapa y pendientes | Pendiente | Destinos que faltan en Figma |
+
+**Última verificación** (`1248898`): `flutter analyze` sin problemas y `flutter test` con 333 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
+
+**Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
+
+**Decisiones:** D1 a D5 siguen sin decidir. D8 y D15 se aplicaron como estaba previsto. D9 cambió: en lugar de la zona, Inicio muestra el estado real de la ubicación.
+
+### Integración con `flutter/ayni-2.0`
+
+Esa rama había avanzado con otro rediseño («Friendly Minimalist») y con funciones nuevas. El merge `1248898` conserva v4 en lo visual y todas esas funciones: búsqueda de persona, Mi familia v2, retirar un SOS, correcciones de Nearby y TalkBack, y la categoría `desaparecido`.
+
+Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (después).
+
+### Elementos provisionales
+
+| Qué | Se resuelve en |
+|---|---|
+| `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
+| Tablero, Directorio y Recursos llevan a `/sos` | Etapa 9 |
+| `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
+| El modo `asistente` de `PublicarScreen` quedó inalcanzable | Etapa 6 (eliminar) |
+| Buscar persona no tiene diseño en Figma | Definir con diseño |
+| Pasos 2 y 3 del tutorial y texto legal en borrador (`versionConsentimiento = '2026-11-borrador'`) | Diseño y revisión legal |
 
 ## 1. Lo que hay que saber antes de empezar
 
 1. **El proyecto es Flutter, no web.** No hay `package.json` ni Tailwind. Los tokens van a `ThemeData` y a constantes Dart, y el enrutador es `go_router`.
-2. **`AGENTS.md` está obsoleto.** Su bloque de Next.js viene de la antigua PWA y aquí no existe `node_modules/next`. Se puede ignorar; conviene borrarlo en un commit aparte.
+2. **`AGENTS.md` se retiró en la Etapa 0.** Su bloque de Next.js venía de la antigua PWA.
 3. **Figma no tiene prototipo.** Las transiciones de la sección 5 se dedujeron de los nombres, los textos y los botones, y hay que validarlas.
 4. **El diseño pide cosas que el código no tiene.** La lógica actual es sólida, pero el reconocimiento facial, «Se perdió», el código SMS/QR y varios datos de pantalla no existen en Flutter ni en Supabase. La sección 8 lista las decisiones pendientes.
 5. **El rediseño cambia la navegación.** Se pasa de 5 pestañas (Inicio, Mapa, Servicios, Favores, SOS) a 4 (Inicio, Mapa, Publicar, Perfil). SOS, Servicios y Favores se abren desde Inicio.
@@ -263,9 +305,9 @@ Por defecto **se conservan**, con el nuevo estilo, para no perder capacidad:
 
 ## 9. Etapas de implementación
 
-Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit propio en `newui`. Tamaños relativos: S, M, L.
+Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit propio en `ayni-2.0`. Tamaños relativos: S, M, L.
 
-### Etapa 0 · Fundación (L)
+### Etapa 0 · Fundación (L) · ✅ Hecha
 
 **Objetivo:** tokens, tema, layout base y componentes compartidos, con la app aún funcionando.
 
@@ -280,7 +322,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** 4 pestañas funcionando; todas las rutas siguen accesibles; prueba de contraste AA y de toque mínimo sobre los tokens.
 
-### Etapa 1 · Flujo 1: primer uso, cuenta y ubicación (M)
+### Etapa 1 · Flujo 1: primer uso, cuenta y ubicación (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
@@ -289,7 +331,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Reutiliza:** `sesionProvider`, `ubicacionProvider.usarGps`. **Depende de:** textos del tutorial y texto legal completo. El consentimiento se guarda con fecha y versión.
 
-### Etapa 2 · Flujo 2: Inicio según modo y rol (M)
+### Etapa 2 · Flujo 2: Inicio según modo y rol (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
@@ -297,7 +339,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Reutiliza:** `modoProvider`, `ModoApp`, `miPerfilProvider`. **Aceptación:** las 5 variantes salen de un solo `switch` y sin internet nunca se muestra rojo.
 
-### Etapa 3 · Flujo 3: moderación (S)
+### Etapa 3 · Flujo 3: moderación (S) · ⏭ Siguiente
 
 | Acción | Archivos |
 |---|---|
@@ -306,16 +348,16 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Por verificar:** si los contadores (voluntarios, SOS sin respuesta) salen de la caché; si no, hará falta un RPC de resumen.
 
-### Etapa 4 · Flujo 4: red cercana (M)
+### Etapa 4 · Flujo 4: red cercana (M) · Pendiente
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/emergencia/presentation/{emparejar,sos_recibido}_screen.dart` |
 | Modificar | `features/emergencia/presentation/{cerca_screen,control_nearby}.dart`, `lib/app/router.dart`, `test/ui/nearby_ui_test.dart` |
 
-**Riesgo:** Nearby no se ha probado entre dos teléfonos físicos, y `diagnostico-nearby-mesh.md` documenta un defecto si `hola` llega antes de `conectado`. Es lógica previa al rediseño; conviene corregirlo o probarlo aquí. Aplica D6.
+**Riesgo:** Nearby no se ha probado entre dos teléfonos físicos. El defecto de `hola` antes de `conectado` ya está corregido en código (`0791980`), pero solo se verificó con un transporte falso; la prueba real se describe en `docs/ayni-2.0/prueba-fisica-nearby.md`. Aplica D6.
 
-### Etapa 5 · Flujo 5: Servicios y Favores (L)
+### Etapa 5 · Flujo 5: Servicios y Favores (L) · Pendiente
 
 | Acción | Archivos |
 |---|---|
@@ -325,7 +367,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** `3b`, `3c` y `3d` responden a resultados reales del servidor (AY004 para «estás lejos»), la distancia se rotula como aproximada y los filtros funcionan sin red.
 
-### Etapa 6 · Flujo 6: publicar con plantillas (M)
+### Etapa 6 · Flujo 6: publicar con plantillas (M) · Pendiente
 
 | Acción | Archivos |
 |---|---|
@@ -335,7 +377,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** los errores AY010–AY015 marcan el campo correcto, el borrador se conserva y la prueba de catálogo cliente–servidor sigue pasando. Se mantiene la entrada por `?tipo=`.
 
-### Etapa 7 · Flujo 7: SOS (L · la más crítica)
+### Etapa 7 · Flujo 7: SOS (L · la más crítica) · Pendiente
 
 | Acción | Archivos |
 |---|---|
@@ -345,7 +387,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** nunca dice «entregado» sin confirmación del servidor, sigue siendo idempotente por `client_id`, y funciona con TalkBack y en modo avión.
 
-### Etapa 8A · Flujo 8: Mi familia sin rostro (M)
+### Etapa 8A · Flujo 8: Mi familia sin rostro (M) · Pendiente
 
 | Acción | Archivos |
 |---|---|
@@ -355,7 +397,9 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** solo se publica lo que muestra la hoja de confirmación, y `familia.db` sigue sin sincronizarse ni salir por Nearby.
 
-### Etapa 8B · Flujo 8: reconocimiento facial (L · sujeta a D2)
+**Ya integrado:** categoría `desaparecido` (migración `20261108030000`), `features/busqueda` y Mi familia v2. La lógica de búsqueda aún no está conectada a la UI; hay que revisar si cubre D5 antes de crear la migración prevista.
+
+### Etapa 8B · Flujo 8: reconocimiento facial (L · sujeta a D2) · Pendiente, opcional
 
 | Acción | Archivos |
 |---|---|
@@ -364,7 +408,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Riesgo:** peso del APK, rendimiento y falsos positivos; no hay detección de vida. Solo se guardan vectores cifrados, nunca imágenes.
 
-### Etapa 9 · Flujo 9: modo emergencia del vecino (M)
+### Etapa 9 · Flujo 9: modo emergencia del vecino (M) · Pendiente
 
 | Acción | Archivos |
 |---|---|
@@ -373,7 +417,7 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** el orden «Más recientes» se calcula en el cliente (`p_orden` solo existe en `happyface`), la ubicación exacta aparece solo tras «Voy en camino», y directorio y recursos funcionan sin red.
 
-### Etapa 10 · Flujo 10: perfil, mapa y pendientes (M)
+### Etapa 10 · Flujo 10: perfil, mapa y pendientes (M) · Pendiente
 
 | Acción | Archivos |
 |---|---|

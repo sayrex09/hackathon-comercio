@@ -64,6 +64,44 @@ class PerfilesBusqueda extends Table {
   Set<Column> get primaryKey => {miembroId};
 }
 
+/// Aviso de búsqueda de un integrante desaparecido.
+/// estado: borrador → activa → encontrada | cancelada.
+/// [fichaJson] es la copia EXACTA de lo que se autorizó a publicar en el
+/// momento de activar (no se recalcula si luego cambia el perfil).
+/// [publicacionId] es el `client_id` de la publicación/SOS en la base
+/// principal; aquí no hay ninguna otra referencia a la red.
+@DataClassName('SolicitudBusqueda')
+class SolicitudesBusqueda extends Table {
+  TextColumn get id => text()();
+  TextColumn get miembroId =>
+      text().references(FamiliaMiembros, #id, onDelete: KeyAction.cascade)();
+  TextColumn get estado => text().withDefault(const Constant('borrador'))();
+  TextColumn get fichaJson => text()();
+  TextColumn get autorizacionId => text()();
+  TextColumn get publicacionId => text().nullable()();
+  DateTimeColumn get creadaEn => dateTime()();
+  DateTimeColumn get cerradaEn => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Registro de consentimiento: qué campos autorizó compartir el usuario,
+/// para qué finalidad y cuándo; [revocadaEn] se fija al cerrar el aviso.
+@DataClassName('AutorizacionCompartir')
+class AutorizacionesCompartir extends Table {
+  TextColumn get id => text()();
+  TextColumn get miembroId =>
+      text().references(FamiliaMiembros, #id, onDelete: KeyAction.cascade)();
+  TextColumn get finalidad => text()();
+  TextColumn get campos => text()();
+  DateTimeColumn get otorgadaEn => dateTime()();
+  DateTimeColumn get revocadaEn => dateTime().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Campos que el usuario puede autorizar para una alerta de búsqueda.
 /// Los datos médicos se autorizan explícitamente, nunca por defecto.
 enum CampoCompartible {
@@ -77,12 +115,37 @@ enum CampoCompartible {
   condicionesMedicas,
 }
 
-@DriftDatabase(tables: [FamiliaMiembros, ContactosEmergencia, PerfilesBusqueda])
+@DriftDatabase(
+  tables: [
+    FamiliaMiembros,
+    ContactosEmergencia,
+    PerfilesBusqueda,
+    SolicitudesBusqueda,
+    AutorizacionesCompartir,
+  ],
+)
 class FamiliaDatabase extends _$FamiliaDatabase {
   FamiliaDatabase(super.e);
 
+  /// v1: miembros, contactos y perfiles de búsqueda.
+  /// v2: + solicitudes_busqueda y autorizaciones_compartir (solo tablas
+  ///     nuevas; los datos de v1 no se tocan).
+  /// Bajada de versión NO soportada: un APK con v1 no abre una base v2
+  /// (drift lanza al no saber migrar 2→1). Para volver atrás hay que usar
+  /// «Borrar todo» en Mi familia, que destruye archivo y clave.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(solicitudesBusqueda);
+        await m.createTable(autorizacionesCompartir);
+      }
+    },
+  );
 }
 
 const nombreClaveFamilia = 'ayni.bd.familia.v1';

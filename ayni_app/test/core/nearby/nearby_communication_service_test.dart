@@ -248,6 +248,90 @@ void main() {
       await a.cerrar();
     });
 
+    // Orden de callbacks posible en hardware: el plugin entrega el `hola` del
+    // otro teléfono ANTES de nuestro ConexionResultado(conectado). Antes se
+    // descartaba y el par quedaba para siempre en «conectado» sin poder
+    // enviar SOS.
+    test('un hola que llega antes de ConexionResultado no se pierde', () async {
+      final t = TransporteFalso();
+      final a = Telefono(t);
+      await a.servicio.iniciar();
+      t.emitir(
+        const ConexionIniciada(
+          'B',
+          alias: 'Ayni-BBBB',
+          codigo: 'X7',
+          entrante: true,
+        ),
+      );
+      await a.servicio.aceptar('B');
+      t.emitir(
+        BytesRecibidos(
+          'B',
+          desdeB(TipoMensaje.hola, const {}, ahora: a.reloj()),
+        ),
+      );
+      await pumpEventQueue();
+      t.emitir(const ConexionResultado('B', conectado: true));
+      await pumpEventQueue();
+      expect(a.servicio.estado.pares['B']!.fase, FasePar.listo);
+      expect(a.servicio.estado.pares['B']!.dispositivo, devB);
+      await a.cerrar();
+    });
+
+    test('bytes antes de aceptar se siguen ignorando', () async {
+      final t = TransporteFalso();
+      final a = Telefono(t);
+      await a.servicio.iniciar();
+      t.emitir(
+        const ConexionIniciada(
+          'B',
+          alias: 'Ayni-BBBB',
+          codigo: 'X7',
+          entrante: true,
+        ),
+      );
+      t.emitir(
+        BytesRecibidos(
+          'B',
+          desdeB(TipoMensaje.hola, const {}, ahora: a.reloj()),
+        ),
+      );
+      await pumpEventQueue();
+      await a.servicio.aceptar('B');
+      t.emitir(const ConexionResultado('B', conectado: true));
+      await pumpEventQueue();
+      // Sin código aceptado no hay búfer: el hola previo no cuenta.
+      expect(a.servicio.estado.pares['B']!.fase, FasePar.conectado);
+      await a.cerrar();
+    });
+
+    test('si el hola no se transfiere, se reintenta (máx. 3)', () async {
+      final t = TransporteFalso()..resultadoEnvio = ResultadoEnvio.fallido;
+      final a = Telefono(t);
+      await conectarConB(a, t);
+      expect(decodificados(t).where((m) => m['t'] == 'hola'), hasLength(3));
+      await a.cerrar();
+    });
+
+    test('si aceptar falla en el plugin, se puede volver a intentar', () async {
+      final t = TransporteFalso()..errorAlAceptar = Exception('8007');
+      final a = Telefono(t);
+      await a.servicio.iniciar();
+      t.emitir(
+        const ConexionIniciada(
+          'B',
+          alias: 'Ayni-BBBB',
+          codigo: 'X7',
+          entrante: true,
+        ),
+      );
+      await a.servicio.aceptar('B');
+      expect(a.servicio.estado.pares['B']!.fase, FasePar.porConfirmar);
+      expect(a.servicio.estado.error, isNotNull);
+      await a.cerrar();
+    });
+
     test('desconexión elimina el par', () async {
       final t = TransporteFalso();
       final a = Telefono(t);

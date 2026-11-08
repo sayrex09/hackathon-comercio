@@ -1,0 +1,50 @@
+{
+  "fuente": "origin/happyface:src/lib/familia.ts",
+  "casos": [
+    {
+      "entrada": {
+        "nombre": "Rosa",
+        "edad": 72,
+        "senas": ""
+      },
+      "titulo": "Desaparecido/a: Rosa (72 años)",
+      "descripcion": "Último lugar conocido: la ubicación de este reporte."
+    },
+    {
+      "entrada": {
+        "nombre": "Rosa Quispe",
+        "edad": null,
+        "senas": "Cicatriz en la mano izquierda"
+      },
+      "titulo": "Desaparecido/a: Rosa Quispe",
+      "descripcion": "Señas: Cicatriz en la mano izquierda. Último lugar conocido: la ubicación de este reporte."
+    },
+    {
+      "entrada": {
+        "nombre": "Juan",
+        "edad": 0,
+        "senas": "Lunar en la frente"
+      },
+      "titulo": "Desaparecido/a: Juan (0 años)",
+      "descripcion": "Señas: Lunar en la frente. Último lugar conocido: la ubicación de este reporte."
+    },
+    {
+      "entrada": {
+        "nombre": "María José de los Ángeles Huamán Mamani Fernández Villanueva",
+        "edad": 81,
+        "senas": "Usa bastón"
+      },
+      "titulo": "Desaparecido/a: María José de los Ángeles Huamán Mamani Fernández Villanueva (81",
+      "descripcion": "Señas: Usa bastón. Último lugar conocido: la ubicación de este reporte."
+    },
+    {
+      "entrada": {
+        "nombre": "Ñuño Ccori",
+        "edad": 35,
+        "senas": "Tatuaje de cóndor"
+      },
+      "titulo": "Desaparecido/a: Ñuño Ccori (35 años)",
+      "descripcion": "Señas: Tatuaje de cóndor. Último lugar conocido: la ubicación de este reporte."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -85,6 +86,12 @@ class FamiliaRepository {
     )..where((t) => t.miembroId.equals(id))).go();
     await (_db.delete(
       _db.perfilesBusqueda,
+    )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(
+      _db.solicitudesBusqueda,
+    )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(
+      _db.autorizacionesCompartir,
     )..where((t) => t.miembroId.equals(id))).go();
     await (_db.delete(_db.familiaMiembros)..where((t) => t.id.equals(id))).go();
   });
@@ -193,25 +200,35 @@ class FamiliaRepository {
   /// No envía nada: la usará la búsqueda colaborativa (paso posterior), que
   /// deberá pedir confirmación explícita antes de compartirla.
   Future<Map<String, Object>> fichaCompartible(String miembroId) async {
+    final p = await perfilBusqueda(miembroId);
+    return _ficha(miembroId, camposDe(p?.camposAutorizados ?? 'nombre'));
+  }
+
+  static Set<CampoCompartible> camposDe(String csv) => csv
+      .split(',')
+      .map((n) => CampoCompartible.values.where((c) => c.name == n))
+      .expand((e) => e)
+      .toSet();
+
+  /// Edad aproximada (por año de nacimiento) o null si no se registró.
+  int? edadDe(Miembro m) =>
+      m.anioNacimiento == null ? null : _reloj().year - m.anioNacimiento!;
+
+  Future<Map<String, Object>> _ficha(
+    String miembroId,
+    Set<CampoCompartible> permitidos,
+  ) async {
     final m = await (_db.select(
       _db.familiaMiembros,
     )..where((t) => t.id.equals(miembroId))).getSingle();
     final p = await perfilBusqueda(miembroId);
-    final permitidos = (p?.camposAutorizados ?? 'nombre')
-        .split(',')
-        .map((n) => CampoCompartible.values.where((c) => c.name == n))
-        .expand((e) => e)
-        .toSet();
     final ficha = <String, Object>{};
     void poner(CampoCompartible c, Object? v) {
       if (permitidos.contains(c) && v != null) ficha[c.name] = v;
     }
 
     poner(CampoCompartible.nombre, m.nombre);
-    poner(
-      CampoCompartible.edad,
-      m.anioNacimiento == null ? null : _reloj().year - m.anioNacimiento!,
-    );
+    poner(CampoCompartible.edad, edadDe(m));
     poner(CampoCompartible.condicionesMedicas, m.condicionesMedicas);
     poner(CampoCompartible.descripcionFisica, p?.descripcionFisica);
     poner(CampoCompartible.estatura, p?.estaturaCm);
@@ -220,6 +237,132 @@ class FamiliaRepository {
     poner(CampoCompartible.lugaresFrecuentes, p?.lugaresFrecuentes);
     return ficha;
   }
+
+  // ---- avisos de búsqueda (persona desaparecida) -------------------------
+
+  /// Prepara un aviso de búsqueda: registra el consentimiento (qué campos,
+  /// para qué y cuándo) y guarda la ficha EXACTA que se podrá publicar.
+  /// Queda en `borrador` hasta que la capa de búsqueda la publique y llame
+  /// a [vincularPublicacion]. Reglas que no dependen de la UI:
+  /// - los datos médicos nunca entran en un aviso público;
+  /// - el nombre de un menor de edad no se publica (que lo difunda la
+  ///   Policía, 105);
+  /// - solo un aviso abierto (borrador/activa) por integrante.
+  Future<SolicitudBusqueda> crearSolicitud({
+    required String miembroId,
+    required Set<CampoCompartible> campos,
+  }) async {
+    if (campos.contains(CampoCompartible.condicionesMedicas)) {
+      throw ArgumentError('Los datos médicos no se publican en un aviso.');
+    }
+    final m = await miembro(miembroId);
+    if (m == null) throw ArgumentError('Integrante inexistente');
+    final edad = edadDe(m);
+    if (campos.contains(CampoCompartible.nombre) && edad != null && edad < 18) {
+      throw ArgumentError(
+        'El nombre de un menor no se publica. Avisa a la Policía (105).',
+      );
+    }
+    if (await solicitudAbierta(miembroId) != null) {
+      throw StateError('Ya hay un aviso abierto para este integrante.');
+    }
+    final ficha = await _ficha(miembroId, campos);
+    if (ficha.isEmpty) {
+      throw ArgumentError('Elige al menos un dato con contenido.');
+    }
+    final ahora = _reloj();
+    final autorizacionId = _uuid.v4();
+    final solicitud = SolicitudBusqueda(
+      id: _uuid.v4(),
+      miembroId: miembroId,
+      estado: 'borrador',
+      fichaJson: jsonEncode(ficha),
+      autorizacionId: autorizacionId,
+      creadaEn: ahora,
+    );
+    await _db.transaction(() async {
+      await _db
+          .into(_db.autorizacionesCompartir)
+          .insert(
+            AutorizacionesCompartirCompanion.insert(
+              id: autorizacionId,
+              miembroId: miembroId,
+              finalidad: 'aviso_busqueda',
+              campos: (campos.map((c) => c.name).toList()..sort()).join(','),
+              otorgadaEn: ahora,
+            ),
+          );
+      await _db.into(_db.solicitudesBusqueda).insert(solicitud);
+    });
+    return solicitud;
+  }
+
+  /// La ficha guardada al crear el aviso (lo único que puede salir).
+  static Map<String, Object> fichaDe(SolicitudBusqueda s) =>
+      (jsonDecode(s.fichaJson) as Map<String, dynamic>).cast<String, Object>();
+
+  Future<void> vincularPublicacion(String solicitudId, String publicacionId) =>
+      (_db.update(_db.solicitudesBusqueda)..where(
+            (t) => t.id.equals(solicitudId) & t.estado.equals('borrador'),
+          ))
+          .write(
+            SolicitudesBusquedaCompanion(
+              estado: const Value('activa'),
+              publicacionId: Value(publicacionId),
+            ),
+          );
+
+  /// Cierra el aviso (`encontrada` o `cancelada`) y revoca su autorización.
+  Future<void> cerrarSolicitud(String solicitudId, {required bool encontrada}) {
+    final ahora = _reloj();
+    return _db.transaction(() async {
+      final s = await (_db.select(
+        _db.solicitudesBusqueda,
+      )..where((t) => t.id.equals(solicitudId))).getSingleOrNull();
+      if (s == null || !_abierta(s.estado)) return;
+      await (_db.update(
+        _db.solicitudesBusqueda,
+      )..where((t) => t.id.equals(solicitudId))).write(
+        SolicitudesBusquedaCompanion(
+          estado: Value(encontrada ? 'encontrada' : 'cancelada'),
+          cerradaEn: Value(ahora),
+        ),
+      );
+      await (_db.update(_db.autorizacionesCompartir)..where(
+            (t) => t.id.equals(s.autorizacionId) & t.revocadaEn.isNull(),
+          ))
+          .write(AutorizacionesCompartirCompanion(revocadaEn: Value(ahora)));
+    });
+  }
+
+  static bool _abierta(String estado) =>
+      estado == 'borrador' || estado == 'activa';
+
+  Future<SolicitudBusqueda?> solicitudAbierta(String miembroId) =>
+      (_db.select(_db.solicitudesBusqueda)
+            ..where(
+              (t) =>
+                  t.miembroId.equals(miembroId) &
+                  t.estado.isIn(const ['borrador', 'activa']),
+            )
+            ..limit(1))
+          .getSingleOrNull();
+
+  Stream<SolicitudBusqueda?> vigilarSolicitudAbierta(String miembroId) =>
+      (_db.select(_db.solicitudesBusqueda)
+            ..where(
+              (t) =>
+                  t.miembroId.equals(miembroId) &
+                  t.estado.isIn(const ['borrador', 'activa']),
+            )
+            ..limit(1))
+          .watchSingleOrNull();
+
+  Future<List<AutorizacionCompartir>> autorizaciones(String miembroId) =>
+      (_db.select(_db.autorizacionesCompartir)
+            ..where((t) => t.miembroId.equals(miembroId))
+            ..orderBy([(t) => OrderingTerm.asc(t.otorgadaEn)]))
+          .get();
 
   // ---- borrado total -----------------------------------------------------
 

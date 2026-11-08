@@ -131,6 +131,15 @@ const tipos = <String, TipoInfo>{
 
 TipoInfo infoTipo(String t) => tipos[t] ?? tipos['servicio']!;
 
+/// Categoría del aviso de persona desaparecida (misma que happyface).
+const categoriaDesaparecido = 'desaparecido';
+
+/// Combinaciones tipo↔categoría que el servidor acepta pero que NO salen en
+/// la cuadrícula genérica de publicar/SOS: solo se crean desde su flujo
+/// propio (el aviso de búsqueda exige consentimiento por campo y bloquea
+/// datos médicos y nombres de menores).
+const categoriasDeFlujoPropio = {('emergencia_reporte', categoriaDesaparecido)};
+
 const categorias = <String, (String, String)>{
   'gasfiteria': ('Gasfitería', '🔧'),
   'electricidad': ('Electricidad', '💡'),
@@ -153,6 +162,7 @@ const categorias = <String, (String, String)>{
   'sin_agua': ('Sin agua', '🚱'),
   'sin_alimentos': ('Sin alimentos', '🍞'),
   'derrumbe': ('Derrumbe', '⚠️'),
+  'desaparecido': ('Persona desaparecida', '🔎'),
   'agua': ('Agua', '💧'),
   'albergue': ('Albergue', '🏠'),
   'medicinas': ('Medicinas', '💊'),

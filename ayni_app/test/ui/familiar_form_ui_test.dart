@@ -449,7 +449,7 @@ void main() {
     final auts = await repo.autorizaciones(id);
     expect(auts.single.revocadaEn, isNotNull);
 
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton)); // pageBack busca «Back» (inglés)
     await tester.pumpAndSettle();
     await _ver(tester, find.byKey(const Key('estado-reporte')));
     expect(find.text('Último aviso: ya apareció.'), findsOneWidget);
@@ -538,7 +538,9 @@ void main() {
 
           await _tocar(tester, find.byKey(const Key('reportar-desaparecido')));
           await _ver(tester, find.byKey(const Key('publicar-aviso')));
-          await tester.pageBack();
+          await tester.tap(
+            find.byType(BackButton),
+          ); // pageBack busca «Back» (inglés)
           await tester.pumpAndSettle();
           await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
           await _tocar(tester, find.byKey(const Key('confirmar-descartar')));

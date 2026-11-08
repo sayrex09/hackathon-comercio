@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/modos/modos_providers.dart';
 import 'router.dart';
 import 'theme.dart';
+
+/// Idioma de toda la app, incluidos los textos que genera Material y que
+/// lee TalkBack (Volver, Cerrar, «pestaña 1 de 4»).
+const idiomaAyni = Locale('es', 'PE');
 
 class AyniApp extends ConsumerStatefulWidget {
   const AyniApp({super.key});
@@ -38,6 +43,9 @@ class _AyniAppState extends ConsumerState<AyniApp> {
     return MaterialApp.router(
       title: 'Ayni',
       debugShowCheckedModeBanner: false,
+      locale: idiomaAyni,
+      supportedLocales: const [idiomaAyni],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: AyniTheme.normal,
       routerConfig: ref.watch(routerProvider),
     );

@@ -179,9 +179,9 @@ class TarjetaAccion extends StatelessWidget {
                 // ~18 px y sin pasar de 1,3× (la tarjeta ya es enorme).
                 LayoutBuilder(
                   builder: (context, c) {
-                    final escala = MediaQuery.textScalerOf(
-                      context,
-                    ).clamp(maxScaleFactor: 1.3).scale(22);
+                    final escala = MediaQuery.textScalerOf(context)
+                        .clamp(maxScaleFactor: 1.3)
+                        .scale(22);
                     final palabra = titulo
                         .split(RegExp(r'\s+'))
                         .fold(0, (m, p) => p.length > m ? p.length : m);

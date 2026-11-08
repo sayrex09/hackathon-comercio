@@ -173,9 +173,9 @@ class _Cuadricula extends StatelessWidget {
         // ícono 64 + separación 10 + 2 líneas del título (22 px × escala,
         // acotada a 1,3 como en la tarjeta) + holgura. Así con letra grande
         // en 320 dp no se desborda; en un teléfono común manda el ancho.
-        final titulo = MediaQuery.textScalerOf(
-          context,
-        ).clamp(maxScaleFactor: 1.3).scale(22);
+        final titulo = MediaQuery.textScalerOf(context)
+            .clamp(maxScaleFactor: 1.3)
+            .scale(22);
         final contenido = 24 + 64 + 10 + 2 * 1.1 * titulo + 8;
         final porAncho = (ancho * 0.82).clamp(124.0, 176.0);
         final alto = porAncho > contenido ? porAncho : contenido;

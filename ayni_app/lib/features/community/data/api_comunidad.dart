@@ -61,6 +61,29 @@ class EmergenciaResumen {
   final DateTime creadoEn;
 }
 
+/// Totales de una emergencia para el panel de moderación.
+class ResumenEmergencia {
+  const ResumenEmergencia({
+    required this.sosActivos,
+    required this.sinRespuesta,
+    required this.enCamino,
+    required this.voluntarios,
+  });
+
+  factory ResumenEmergencia.desdeMapa(Map<String, dynamic> m) =>
+      ResumenEmergencia(
+        sosActivos: (m['sos_activos'] as num).toInt(),
+        sinRespuesta: (m['sin_respuesta'] as num).toInt(),
+        enCamino: (m['en_camino'] as num).toInt(),
+        voluntarios: (m['voluntarios'] as num).toInt(),
+      );
+
+  final int sosActivos;
+  final int sinRespuesta;
+  final int enCamino;
+  final int voluntarios;
+}
+
 /// Operaciones que SOLO tienen sentido en línea (lecturas de detalle,
 /// moderación, edición de perfil). Las creaciones que deben funcionar sin
 /// red van por la cola offline ([ColaOffline] + [SyncEngine]).
@@ -94,6 +117,10 @@ abstract interface class ApiComunidad {
 
   /// RPC `cerrar_emergencia`; también cierra su tablero de reportes.
   Future<void> cerrarEmergencia(String id);
+
+  /// RPC `resumen_emergencia`: solo totales; el servidor exige rol moderador
+  /// (42501).
+  Future<ResumenEmergencia> resumenEmergencia(String id);
 
   /// Update de `perfiles` limitado por privilegios de columna a
   /// nombre/avatar/teléfono/barrio (rol y verificado NO se pueden tocar).
@@ -145,6 +172,17 @@ class ApiComunidadSupabase implements ApiComunidad {
         .order('creado_en', ascending: false)
         .limit(20);
     return [for (final f in r) EmergenciaResumen.desdeMapa(f)];
+  });
+
+  @override
+  Future<ResumenEmergencia> resumenEmergencia(String id) => _envolver(() async {
+    final r = await _sb.rpc<dynamic>(
+      'resumen_emergencia',
+      params: {'p_id': id},
+    );
+    return ResumenEmergencia.desdeMapa(
+      (r as List).single as Map<String, dynamic>,
+    );
   });
 
   @override

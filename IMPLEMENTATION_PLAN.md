@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0, 1 y 2 hechas e integradas. Siguiente: Etapa 3 (moderación). |
+| **Estado** | En curso: etapas 0, 1, 2 y 3 hechas. Siguiente: Etapa 4 (red cercana). |
 
 ## Estado de avance
 
@@ -16,13 +16,13 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 0 | Fundación | ✅ Hecha | `6318bea` |
 | 1 | Primer uso, cuenta y ubicación | ✅ Hecha | `d6e92bb` |
 | 2 | Inicio según modo y rol | ✅ Hecha | `1524e6b` |
-| 3 | Moderación | ⏭ Siguiente | Sin bloqueos |
-| 4 | Red cercana | Pendiente | Probar Nearby entre dos teléfonos físicos |
-| 5 | Servicios y Favores | Pendiente | Decidir D3 |
-| 6 | Publicar con plantillas | Pendiente | Decidir D3 |
-| 7 | SOS | Pendiente | Decidir D1 y D4 |
-| 8A | Mi familia sin rostro | Pendiente | Decidir D5 |
-| 8B | Reconocimiento facial | Pendiente, opcional | Decidir D2, con revisión legal |
+| 3 | Moderación | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108040000_resumen_emergencia` |
+| 4 | Red cercana | ⏭ Siguiente | Se hace la UI; la prueba entre dos teléfonos físicos queda pendiente |
+| 5 | Servicios y Favores | Pendiente | D3 decidida |
+| 6 | Publicar con plantillas | Pendiente | D3 decidida |
+| 7 | SOS | Pendiente | D1 y D4 decididas |
+| 8A | Mi familia sin rostro | Pendiente | D5 decidida |
+| 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
 | 9 | Modo emergencia del vecino | Pendiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
 | 10 | Perfil, mapa y pendientes | Pendiente | Destinos que faltan en Figma |
 
@@ -30,7 +30,7 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 
 **Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
 
-**Decisiones:** D1 a D5 siguen sin decidir. D8 y D15 se aplicaron como estaba previsto. D9 cambió: en lugar de la zona, Inicio muestra el estado real de la ubicación.
+**Decisiones (2026-11-08):** D1, se mantienen la pulsación de 3 s y los 5 s de cancelación. D2, la Etapa 8B queda fuera. D3, las categorías de Figma se mapean a las existentes, sin migración. D4, se porta `AYNI1` y se hace el envío; la recepción espera a que se dibuje. D5, se parte de la categoría `desaparecido` ya integrada, y hay que consultar antes si exigiera hacer público un teléfono. D8 y D15 se aplicaron como estaba previsto. D9 cambió: en lugar de la zona, Inicio muestra el estado real de la ubicación.
 
 ### Integración con `flutter/ayni-2.0`
 
@@ -43,7 +43,8 @@ Tags: `ayni-pre-rediseno-v4` (antes del merge) y `ayni-rediseno-v4-etapa-2` (des
 | Qué | Se resuelve en |
 |---|---|
 | `AyniPaleta`, `AyniMedidas` y `AyniColors` son alias de los tokens v4, y `shared/ui/componentes.dart` sigue en uso | Al migrar esas pantallas (etapas 5, 6, 7, 9 y 10) |
-| Tablero, Directorio y Recursos llevan a `/sos` | Etapas 7 y 9 |
+| Tablero, Directorio y Recursos llevan a `/sos`, también «Ver tablero de ayuda» y los totales de Moderación | Etapas 7 y 9 |
+| «Pedir ayuda» de «Solo moderadores» está oculto porque aún no existe `/ayuda` | Etapa 10 |
 | `EstadoSyncCard` y `MisPublicacionesLocales` están al final de Perfil | Etapa 10 |
 | El modo `asistente` de `PublicarScreen` quedó inalcanzable | Etapa 6 (eliminar) |
 | Buscar persona no tiene diseño en Figma | Definir con diseño |
@@ -339,16 +340,16 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Reutiliza:** `modoProvider`, `ModoApp`, `miPerfilProvider`. **Aceptación:** las 5 variantes salen de un solo `switch` y sin internet nunca se muestra rojo.
 
-### Etapa 3 · Flujo 3: moderación (S) · ⏭ Siguiente
+### Etapa 3 · Flujo 3: moderación (S) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
 | Crear | `features/moderacion/presentation/{declarar,emergencia_activa,sin_permiso}_screen.dart` |
 | Modificar | `features/moderacion/presentation/moderacion_screen.dart`, `lib/app/router.dart`, pruebas de moderación |
 
-**Por verificar:** si los contadores (voluntarios, SOS sin respuesta) salen de la caché; si no, hará falta un RPC de resumen.
+**Resuelto:** los contadores no están en la caché, así que se añadió el RPC `resumen_emergencia` (`20261108040000`), con rollback y pgTAP. Solo cuenta los reportes con `emergencia_id`: un SOS enviado antes de que el teléfono supiera de la emergencia no aparece en los totales.
 
-### Etapa 4 · Flujo 4: red cercana (M) · Pendiente
+### Etapa 4 · Flujo 4: red cercana (M) · ⏭ Siguiente
 
 | Acción | Archivos |
 |---|---|

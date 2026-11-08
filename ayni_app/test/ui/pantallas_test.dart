@@ -239,26 +239,98 @@ void main() {
         ),
       );
       await tocar(tester, find.byKey(const Key('ir-moderacion')));
+      await tocar(tester, find.byKey(const Key('em-em-vieja')));
+      await tocar(tester, find.byKey(const Key('cerrar-em-vieja')));
+      await tocar(tester, find.byKey(const Key('confirmar-cierre')));
+      expect(app.api.cerradas, ['em-vieja']);
+
+      // Al cerrar se vuelve al panel, ya sin emergencias activas.
+      expect(find.text('Zona normal, sin emergencia.'), findsOneWidget);
+      await tocar(tester, find.byKey(const Key('ir-declarar')));
       await tester.tap(find.byKey(const Key('em-tipo-sismo')));
       await tester.enterText(find.byKey(const Key('em-titulo')), 'Sismo 7.0');
       await tocar(tester, find.byKey(const Key('declarar')));
       expect(app.api.declaradas.single['titulo'], 'Sismo 7.0');
       expect(app.api.declaradas.single['tipo'], 'sismo');
+      expect(find.text('Emergencia activa'), findsOneWidget);
+    }, rol: 'moderador');
 
-      await tocar(tester, find.byKey(const Key('cerrar-em-vieja')));
-      await tester.tap(find.byKey(const Key('confirmar-cierre')));
-      await tester.pumpAndSettle();
-      expect(app.api.cerradas, ['em-vieja']);
+    testApp('sin título, se declara con el nombre del tipo; incluye Huaico', (
+      tester,
+      app,
+    ) async {
+      await tocar(tester, find.byKey(const Key('ir-moderacion')));
+      await tocar(tester, find.byKey(const Key('ir-declarar')));
+      await tocar(tester, find.byKey(const Key('em-tipo-huaico')));
+      await tocar(tester, find.byKey(const Key('declarar')));
+      expect(app.api.declaradas.single['titulo'], 'Huaico');
+      expect(app.api.declaradas.single['tipo'], 'huaico');
+    }, rol: 'moderador');
+
+    testApp('la emergencia activa muestra los totales del servidor y avisa '
+        'antes de cerrar si hay SOS sin respuesta', (tester, app) async {
+      app.api.lista.add(
+        EmergenciaResumen(
+          id: 'em-1',
+          titulo: 'Sismo',
+          tipo: 'sismo',
+          radioM: 2000,
+          activa: true,
+          creadoEn: DateTime.now(),
+        ),
+      );
+      app.api.resumen = const ResumenEmergencia(
+        sosActivos: 5,
+        sinRespuesta: 2,
+        enCamino: 3,
+        voluntarios: 1,
+      );
+      await tocar(tester, find.byKey(const Key('ir-moderacion')));
+      await tocar(tester, find.byKey(const Key('em-em-1')));
+      expect(find.text('5 SOS activos'), findsOneWidget);
+      expect(find.text('2 todavía sin respuesta'), findsOneWidget);
+      expect(find.text('3 con ayuda en camino'), findsOneWidget);
+      expect(find.text('1 voluntario'), findsOneWidget);
+
+      await tocar(tester, find.byKey(const Key('cerrar-em-1')));
+      expect(
+        find.textContaining('Aún hay 2 SOS sin respuesta'),
+        findsOneWidget,
+      );
+      await tocar(tester, find.text('No, mantenerla'));
+      expect(app.api.cerradas, isEmpty);
+    }, rol: 'moderador');
+
+    testApp('sin saber cuántos SOS quedan, no se afirma que no haya ninguno', (
+      tester,
+      app,
+    ) async {
+      app.api.lista.add(
+        EmergenciaResumen(
+          id: 'em-1',
+          titulo: 'Sismo',
+          tipo: 'sismo',
+          radioM: 2000,
+          activa: true,
+          creadoEn: DateTime.now(),
+        ),
+      );
+      await tocar(tester, find.byKey(const Key('ir-moderacion')));
+      await tocar(tester, find.byKey(const Key('em-em-1')));
+      app.api.arriba = false;
+      await tocar(tester, find.byKey(const Key('cerrar-em-1')));
+      expect(find.textContaining('No pudimos comprobar'), findsOneWidget);
     }, rol: 'moderador');
 
     testApp('si el servidor niega el rol (42501) no se declara nada y se '
         'muestra el error', (tester, app) async {
       app.api.moderador = false; // la UI cree que sí; el servidor no.
       await tocar(tester, find.byKey(const Key('ir-moderacion')));
+      await tocar(tester, find.byKey(const Key('ir-declarar')));
       await tester.enterText(find.byKey(const Key('em-titulo')), 'Falsa');
       await tocar(tester, find.byKey(const Key('declarar')));
       expect(app.api.declaradas, isEmpty);
-      expect(find.text('No tienes permiso para esta acción.'), findsOneWidget);
+      expect(find.text('Solo moderadores'), findsOneWidget);
     }, rol: 'moderador');
   });
 

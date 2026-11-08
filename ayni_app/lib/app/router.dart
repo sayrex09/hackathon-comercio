@@ -16,7 +16,10 @@ import '../features/emergencia/presentation/control_nearby.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
+import '../features/moderacion/presentation/declarar_screen.dart';
+import '../features/moderacion/presentation/emergencia_activa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
+import '../features/moderacion/presentation/sin_permiso_screen.dart';
 import '../features/onboarding/application/onboarding_providers.dart';
 import '../features/onboarding/presentation/bienvenida_screen.dart';
 import '../features/onboarding/presentation/consentimiento_screen.dart';
@@ -132,6 +135,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/cola', builder: (_, _) => const ColaScreen()),
       GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
       GoRoute(path: '/moderacion', builder: (_, _) => const ModeracionScreen()),
+      GoRoute(
+        path: '/moderacion/declarar',
+        builder: (_, _) => const DeclararScreen(),
+      ),
+      GoRoute(
+        path: '/moderacion/activa/:id',
+        builder: (_, s) => EmergenciaActivaScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/moderacion/sin-permiso',
+        builder: (_, _) => const SinPermisoScreen(),
+      ),
       GoRoute(path: '/familia', builder: (_, _) => const FamiliaScreen()),
     ],
   );

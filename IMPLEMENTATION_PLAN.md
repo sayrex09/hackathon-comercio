@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | En curso: etapas 0 a 7 hechas. Siguiente: Etapa 8A (Mi familia). |
+| **Estado** | En curso: etapas 0 a 8A hechas. Siguiente: Etapa 9 (modo emergencia del vecino). |
 
 ## Estado de avance
 
@@ -21,9 +21,9 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 5 | Servicios y Favores | ✅ Hecha | Sin pendientes |
 | 6 | Publicar con plantillas | ✅ Hecha | Sin pendientes |
 | 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
-| 8A | Mi familia sin rostro | ⏭ Siguiente | D5 decidida |
+| 8A | Mi familia sin rostro | ✅ Hecha | No publica teléfono: hacerlo requeriría decisión y migración (D5) |
 | 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
-| 9 | Modo emergencia del vecino | Pendiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
+| 9 | Modo emergencia del vecino | ⏭ Siguiente | Revisar antes quién puede responder a un pedido de ayuda, porque responder da acceso a datos protegidos |
 | 10 | Perfil, mapa y pendientes | Pendiente | Destinos que faltan en Figma |
 
 **Última verificación** (`1248898`): `flutter analyze` sin problemas y `flutter test` con 333 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
@@ -395,19 +395,21 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** nunca dice «entregado» sin confirmación del servidor, sigue siendo idempotente por `client_id`, y funciona con TalkBack y en modo avión.
 
-### Etapa 8A · Flujo 8: Mi familia sin rostro (M) · Pendiente
+### Etapa 8A · Flujo 8: Mi familia sin rostro (M) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
-| Crear | `features/familia/presentation/{mi_familia,familiar_form,familiar_ficha,familiar_sos}_screen.dart`, `supabase/migrations/*_persona_desaparecida.sql`, su rollback y prueba pgTAP (D5) |
-| Modificar | `features/familia/application/familia_providers.dart`, `features/community/domain/catalogo.dart`, `lib/app/router.dart`, `test/ui/familia_ui_test.dart`, `test/familia/*` |
+| Crear | `features/familia/presentation/{mi_familia,familiar_form,familiar_ficha}_screen.dart`, `familia_widgets.dart`, `features/busqueda/presentation/{confirmar_perdido,familiar_sos_screen}.dart` |
+| Modificar | `features/familia/application/familia_providers.dart`, `features/familia/data/familia_repository.dart`, `features/busqueda/application/busqueda_providers.dart`, `shared/widgets/ayni_hoja.dart`, `lib/app/router.dart`, `test/ui/familia_ui_test.dart` |
 | Retirar | `features/familia/presentation/familia_screen.dart` |
 
 **Aceptación:** solo se publica lo que muestra la hoja de confirmación, y `familia.db` sigue sin sincronizarse ni salir por Nearby.
 
-**Ya integrado:** categoría `desaparecido` (migración `20261108030000`), `features/busqueda` y Mi familia v2. La lógica de búsqueda aún no está conectada a la UI; hay que revisar si cubre D5 antes de crear la migración prevista.
+**Diferencias con Figma:** la hoja no publica «Tu teléfono»: D5 pide preguntar antes de hacer público un teléfono, y la categoría `desaparecido` ya funciona sin él, con ayuda por respuestas en la app. Cada dato lleva una casilla y solo sale lo marcado. De un menor de 18 no se ofrece el nombre, y lo médico nunca se ofrece. La hoja avisa de que quienes respondan y los moderadores ven la ubicación exacta. D2 deja fuera «¿Es de mi familia?», «Registrar su rostro» y «Mi rostro». Se conservan «Contactos del hogar» y «Borrar todo», que Figma no dibuja. Los datos de búsqueda y médicos van plegados en «Agregar más datos». Las pantallas que publican viven en `features/busqueda`, no en `features/familia`, para mantener la garantía de aislamiento; la ficha recibe `confirmarPerdido` desde el enrutador.
 
-### Etapa 8B · Flujo 8: reconocimiento facial (L · sujeta a D2) · Pendiente, opcional
+**Sin migración:** D5 se cubre con la categoría `desaparecido` (migración `20261108030000`) y `features/busqueda`.
+
+### Etapa 8B · Flujo 8: reconocimiento facial (L · sujeta a D2) · Fuera de alcance
 
 | Acción | Archivos |
 |---|---|

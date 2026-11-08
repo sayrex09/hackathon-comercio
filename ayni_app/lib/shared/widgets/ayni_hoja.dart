@@ -14,11 +14,12 @@ Future<T?> mostrarAyniHoja<T>(
   useSafeArea: true,
   builder: (hoja) => SafeArea(
     child: SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
+      // El teclado no debe tapar los campos de la hoja.
+      padding: EdgeInsets.fromLTRB(
         AyniEspacio.e16,
         AyniEspacio.e24,
         AyniEspacio.e16,
-        AyniEspacio.e24,
+        AyniEspacio.e24 + MediaQuery.viewInsetsOf(hoja).bottom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

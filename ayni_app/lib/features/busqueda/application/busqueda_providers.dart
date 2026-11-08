@@ -17,15 +17,6 @@ final busquedaServiceProvider = FutureProvider<BusquedaService>(
   ),
 );
 
-/// Aviso abierto (borrador/activa) de un integrante, o null.
-final avisoAbiertoProvider = StreamProvider.family<SolicitudBusqueda?, String>((
-  ref,
-  miembroId,
-) async* {
-  final repo = await ref.watch(familiaRepositorioProvider.future);
-  yield* repo.vigilarSolicitudAbierta(miembroId);
-});
-
 final accionesBusquedaProvider = Provider(AccionesBusqueda.new);
 
 class AccionesBusqueda {

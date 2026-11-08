@@ -173,6 +173,11 @@ class FamiliaRepository {
     _db.perfilesBusqueda,
   )..where((t) => t.miembroId.equals(miembroId))).getSingleOrNull();
 
+  Stream<PerfilBusqueda?> vigilarPerfilBusqueda(String miembroId) =>
+      (_db.select(
+        _db.perfilesBusqueda,
+      )..where((t) => t.miembroId.equals(miembroId))).watchSingleOrNull();
+
   Future<void> guardarPerfilBusqueda({
     required String miembroId,
     String? descripcionFisica,
@@ -202,6 +207,20 @@ class FamiliaRepository {
   Future<Map<String, Object>> fichaCompartible(String miembroId) async {
     final p = await perfilBusqueda(miembroId);
     return _ficha(miembroId, camposDe(p?.camposAutorizados ?? 'nombre'));
+  }
+
+  /// Todo lo que PODRÍA ir en un aviso, para mostrarlo antes de publicar.
+  /// Nunca incluye datos médicos ni el nombre de un menor de edad.
+  Future<Map<String, Object>> fichaPublicable(String miembroId) async {
+    final m = await miembro(miembroId);
+    final edad = m == null ? null : edadDe(m);
+    return _ficha(miembroId, {
+      ...CampoCompartible.values.where(
+        (c) =>
+            c != CampoCompartible.condicionesMedicas &&
+            !(c == CampoCompartible.nombre && edad != null && edad < 18),
+      ),
+    });
   }
 
   static Set<CampoCompartible> camposDe(String csv) => csv

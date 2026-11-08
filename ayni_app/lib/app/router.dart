@@ -9,6 +9,8 @@ import '../features/community/presentation/cola_screen.dart';
 import '../features/community/presentation/inicio_screen.dart';
 import '../features/community/presentation/favores_screen.dart';
 import '../features/community/presentation/publicacion_screen.dart';
+import '../features/busqueda/presentation/confirmar_perdido.dart';
+import '../features/busqueda/presentation/familiar_sos_screen.dart';
 import '../features/community/domain/catalogo.dart';
 import '../features/community/presentation/publicar/categoria_screen.dart';
 import '../features/community/presentation/publicar/plantilla_screen.dart';
@@ -25,7 +27,9 @@ import '../features/emergencia/presentation/sos/estado_screen.dart';
 import '../features/emergencia/presentation/sos/que_pasa_screen.dart';
 import '../features/emergencia/presentation/sos/sos_inicio_screen.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
-import '../features/familia/presentation/familia_screen.dart';
+import '../features/familia/presentation/familiar_ficha_screen.dart';
+import '../features/familia/presentation/familiar_form_screen.dart';
+import '../features/familia/presentation/mi_familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/declarar_screen.dart';
 import '../features/moderacion/presentation/emergencia_activa_screen.dart';
@@ -182,7 +186,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/moderacion/sin-permiso',
         builder: (_, _) => const SinPermisoScreen(),
       ),
-      GoRoute(path: '/familia', builder: (_, _) => const FamiliaScreen()),
+      GoRoute(path: '/familia', builder: (_, _) => const MiFamiliaScreen()),
+      GoRoute(
+        path: '/familia/nuevo',
+        builder: (_, _) => const FamiliarFormScreen(),
+      ),
+      GoRoute(
+        path: '/familia/contactos',
+        builder: (_, _) => const ContactosHogarScreen(),
+      ),
+      GoRoute(
+        path: '/familia/:id',
+        builder: (_, s) => FamiliarFichaScreen(
+          id: s.pathParameters['id']!,
+          alPerderse: confirmarPerdido,
+        ),
+      ),
+      GoRoute(
+        path: '/familia/:id/editar',
+        builder: (_, s) => FamiliarFormScreen(id: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/familia/:id/sos',
+        builder: (_, s) =>
+            FamiliarSosScreen(miembroId: s.pathParameters['id']!),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

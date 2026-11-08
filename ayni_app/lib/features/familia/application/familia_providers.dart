@@ -56,6 +56,23 @@ final miembroProvider = StreamProvider.family<Miembro?, String>((
   yield* repo.vigilarMiembro(id);
 });
 
+final perfilBusquedaProvider = StreamProvider.family<PerfilBusqueda?, String>((
+  ref,
+  miembroId,
+) async* {
+  final repo = await ref.watch(familiaRepositorioProvider.future);
+  yield* repo.vigilarPerfilBusqueda(miembroId);
+});
+
+/// Aviso abierto (borrador/activa) de un integrante, o null.
+final avisoAbiertoProvider = StreamProvider.family<SolicitudBusqueda?, String>((
+  ref,
+  miembroId,
+) async* {
+  final repo = await ref.watch(familiaRepositorioProvider.future);
+  yield* repo.vigilarSolicitudAbierta(miembroId);
+});
+
 /// Contactos de un integrante o, con `null`, de todo el hogar.
 final contactosProvider =
     StreamProvider.family<List<ContactoEmergencia>, String?>((

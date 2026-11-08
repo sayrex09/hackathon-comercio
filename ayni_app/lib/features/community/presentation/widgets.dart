@@ -6,6 +6,7 @@ import '../../../app/theme.dart';
 import '../../../core/location/geo.dart';
 import '../../../core/location/proveedor_gps.dart';
 import '../../../core/location/ubicacion_providers.dart';
+import '../../../shared/ui/componentes.dart';
 import '../application/comunidad_providers.dart';
 import '../data/comunidad_repository.dart';
 import '../domain/catalogo.dart';
@@ -134,6 +135,16 @@ class BarraUbicacion extends ConsumerWidget {
 
 String formatoRadio(int m) => m >= 1000 ? '${m ~/ 1000} km' : '$m m';
 
+/// Color de función de cada tipo de publicación. El rojo queda solo para
+/// los pedidos de ayuda (emergencia); los recursos ofrecidos van en el color
+/// de marca para no alarmar.
+TonoFuncion tonoDeTipo(String tipo) => switch (tipo) {
+  'servicio' || 'recomendacion' => AyniPaleta.servicios,
+  'favor_pide' || 'favor_ofrece' => AyniPaleta.favores,
+  'emergencia_reporte' => AyniPaleta.emergencia,
+  _ => AyniPaleta.marca,
+};
+
 class EtiquetaTipo extends StatelessWidget {
   const EtiquetaTipo(this.tipo, {super.key});
   final String tipo;
@@ -141,22 +152,29 @@ class EtiquetaTipo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = infoTipo(tipo);
+    final tono = tonoDeTipo(tipo);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
-        color: t.color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(6),
+        color: tono.suave,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         '${t.emoji} ${t.corto}',
-        style: TextStyle(color: t.color, fontSize: 16),
+        style: TextStyle(
+          color: tono.texto,
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 }
 
-/// Tarjeta de lista. La ubicación aproximada se rotula siempre (el servidor
-/// no nos ha autorizado a la exacta).
+/// ServiceCard / FavorCard: ícono de la categoría, título, quién lo
+/// publica, distancia y avales reales. La ubicación aproximada se rotula
+/// siempre (el servidor no nos ha autorizado a la exacta). Al tocarla se
+/// abre el detalle, donde están el contacto protegido y las acciones.
 class TarjetaPublicacion extends StatelessWidget {
   const TarjetaPublicacion(this.v, {super.key});
   final PublicacionVista v;
@@ -164,60 +182,122 @@ class TarjetaPublicacion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = v.p;
+    final tono = tonoDeTipo(p.tipo);
     final urgente = p.tipo == 'emergencia_reporte' && (p.urgencia ?? 1) >= 3;
+    final suave = Theme.of(context).textTheme.bodySmall;
+    final emoji = p.categoria != 'otro'
+        ? emojiCategoria(p.categoria)
+        : infoTipo(p.tipo).emoji;
     return Card(
       key: Key('tarjeta-${p.clientId}'),
-      shape: urgente
-          ? RoundedRectangleBorder(
-              side: const BorderSide(color: AyniColors.rojo, width: 1.5),
-              borderRadius: BorderRadius.circular(12),
-            )
-          : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AyniMedidas.radioTarjeta),
+        side: urgente
+            ? const BorderSide(color: AyniColors.rojo, width: 2)
+            : const BorderSide(color: AyniPaleta.borde),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: () => context.push('/p/${p.pendiente ? p.clientId : p.id}'),
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
+          padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  EtiquetaTipo(p.tipo),
-                  const SizedBox(width: 6),
-                  if (p.categoria != 'otro')
-                    Text(
-                      '${emojiCategoria(p.categoria)} '
-                      '${etiquetaCategoria(p.categoria)}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  const Spacer(),
-                  if (p.pendiente)
-                    const Icon(Icons.schedule, size: 16, color: Colors.orange),
-                  if (p.estado == 'en_atencion')
-                    const Text('En atención', style: TextStyle(fontSize: 16)),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(p.titulo, style: Theme.of(context).textTheme.titleMedium),
-              if (p.descripcion != null)
-                Text(
-                  p.descripcion!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              ExcludeSemantics(
+                child: Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tono.suave,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(emoji, style: const TextStyle(fontSize: 26)),
                 ),
-              const SizedBox(height: 6),
-              Text(
-                [
-                  p.esMia ? 'Tú' : p.autorNombre,
-                  if (p.autorVerificado) 'verificado',
-                  v.ubicacionAproximada
-                      ? '${formatoDistancia(v.distanciaM)} (aprox.)'
-                      : formatoDistancia(v.distanciaM),
-                  if (p.avales > 0) '${p.avales} avales',
-                  if (p.precioRef != null) p.precioRef!,
-                ].join(' · '),
-                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.titulo,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    if (p.descripcion != null)
+                      Text(
+                        p.descripcion!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: suave,
+                      ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        EtiquetaTipo(p.tipo),
+                        if (p.categoria != 'otro')
+                          Text(etiquetaCategoria(p.categoria), style: suave),
+                        _Dato(
+                          Icons.place_outlined,
+                          v.ubicacionAproximada
+                              ? '${formatoDistancia(v.distanciaM)} (aprox.)'
+                              : formatoDistancia(v.distanciaM),
+                        ),
+                        if (p.avales > 0)
+                          _Dato(
+                            Icons.thumb_up_alt_outlined,
+                            '${p.avales} avales',
+                          ),
+                        if (p.precioRef != null)
+                          Text(p.precioRef!, style: suave),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        p.esMia ? 'Tú' : p.autorNombre,
+                        if (p.autorVerificado) 'verificado',
+                      ].join(' · '),
+                      style: suave,
+                    ),
+                    if (p.pendiente || p.estado == 'en_atencion')
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            if (p.pendiente) ...[
+                              const Icon(
+                                Icons.schedule,
+                                size: 18,
+                                color: AyniPaleta.pendiente,
+                              ),
+                              const SizedBox(width: 4),
+                              const Text(
+                                'Pendiente de envío',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AyniPaleta.pendiente,
+                                ),
+                              ),
+                            ],
+                            if (p.estado == 'en_atencion')
+                              const Text(
+                                'En atención',
+                                style: TextStyle(fontSize: 16),
+                              ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(top: 14),
+                child: Icon(Icons.chevron_right, color: AyniPaleta.textoSuave),
               ),
             ],
           ),
@@ -227,6 +307,22 @@ class TarjetaPublicacion extends StatelessWidget {
   }
 }
 
+class _Dato extends StatelessWidget {
+  const _Dato(this.icono, this.texto);
+  final IconData icono;
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icono, size: 18, color: AyniPaleta.textoSuave),
+      const SizedBox(width: 2),
+      Text(texto, style: Theme.of(context).textTheme.bodySmall),
+    ],
+  );
+}
+
 /// Lista vacía con explicación (sin red / sin resultados).
 class Vacio extends StatelessWidget {
   const Vacio(this.texto, {super.key, this.icono = Icons.inbox_outlined});
@@ -234,16 +330,7 @@ class Vacio extends StatelessWidget {
   final IconData icono;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-    child: Column(
-      children: [
-        Icon(icono, size: 40, color: Colors.grey),
-        const SizedBox(height: 8),
-        Text(texto, textAlign: TextAlign.center),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => EstadoVacio(texto, icono: icono);
 }
 
 /// Bloque de publicaciones por grupo (usado en Inicio y SOS).

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
 
+import '../../../app/theme.dart';
 import '../../../core/sync/api_remota.dart';
+import '../../../shared/ui/componentes.dart';
 import '../../community/application/comunidad_providers.dart';
 import '../application/auth_providers.dart';
 import '../domain/perfil.dart';
@@ -14,15 +16,30 @@ class PerfilScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(miPerfilProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
-      body: switch (perfil) {
-        AsyncValue(:final value?) => _Contenido(perfil: value),
-        AsyncValue(hasError: true) => const Center(
-          child: Text('No se pudo cargar tu perfil. Revisa la conexión.'),
-        ),
-        AsyncData() => const Center(child: Text('Perfil no encontrado')),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
+      body: Column(
+        children: [
+          const EncabezadoSeccion(
+            titulo: 'Mi perfil',
+            icono: Icons.account_circle_outlined,
+            tono: AyniPaleta.marca,
+            mostrarVolver: false,
+          ),
+          Expanded(
+            child: switch (perfil) {
+              AsyncValue(:final value?) => _Contenido(perfil: value),
+              AsyncValue(hasError: true) => const EstadoVacio(
+                'No se pudo cargar tu perfil. Revisa la conexión.',
+                icono: Icons.cloud_off_outlined,
+              ),
+              AsyncData() => const EstadoVacio(
+                'Perfil no encontrado',
+                icono: Icons.person_off_outlined,
+              ),
+              _ => const EsqueletoCarga(),
+            },
+          ),
+        ],
+      ),
     );
   }
 }

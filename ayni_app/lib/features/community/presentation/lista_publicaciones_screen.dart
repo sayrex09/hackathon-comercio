@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme.dart';
+import '../../../shared/ui/componentes.dart';
 import '../application/comunidad_providers.dart';
 import '../data/comunidad_repository.dart';
 import '../domain/catalogo.dart';
 import 'widgets.dart';
 
-/// Servicios (servicio + recomendación) o Cadena de favores (pide + ofrece):
-/// búsqueda, filtro por categoría y publicar. Todo sobre la caché local.
+/// Pantallas 2 y 3 — Servicios (servicio + recomendación) y Favores
+/// (pide + ofrece): buscador, categorías en chips grandes y lo cercano,
+/// ordenado por distancia. Todo sobre la caché local cifrada: funciona sin
+/// conexión. Abrir = 2 toques desde Inicio; contactar, en el detalle (3).
 class ListaPublicacionesScreen extends ConsumerStatefulWidget {
   const ListaPublicacionesScreen({
     required this.grupo,
@@ -27,6 +31,9 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
   final _buscar = TextEditingController();
   String _texto = '';
   String? _categoria;
+
+  bool get _favores => widget.grupo == 'favores';
+  TonoFuncion get _tono => _favores ? AyniPaleta.favores : AyniPaleta.servicios;
 
   @override
   void dispose() {
@@ -49,103 +56,189 @@ class _ListaState extends ConsumerState<ListaPublicacionesScreen> {
         .toList();
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: Key('publicar-${widget.grupo}'),
-        onPressed: () => context.push('/publicar?tipo=${tiposGrupo.first}'),
-        icon: const Icon(Icons.add),
-        label: Text(widget.grupo == 'favores' ? 'Pedir u ofrecer' : 'Publicar'),
-      ),
       body: CustomScrollView(
         slivers: [
+          SliverToBoxAdapter(
+            child: EncabezadoSeccion(
+              titulo: widget.titulo,
+              icono: _favores ? Icons.volunteer_activism : Icons.storefront,
+              tono: _tono,
+              acciones: [
+                AccionEncabezado(
+                  key: const Key('ir-mapa'),
+                  icono: Icons.map_outlined,
+                  tooltip: 'Ver en el mapa',
+                  onPressed: () => context.go('/mapa'),
+                ),
+              ],
+              debajo: _Buscador(
+                controller: _buscar,
+                pista: _favores
+                    ? 'Buscar favor (ej. escalera)'
+                    : 'Buscar servicio (ej. gasfitero)',
+                onChanged: (s) => setState(() => _texto = s),
+                onLimpiar: () => setState(() {
+                  _buscar.clear();
+                  _texto = '';
+                }),
+              ),
+            ),
+          ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             sliver: SliverList.list(
               children: [
-                Text(
-                  widget.titulo,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                const BarraUbicacion(),
-                TextField(
-                  key: const Key('buscar'),
-                  controller: _buscar,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    hintText: 'Buscar (sin conexión también)',
-                    border: const OutlineInputBorder(),
-                    isDense: true,
-                    suffixIcon: _texto.isEmpty
-                        ? null
-                        : IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () => setState(() {
-                              _buscar.clear();
-                              _texto = '';
-                            }),
-                          ),
+                if (_favores)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TarjetaOpcion(
+                          key: const Key('publicar-favores'),
+                          titulo: 'Pedir un favor',
+                          icono: Icons.add_circle_outline,
+                          tono: AyniPaleta.favores,
+                          onTap: () => context.push('/nueva?tipo=favor_pide'),
+                        ),
+                      ),
+                      const SizedBox(width: AyniMedidas.separacion),
+                      Expanded(
+                        child: TarjetaOpcion(
+                          key: const Key('ofrecer-favor'),
+                          titulo: 'Ofrecer un favor',
+                          icono: Icons.volunteer_activism_outlined,
+                          tono: AyniPaleta.favores,
+                          onTap: () => context.push('/nueva?tipo=favor_ofrece'),
+                        ),
+                      ),
+                    ],
+                  )
+                else
+                  OutlinedButton.icon(
+                    key: const Key('publicar-servicios'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _tono.texto,
+                      side: BorderSide(color: _tono.texto),
+                    ),
+                    onPressed: () => context.push('/nueva?tipo=servicio'),
+                    icon: const Icon(Icons.add_business_outlined),
+                    label: const Text('Ofrecer mi servicio'),
                   ),
-                  onChanged: (s) => setState(() => _texto = s),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 SizedBox(
                   height: 56,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: ChoiceChip(
-                          label: const Text('Todas'),
-                          selected: _categoria == null,
-                          onSelected: (_) => setState(() => _categoria = null),
+                        padding: const EdgeInsets.only(right: 8, top: 4),
+                        child: ChipCategoria(
+                          key: const Key('cat-todas'),
+                          etiqueta: 'Todas',
+                          tono: _tono,
+                          seleccionado: _categoria == null,
+                          onTap: () => setState(() => _categoria = null),
                         ),
                       ),
                       for (final c in cats)
                         Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
+                          padding: const EdgeInsets.only(right: 8, top: 4),
+                          child: ChipCategoria(
                             key: Key('cat-$c'),
-                            label: Text(
-                              '${emojiCategoria(c)} ${etiquetaCategoria(c)}',
+                            etiqueta: etiquetaCategoria(c),
+                            emoji: emojiCategoria(c),
+                            tono: _tono,
+                            seleccionado: _categoria == c,
+                            onTap: () => setState(
+                              () => _categoria = _categoria == c ? null : c,
                             ),
-                            selected: _categoria == c,
-                            onSelected: (s) =>
-                                setState(() => _categoria = s ? c : null),
                           ),
                         ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 4),
+                TituloSeccion(
+                  _favores
+                      ? 'Favores en la comunidad'
+                      : 'Servicios cerca de ti',
+                ),
               ],
             ),
           ),
           switch (lista) {
             AsyncData(:final value) when value.isEmpty => SliverToBoxAdapter(
-              child: Vacio(
+              child: EstadoVacio(
                 _texto.isNotEmpty || _categoria != null
                     ? 'Sin resultados con esos filtros.'
                     : 'Aún no hay publicaciones descargadas en tu radio. '
                           'Se actualizan al tener conexión.',
+                icono: _texto.isNotEmpty || _categoria != null
+                    ? Icons.search_off
+                    : Icons.inbox_outlined,
               ),
             ),
             AsyncData(:final value) => SliverPadding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 88),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               sliver: SliverList.builder(
                 itemCount: value.length,
                 itemBuilder: (_, i) => TarjetaPublicacion(value[i]),
               ),
             ),
             AsyncError(:final error) => SliverToBoxAdapter(
-              child: Vacio('No se pudo leer la caché local: $error'),
+              child: EstadoVacio(
+                'No se pudo leer la caché local: $error',
+                icono: Icons.error_outline,
+              ),
             ),
-            _ => const SliverToBoxAdapter(
-              child: Center(child: CircularProgressIndicator()),
+            _ => const SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverToBoxAdapter(child: EsqueletoCarga()),
             ),
           },
         ],
       ),
     );
   }
+}
+
+/// Buscador blanco dentro del encabezado de color.
+class _Buscador extends StatelessWidget {
+  const _Buscador({
+    required this.controller,
+    required this.pista,
+    required this.onChanged,
+    required this.onLimpiar,
+  });
+
+  final TextEditingController controller;
+  final String pista;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onLimpiar;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    key: const Key('buscar'),
+    controller: controller,
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(
+      prefixIcon: const Icon(Icons.search),
+      hintText: pista,
+      helperText: null,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AyniMedidas.radioControl),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AyniMedidas.radioControl),
+        borderSide: BorderSide.none,
+      ),
+      suffixIcon: controller.text.isEmpty
+          ? null
+          : IconButton(
+              tooltip: 'Borrar búsqueda',
+              icon: const Icon(Icons.clear),
+              onPressed: onLimpiar,
+            ),
+    ),
+    onChanged: onChanged,
+  );
 }

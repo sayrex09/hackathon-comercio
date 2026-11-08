@@ -20,6 +20,8 @@ void main() {
     testApp('dice que Ayni no los reemplaza y cada botón marca su número '
         'sin llamar solo', (tester, app) async {
       await irA(tester, 'SOS');
+      // Va bajo «¿Qué pasa?» (los tipos ya incluyen Bomberos y Policía).
+      await ver(tester, find.byKey(const Key('aviso-oficial')));
       expect(find.byKey(const Key('aviso-oficial')), findsOneWidget);
       expect(find.textContaining('no reemplaza'), findsOneWidget);
       for (final n in ['105', '116', '106', '115']) {

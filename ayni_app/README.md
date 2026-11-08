@@ -39,7 +39,11 @@ en `.gitignore`, salvo `env/example.json`.
 ```bash
 # env/local.json    -> {"SUPABASE_URL":"http://127.0.0.1:54321","SUPABASE_ANON_KEY":"..."}
 # env/emulador.json -> igual, con http://10.0.2.2:54321
+# env/network.json  -> igual, con la IP LAN del PC (actualmente 10.131.48.37)
 flutter run --dart-define-from-file=env/emulador.json
+
+# Teléfono físico en la misma red Wi-Fi que el PC:
+flutter run --dart-define-from-file=env/network.json
 
 # Integración real contra Supabase LOCAL (se salta si la URL no es local)
 flutter test --tags supabase-local --dart-define-from-file=env/local.json

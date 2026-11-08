@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/ayni_database.dart';
 import '../../../core/db/db_providers.dart';
+import '../../../core/errores/texto_error.dart';
 import '../../../core/location/ubicacion_providers.dart';
 import '../../../core/modos/modo_app.dart';
 import '../../../core/supabase/supabase_providers.dart';
@@ -301,7 +302,7 @@ class AccionesComunidad {
       throw AccionError(
         e.clase == ClaseError.red
             ? 'Sin conexión: se muestra la última copia guardada.'
-            : e.mensaje,
+            : textoDeError(e),
       );
     }
   }

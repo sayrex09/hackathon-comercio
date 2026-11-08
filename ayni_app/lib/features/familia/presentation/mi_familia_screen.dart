@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/tokens.dart';
+import '../../../core/errores/texto_error.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../application/familia_providers.dart';
 import '../data/familia_database.dart';
@@ -29,7 +30,10 @@ class MiFamiliaScreen extends ConsumerWidget {
     try {
       await borrarTodaLaFamilia(ref);
     } on Object catch (e) {
-      if (context.mounted) avisarFamilia(context, 'No se pudo borrar: $e');
+      if (context.mounted) {
+        final motivo = textoDeError(e, generico: 'Vuelve a intentarlo.');
+        avisarFamilia(context, 'No se pudo borrar. $motivo');
+      }
     }
   }
 
@@ -48,7 +52,8 @@ class MiFamiliaScreen extends ConsumerWidget {
         ...switch (abierta) {
           AsyncError(:final error) => [
             AyniAviso(
-              'No se pudo abrir la base cifrada: $error',
+              'No se pudieron abrir los datos de tu familia. '
+              '${textoDeError(error, generico: 'Cierra Ayni y vuelve a abrirla.')}',
               tono: TonoAviso.emergencia,
             ),
           ],

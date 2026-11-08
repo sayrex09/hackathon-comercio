@@ -215,7 +215,8 @@ void main() {
       expect(op.fallida, isTrue);
       expect(op.tipo, 'sos');
       expect(op.descripcion, 'SOS: Herido');
-      expect(op.ultimoError, 'rechazado');
+      // 23514 es un texto técnico de Postgres: no se muestra tal cual.
+      expect(op.ultimoError, 'El servidor no aceptó este envío.');
       expect(() => repo.descartar(op), throwsStateError);
 
       await repo.reintentar(op);

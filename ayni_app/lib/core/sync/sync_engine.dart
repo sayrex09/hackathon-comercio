@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 
 import '../db/ayni_database.dart';
+import '../errores/texto_error.dart';
 import 'api_remota.dart';
 import 'modo.dart';
 
@@ -426,7 +427,13 @@ class SyncEngine {
     Future<void> Function()? alFallar,
   }) async {
     final clase = _clasificar(e);
-    final mensaje = e is ErrorRemoto ? e.mensaje : e.toString();
+    // Se muestra en «Pendientes»: nunca el toString() técnico en inglés.
+    final mensaje = textoDeError(
+      e,
+      generico: clase == ClaseError.permanente
+          ? 'El servidor no aceptó este envío.'
+          : 'No se pudo enviar todavía; se volverá a intentar.',
+    );
     final ahora = _reloj();
     switch (clase) {
       case ClaseError.yaAplicada:

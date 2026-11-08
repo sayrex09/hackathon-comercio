@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
 import '../../../app/tokens.dart';
+import '../../../core/errores/texto_error.dart';
 import '../../../core/location/geo.dart';
 import '../../../core/location/proveedor_gps.dart';
 import '../../../core/location/ubicacion_providers.dart';
@@ -28,8 +29,10 @@ Future<bool> ejecutar(
     return true;
   } on AccionError catch (e) {
     if (context.mounted) avisar(context, e.mensaje);
-  } on ArgumentError catch (e) {
-    if (context.mounted) avisar(context, '${e.message}');
+  } on Object catch (e) {
+    // Cualquier otro fallo (red, servidor, bug): aviso entendible en vez de
+    // nada o de un texto técnico.
+    if (context.mounted) avisar(context, textoDeError(e));
   }
   return false;
 }

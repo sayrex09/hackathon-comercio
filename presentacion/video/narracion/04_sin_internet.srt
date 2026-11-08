@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:02,279
+Ahora, sin internet.
+
+2
+00:00:02,229 --> 00:00:07,727
+Rosa pide un taladro prestado con el asistente de Publicar: tres pasos y frases ya escritas.
+
+3
+00:00:07,727 --> 00:00:11,926
+Sin señal, la app lo guarda en una cola cifrada dentro del teléfono.
+
+4
+00:00:11,926 --> 00:00:14,772
+Cuando vuelve la conexión, se envía solo.
+

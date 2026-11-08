@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:02,214
+Así se ve un día normal.
+
+2
+00:00:02,164 --> 00:00:07,359
+Rosa, una vecina de Miraflores, busca un electricista entre los servicios del barrio.
+
+3
+00:00:07,359 --> 00:00:10,389
+En Favores ve lo que piden y ofrecen sus vecinos.
+
+4
+00:00:10,389 --> 00:00:13,279
+Y en el mapa encuentra todo lo que tiene cerca.
+

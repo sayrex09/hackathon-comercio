@@ -1,0 +1,167 @@
+1
+00:00:00,600 --> 00:00:04,546
+Después de un sismo o un huaico, el barrio puede quedarse sin luz,
+
+2
+00:00:04,546 --> 00:00:06,220
+sin teléfono y sin internet.
+
+3
+00:00:06,170 --> 00:00:08,941
+Así pasó en Pisco, en 2007.
+
+4
+00:00:08,941 --> 00:00:09,730
+En esas horas,
+
+5
+00:00:09,730 --> 00:00:13,335
+lo más difícil es saber a quién pedir ayuda y quién la necesita.
+
+6
+00:00:14,900 --> 00:00:17,609
+Ayni es una app vecinal para Android.
+
+7
+00:00:17,559 --> 00:00:21,589
+Sirve para encontrar servicios del barrio, pedir y ofrecer favores y,
+
+8
+00:00:21,589 --> 00:00:24,042
+en una emergencia, pedir ayuda con un SOS.
+
+9
+00:00:24,042 --> 00:00:27,516
+Está pensada para seguir funcionando cuando falla la señal.
+
+10
+00:00:27,516 --> 00:00:30,211
+Hoy es un prototipo probado en emulador.
+
+11
+00:00:31,780 --> 00:00:33,894
+Así se ve un día normal.
+
+12
+00:00:33,844 --> 00:00:35,761
+Rosa, una vecina de Miraflores,
+
+13
+00:00:35,761 --> 00:00:39,039
+busca un electricista entre los servicios del barrio.
+
+14
+00:00:39,039 --> 00:00:42,069
+En Favores ve lo que piden y ofrecen sus vecinos.
+
+15
+00:00:42,069 --> 00:00:44,959
+Y en el mapa encuentra todo lo que tiene cerca.
+
+16
+00:00:48,047 --> 00:00:50,226
+Ahora, sin internet.
+
+17
+00:00:50,176 --> 00:00:53,740
+Rosa pide un taladro prestado con el asistente de Publicar:
+
+18
+00:00:53,740 --> 00:00:55,674
+tres pasos y frases ya escritas.
+
+19
+00:00:55,674 --> 00:00:59,873
+Sin señal, la app lo guarda en una cola cifrada dentro del teléfono.
+
+20
+00:00:59,873 --> 00:01:02,719
+Cuando vuelve la conexión, se envía solo.
+
+21
+00:01:04,280 --> 00:01:05,983
+Llega un sismo.
+
+22
+00:01:05,933 --> 00:01:10,586
+Una moderadora del barrio declara la emergencia y la app cambia a modo emergencia.
+
+23
+00:01:10,586 --> 00:01:11,570
+Para pedir ayuda,
+
+24
+00:01:11,570 --> 00:01:15,565
+Rosa mantiene presionado el botón SOS tres segundos y elige qué pasa.
+
+25
+00:01:15,565 --> 00:01:18,444
+Todavía tiene cinco segundos para cancelar.
+
+26
+00:01:18,444 --> 00:01:21,030
+Después ve el estado de su pedido.
+
+27
+00:01:22,613 --> 00:01:26,682
+En el tablero de ayuda, los vecinos ven los pedidos y pueden avisar:
+
+28
+00:01:26,682 --> 00:01:27,519
+voy en camino.
+
+29
+00:01:27,469 --> 00:01:31,625
+Si la conexión falla, el aviso queda guardado y se envía después.
+
+30
+00:01:31,625 --> 00:01:33,996
+También pueden ofrecer recursos, como agua,
+
+31
+00:01:33,996 --> 00:01:38,021
+y consultar un directorio de números oficiales que funciona sin internet.
+
+32
+00:01:39,589 --> 00:01:43,065
+En Mi familia, Rosa guarda los datos de sus familiares,
+
+33
+00:01:43,065 --> 00:01:44,961
+cifrados y solo en su celular.
+
+34
+00:01:44,911 --> 00:01:46,127
+Si alguien se pierde,
+
+35
+00:01:46,127 --> 00:01:49,425
+el botón Se perdió crea un aviso de persona desaparecida,
+
+36
+00:01:49,425 --> 00:01:51,740
+y ella decide qué datos ven los vecinos.
+
+37
+00:01:53,301 --> 00:01:56,010
+Cada pantalla tiene un botón para escucharla.
+
+38
+00:01:55,960 --> 00:02:00,165
+La app usa letra grande y tiene etiquetas para lectores de pantalla como TalkBack,
+
+39
+00:02:00,165 --> 00:02:02,421
+pero aún falta probarla con usuarios reales.
+
+40
+00:02:02,421 --> 00:02:06,166
+La red directa entre celulares cercanos todavía está en prueba.
+
+41
+00:02:06,166 --> 00:02:09,434
+Nuestro siguiente paso es un piloto con un barrio real.
+
+42
+00:02:09,434 --> 00:02:13,395
+Ayni: de vecinos conectados a comunidades preparadas.

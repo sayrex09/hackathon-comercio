@@ -1,0 +1,8 @@
+1
+00:00:00,100 --> 00:00:05,472
+En Mi familia, Rosa guarda los datos de sus familiares, cifrados y solo en su celular.
+
+2
+00:00:05,422 --> 00:00:12,251
+Si alguien se pierde, el botón Se perdió crea un aviso de persona desaparecida, y ella decide qué datos ven los vecinos.
+

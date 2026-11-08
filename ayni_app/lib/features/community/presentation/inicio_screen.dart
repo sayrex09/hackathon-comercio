@@ -648,6 +648,7 @@ class _Resumen extends StatelessWidget {
         key: Key(clave),
         button: alTocar != null,
         label: '$arriba $abajo',
+        onTap: alTocar, // sin esto el lector no puede activarlo
         excludeSemantics: true,
         child: InkWell(
           borderRadius: BorderRadius.circular(AyniRadio.r16),

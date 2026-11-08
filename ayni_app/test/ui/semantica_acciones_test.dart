@@ -1,7 +1,9 @@
 import 'package:ayni_app/app/theme.dart';
 import 'package:ayni_app/shared/ui/componentes.dart';
+import 'package:ayni_app/shared/widgets/ayni_encabezado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Con TalkBack, el doble toque envía la acción semántica «tap» al nodo.
@@ -105,6 +107,39 @@ void main() {
         .getSemantics(find.bySemanticsLabel(RegExp('Aún no disponible')))
         .getSemanticsData();
     expect(datos.hasAction(SemanticsAction.tap), isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('Encabezado v4: Volver y Escuchar se activan con el lector', (
+    tester,
+  ) async {
+    var vueltas = 0;
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: AyniEncabezado.interior(
+              lectura: 'Ficha',
+              alVolver: () => vueltas++,
+            ),
+          ),
+        ),
+      ),
+    );
+    for (final etiqueta in ['Volver', 'Escuchar esta pantalla']) {
+      final datos = tester
+          .getSemantics(find.bySemanticsLabel(etiqueta))
+          .getSemanticsData();
+      expect(
+        datos.hasAction(SemanticsAction.tap),
+        isTrue,
+        reason: '«$etiqueta» debe exponer la acción tap al lector',
+      );
+    }
+    tester.semantics.tap(find.semantics.byLabel('Volver'));
+    await tester.pump();
+    expect(vueltas, 1);
     handle.dispose();
   });
 }

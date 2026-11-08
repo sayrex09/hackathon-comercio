@@ -104,6 +104,9 @@ class _Volver extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: 'Volver',
+    // excludeSemantics descarta la acción del InkWell hijo: sin este onTap,
+    // TalkBack anuncia «botón» pero el doble toque no hace nada.
+    onTap: alTocar,
     excludeSemantics: true,
     child: InkWell(
       key: const Key('encabezado-volver'),
@@ -140,6 +143,7 @@ class _Escuchar extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: 'Escuchar esta pantalla',
+    onTap: alTocar, // ver _Volver
     excludeSemantics: true,
     child: Material(
       color: AyniColor.superficie,

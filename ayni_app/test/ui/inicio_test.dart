@@ -3,6 +3,7 @@ import 'package:ayni_app/core/sync/modo.dart';
 import 'package:ayni_app/features/community/presentation/inicio_screen.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsAction;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/app_prueba.dart';
@@ -96,6 +97,19 @@ void main() {
     _hay(['ir-familia', 'resumen-estado', 'resumen-cola', 'resumen-sesion']);
     expect(find.text('Vecino'), findsOneWidget);
     _noHay(['ir-moderacion', 'acceso-sos', 'banda-nearby']);
+  });
+
+  testApp('TalkBack puede abrir los pendientes desde el resumen', (
+    tester,
+    app,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pantallaAlta(tester);
+    final datos = tester
+        .getSemantics(_clave('resumen-cola'))
+        .getSemanticsData();
+    expect(datos.hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
   });
 
   testApp('moderadora: además, el panel de moderación', (tester, app) async {

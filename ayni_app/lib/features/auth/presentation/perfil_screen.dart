@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/sync/api_remota.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../../community/application/comunidad_providers.dart';
+import '../../community/presentation/estado_sync_card.dart';
 import '../application/auth_providers.dart';
 import '../domain/perfil.dart';
 
@@ -17,8 +18,16 @@ class PerfilScreen extends ConsumerWidget {
     return Scaffold(
       body: switch (perfil) {
         AsyncValue(:final value?) => _Contenido(perfil: value),
-        AsyncValue(hasError: true) => const Center(
-          child: Text('No se pudo cargar tu perfil. Revisa la conexión.'),
+        // Sin red el perfil puede fallar, y es cuando más importa el estado
+        // de envío.
+        AsyncValue(hasError: true) => ListView(
+          padding: const EdgeInsets.all(16),
+          children: const [
+            Text('No se pudo cargar tu perfil. Revisa la conexión.'),
+            SizedBox(height: 16),
+            EstadoSyncCard(),
+            MisPublicacionesLocales(),
+          ],
         ),
         AsyncData() => const Center(child: Text('Perfil no encontrado')),
         _ => const Center(child: CircularProgressIndicator()),
@@ -83,6 +92,10 @@ class _Contenido extends ConsumerWidget {
             onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
             child: const Text('Cerrar sesión'),
           ),
+        // Provisional: la etapa de Perfil les dará su sitio definitivo.
+        const Divider(),
+        const EstadoSyncCard(),
+        const MisPublicacionesLocales(),
       ],
     );
   }

@@ -11,15 +11,17 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  testApp('sin red: modo local en gris, sin banner de emergencia, '
+  testApp('sin red: banda gris, sin estado de emergencia, '
       'la publicación queda pendiente y se envía al volver la red', (
     tester,
     app,
   ) async {
+    expect(find.text('Sin internet · Red apagada'), findsOneWidget);
+    expect(find.textContaining('Emergencia'), findsNothing);
+
+    await irA(tester, 'Perfil');
     await ver(tester, find.text('Sin conexión · modo local'));
     expect(find.text('Sin conexión · modo local'), findsOneWidget);
-    expect(find.byKey(const Key('banner-emergencia')), findsNothing);
-    expect(find.byKey(const Key('banda-offline')), findsOneWidget);
 
     await tocar(tester, find.byKey(const Key('nueva-publicacion')));
     await tester.enterText(
@@ -39,7 +41,7 @@ void main() {
     app.cambiarRed(true);
     await tester.pumpAndSettle();
     expect(find.text('En línea'), findsOneWidget);
-    expect(find.byKey(const Key('banda-offline')), findsNothing);
+    expect(find.text('Sin internet · Red apagada'), findsNothing);
     expect(find.textContaining('0 pendientes de enviar'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('servicio · enviada'),
@@ -50,8 +52,8 @@ void main() {
     expect(app.srv.filas, hasLength(1), reason: 'sin duplicar');
   }, hayRed: false);
 
-  testApp('emergencia declarada por el servidor: banner rojo y acceso rápido '
-      'a SOS, sin teñir el tema; sin red conserva la última confirmación', (
+  testApp('emergencia declarada por el servidor: estado rojo y acceso a SOS, '
+      'sin teñir el tema; sin red pasa a «sin confirmar», nunca a rojo', (
     tester,
     app,
   ) async {
@@ -63,32 +65,29 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
-    expect(
-      find.text('Emergencia declarada: Huaico en Chosica'),
-      findsOneWidget,
-    );
-    expect(find.text('Confirmada por la red Ayni'), findsOneWidget);
-    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
+    await arriba(tester);
+    final activa = find.text('Emergencia activa: Huaico en Chosica');
+    expect(activa, findsOneWidget);
+    expect(tester.widget<Text>(activa).style?.color, AyniColor.emergencia);
+    expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
 
     app.cambiarRed(false);
     await tester.pumpAndSettle();
-    expect(find.text('Sin conexión · modo local'), findsOneWidget);
+    final sinConfirmar = find.text('Emergencia sin confirmar');
+    expect(sinConfirmar, findsOneWidget);
     expect(
-      find.textContaining('Sin conexión: última confirmación'),
-      findsOneWidget,
+      tester.widget<Text>(sinConfirmar).style?.color,
+      AyniColor.avisoTexto,
     );
-    // Perder la red NO quita el rojo: se conserva lo último confirmado.
-    expect(find.byKey(const Key('banda-emergencia')), findsOneWidget);
-    await arriba(tester);
+    expect(activa, findsNothing);
+    expect(find.textContaining('Sin internet no sabemos'), findsOneWidget);
     expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
   });
 
   testApp('arranca con sesión anónima y tema verde', (tester, app) async {
-    expect(find.text('Sesión anónima'), findsOneWidget);
-    expect(find.text('Hola, Vecino · rol: vecino'), findsOneWidget);
+    expect(find.text('Hola, Vecino'), findsOneWidget);
     expect(app.auth.anonimasCreadas, 1);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(Theme.of(ctx).colorScheme.primary, AyniColor.primario);
@@ -115,7 +114,7 @@ void main() {
       expect(find.byKey(Key(clave)), findsOneWidget, reason: pestana);
     }
     await irA(tester, 'Inicio');
-    expect(find.byKey(const Key('estado-sesion')), findsOneWidget);
+    expect(find.byKey(const Key('ir-sos')), findsOneWidget);
   });
 
   testApp('verificar con correo conserva el id y marca verificado', (
@@ -139,6 +138,7 @@ void main() {
     await tocar(tester, find.byKey(const Key('verificar-enviar')));
 
     expect(app.auth.sesionActual!.usuarioId, idAnonimo);
+    await arriba(tester);
     expect(find.text('Vecino · verificado'), findsOneWidget);
   });
 
@@ -170,6 +170,7 @@ void main() {
     await tocar(tester, find.text('Cerrar sesión'));
     expect(app.auth.sesionActual!.anonima, isTrue);
     expect(app.auth.sesionActual!.usuarioId, isNot(idAnonimo));
+    await arriba(tester);
     expect(find.text('Vecino · sin verificar'), findsOneWidget);
   });
 }

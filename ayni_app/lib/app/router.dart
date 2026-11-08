@@ -11,6 +11,7 @@ import '../features/community/presentation/publicacion_screen.dart';
 import '../features/community/presentation/publicar_screen.dart';
 import '../features/community/presentation/publicar_tipo_screen.dart';
 import '../features/emergencia/presentation/cerca_screen.dart';
+import '../features/emergencia/presentation/control_nearby.dart';
 import '../features/emergencia/presentation/sos_screen.dart';
 import '../features/familia/presentation/familia_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
@@ -21,7 +22,6 @@ import '../features/onboarding/presentation/consentimiento_screen.dart';
 import '../features/onboarding/presentation/permiso_ubicacion_screen.dart';
 import '../features/onboarding/presentation/tutorial_screen.dart';
 import '../shared/widgets/ayni_ui.dart';
-import 'bandas_estado.dart';
 import 'shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -88,7 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/servicios',
         builder: (_, _) => const AyniPantalla(
           lectura: 'Servicios de tus vecinos.',
-          banda: AyniBandasEstado(),
+          banda: BandaNearby(),
           cuerpo: ListaPublicacionesScreen(
             grupo: 'servicios',
             titulo: 'Servicios',
@@ -99,7 +99,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/favores',
         builder: (_, _) => const AyniPantalla(
           lectura: 'Cadena de favores entre vecinos.',
-          banda: AyniBandasEstado(),
+          banda: BandaNearby(),
           cuerpo: ListaPublicacionesScreen(
             grupo: 'favores',
             titulo: 'Cadena de Favores',
@@ -110,7 +110,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sos',
         builder: (_, _) => const AyniPantalla(
           lectura: 'Pedir ayuda a tus vecinos.',
-          banda: AyniBandasEstado(enlazarSos: false),
+          banda: BandaNearby(),
           cuerpo: SosScreen(),
         ),
       ),

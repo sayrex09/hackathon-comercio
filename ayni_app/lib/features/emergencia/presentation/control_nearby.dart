@@ -9,6 +9,8 @@ import '../../../core/nearby/activacion_nearby.dart';
 import '../../../core/nearby/nearby_communication_service.dart';
 import '../../../core/nearby/nearby_providers.dart';
 import '../../../core/nearby/permisos_nearby.dart';
+import '../../../core/sync/sync_providers.dart';
+import '../../../shared/widgets/ayni_ui.dart';
 import '../../community/presentation/widgets.dart';
 
 /// Texto que se muestra UNA vez antes de pedir permisos. Lo que dice debe
@@ -168,44 +170,45 @@ class ControlNearby extends ConsumerWidget {
   }
 }
 
-/// Banda del shell para el modo sin internet o emergencia, o con Nearby
-/// encendido. En modo normal y con Nearby apagado no ocupa espacio.
+/// Banda de estado sin internet o en emergencia, o con la red cercana
+/// encendida. En modo normal y con la red apagada no ocupa espacio.
 class BandaNearby extends ConsumerWidget {
   const BandaNearby({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final modo = ref.watch(modoAppProvider);
-    final activo = ref.watch(
-      estadoNearbyProvider.select((e) => e.value?.activo ?? false),
+    final offline = ref.watch(
+      modoProvider.select((m) => m.value?.offline ?? false),
     );
-    if (modo == ModoApp.normal && !activo) return const SizedBox.shrink();
-    final emergencia = modo == ModoApp.emergencia;
-    return Material(
-      key: const Key('banda-nearby'),
-      color: emergencia ? AyniColors.rojoOscuro : Colors.blueGrey.shade900,
-      child: InkWell(
-        onTap: () => context.push('/cerca'),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!activo)
-                Text(
-                  emergencia
-                      ? 'Emergencia: conéctate con teléfonos cercanos para '
-                            'compartir SOS aunque falle internet.'
-                      : 'Sin internet: puedes compartir SOS con teléfonos '
-                            'cercanos.',
-                  key: const Key('banda-nearby-invitacion'),
-                  style: const TextStyle(color: Colors.white, fontSize: 16),
-                ),
-              const ControlNearby(oscuro: true),
-            ],
-          ),
-        ),
+    final e = ref.watch(estadoNearbyProvider).value ?? const EstadoNearby();
+    if (modo == ModoApp.normal && !e.activo) return const SizedBox.shrink();
+    final (tono, texto) = switch (e.fase) {
+      FaseNearby.desactivado =>
+        offline
+            ? (TonoBanda.neutro, 'Sin internet · Red apagada')
+            : (TonoBanda.aviso, 'Emergencia · Red apagada'),
+      FaseNearby.buscando => (TonoBanda.aviso, 'Buscando celulares cercanos…'),
+      FaseNearby.conectado => (
+        TonoBanda.exito,
+        'Conectada a ${e.conectados} '
+            '${e.conectados == 1 ? 'celular' : 'celulares'}',
       ),
+      FaseNearby.transmitiendo => (
+        TonoBanda.aviso,
+        'Enviando tu SOS a celulares cercanos…',
+      ),
+    };
+    return AyniBanda(
+      texto,
+      key: const Key('banda-nearby'),
+      tono: tono,
+      textoAccion: e.activo ? 'Apagar' : 'Encender',
+      claveAccion: Key(e.activo ? 'nearby-apagar' : 'nearby-encender'),
+      alAccionar: e.activo
+          ? () => ref.read(activacionNearbyProvider).desactivar()
+          : () => activarNearbyDesdeUi(context, ref),
+      alTocar: () => context.push('/cerca'),
     );
   }
 }

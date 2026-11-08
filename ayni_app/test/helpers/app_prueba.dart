@@ -181,6 +181,11 @@ Future<void> irA(WidgetTester tester, String destino) async {
   await tester.pumpAndSettle();
   if (claves == null) return;
   await arriba(tester);
+  // Sin internet, Servicios y Favores se eligen en una hoja.
+  final hoja = find.byKey(const Key('ir-servicios-favores'));
+  if (destino != 'SOS' && hoja.evaluate().isNotEmpty) {
+    await tocar(tester, hoja);
+  }
   final acceso = claves
       .map((c) => find.byKey(Key(c)))
       .firstWhere((f) => f.evaluate().isNotEmpty);

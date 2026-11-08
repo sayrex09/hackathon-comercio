@@ -13,6 +13,7 @@ class AyniBanda extends StatelessWidget {
     this.textoAccion,
     this.alAccionar,
     this.claveAccion,
+    this.alTocar,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class AyniBanda extends StatelessWidget {
   final VoidCallback? alAccionar;
   final Key? claveAccion;
 
+  /// Toque en la banda, fuera de la acción.
+  final VoidCallback? alTocar;
+
   @override
   Widget build(BuildContext context) {
     final (fondo, icono) = switch (tono) {
@@ -29,14 +33,21 @@ class AyniBanda extends StatelessWidget {
       TonoBanda.aviso => (AyniColor.avisoSuave, Icono.users),
       TonoBanda.exito => (AyniColor.primarioSuave, Icono.users),
     };
-    return Container(
-      color: fondo,
-      padding: const EdgeInsets.fromLTRB(
-        AyniEspacio.e24,
-        AyniEspacio.e16,
-        AyniEspacio.e24,
-        AyniEspacio.e8,
-      ),
+    final contenido = Padding(
+      // Con acción, el botón de 48 ya da el alto de la banda.
+      padding: textoAccion == null
+          ? const EdgeInsets.fromLTRB(
+              AyniEspacio.e24,
+              AyniEspacio.e16,
+              AyniEspacio.e24,
+              AyniEspacio.e8,
+            )
+          : const EdgeInsets.fromLTRB(
+              AyniEspacio.e24,
+              AyniEspacio.e4,
+              AyniEspacio.e8,
+              AyniEspacio.e4,
+            ),
       child: Row(
         children: [
           AyniIcono(icono, color: AyniColor.textoSec),
@@ -57,6 +68,12 @@ class AyniBanda extends StatelessWidget {
             ),
         ],
       ),
+    );
+    return Material(
+      color: fondo,
+      child: alTocar == null
+          ? contenido
+          : InkWell(onTap: alTocar, child: contenido),
     );
   }
 }

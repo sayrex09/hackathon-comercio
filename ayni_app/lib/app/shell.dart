@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/sync/modo.dart';
+import '../core/sync/sync_providers.dart';
 import '../features/auth/application/auth_providers.dart';
+import '../features/community/presentation/inicio_screen.dart';
+import '../features/emergencia/presentation/control_nearby.dart';
 import '../shared/widgets/ayni_ui.dart';
-import 'bandas_estado.dart';
 import 'tokens.dart';
 
 /// Navegación principal del Rediseño v4: cuatro pestañas, con bandas de
@@ -19,8 +22,9 @@ class AyniShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nombre = ref.watch(miPerfilProvider).value?.nombre;
     final saludo = nombre == null ? 'Hola' : 'Hola, $nombre';
+    final modo = ref.watch(modoProvider).value ?? const ModoOperacion();
     final (titulo, lectura) = switch (shell.currentIndex) {
-      0 => (saludo, '$saludo. Estás en Inicio.'),
+      0 => (saludo, lecturaInicio(modo, saludo)),
       1 => ('Mapa', 'Mapa de lo que hay cerca de ti.'),
       2 => ('Publicar', 'Elige qué quieres publicar.'),
       _ => ('Mi perfil', 'Tu perfil y tu cuenta.'),
@@ -31,7 +35,7 @@ class AyniShell extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const AyniBandasEstado(),
+            const BandaNearby(),
             AyniEncabezado.inicio(saludo: titulo, lectura: lectura),
             Expanded(child: shell),
           ],

@@ -27,7 +27,6 @@ void main() {
     app,
   ) async {
     expect(banda, findsNothing);
-    expect(find.byKey(const Key('banda-emergencia')), findsNothing);
   });
 
   testApp('sin internet: opción visible, 1.ª vez explica; luego reconectar '
@@ -35,19 +34,15 @@ void main() {
     tester,
     app,
   ) async {
-    expect(find.byKey(const Key('banda-emergencia')), findsNothing);
+    expect(find.textContaining('Emergencia'), findsNothing);
     final ctx = tester.element(find.byType(NavigationBar));
     expect(Theme.of(ctx).colorScheme.primary, isNot(const Color(0xFFDC2626)));
 
     expect(banda, findsOneWidget);
-    expect(
-      find.textContaining('Sin internet: puedes compartir SOS'),
-      findsOneWidget,
-    );
-    expect(find.text('Nearby desactivado'), findsOneWidget);
+    expect(find.text('Sin internet · Red apagada'), findsOneWidget);
     expect(app.nearby.alias, isNull, reason: 'nunca se enciende solo');
     expect(
-      find.descendant(of: encender, matching: find.text('Activar')),
+      find.descendant(of: encender, matching: find.text('Encender')),
       findsOneWidget,
     );
 
@@ -59,26 +54,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.permisosNearby.pedidos, 1);
     expect(app.nearby.alias, isNotNull);
-    expect(find.text('Nearby: buscando teléfonos…'), findsOneWidget);
+    expect(find.text('Buscando celulares cercanos…'), findsOneWidget);
 
     await tester.tap(apagar);
     await tester.pumpAndSettle();
     expect(app.nearby.detenido, isTrue);
-    expect(find.text('Nearby desactivado'), findsOneWidget);
-    expect(
-      find.descendant(of: encender, matching: find.text('Reconectar')),
-      findsOneWidget,
-    );
+    expect(find.text('Sin internet · Red apagada'), findsOneWidget);
 
     await tester.tap(encender);
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('dialogo-nearby')), findsNothing);
     expect(app.permisosNearby.pedidos, 1, reason: 'sin volver a preguntar');
-    expect(find.text('Nearby: buscando teléfonos…'), findsOneWidget);
+    expect(find.text('Buscando celulares cercanos…'), findsOneWidget);
   }, hayRed: false);
 
-  testApp('emergencia declarada: SOS primero y Nearby a un toque, aun con '
-      'internet; sin encenderlo solo', (tester, app) async {
+  testApp('emergencia declarada: la red cercana a un toque, aun con internet; '
+      'sin encenderla sola', (tester, app) async {
     app.srv.emergencia = {
       'id': 'e1',
       'titulo': 'Sismo en Lima',
@@ -87,21 +78,11 @@ void main() {
       'lng': -77.03,
       'radio_m': 5000,
     };
-    await tocar(tester, find.byKey(const Key('sincronizar-ahora')));
-    final emerg = find.byKey(const Key('banda-emergencia'));
-    expect(emerg, findsOneWidget);
-    expect(banda, findsOneWidget);
-    expect(
-      tester.getTopLeft(emerg).dy,
-      lessThan(tester.getTopLeft(banda).dy),
-      reason: 'el SOS va antes que Nearby',
-    );
     await arriba(tester);
+    expect(banda, findsOneWidget);
     expect(find.byKey(const Key('acceso-sos')), findsOneWidget);
-    expect(
-      find.textContaining('Emergencia: conéctate con teléfonos'),
-      findsOneWidget,
-    );
+    expect(find.text('Emergencia · Red apagada'), findsOneWidget);
+    expect(encender, findsOneWidget);
     expect(app.nearby.alias, isNull);
   });
 }

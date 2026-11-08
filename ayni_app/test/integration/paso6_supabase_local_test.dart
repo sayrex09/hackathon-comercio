@@ -237,6 +237,10 @@ void main() {
       );
       expect(desvio, lessThan(1));
 
+      // Responder que se ayuda exige cuenta verificada (AY020).
+      await _psql(
+        "update perfiles set verificado = true where id = '${b.uid}'",
+      );
       await b.cola.responder(
         autorId: b.uid,
         publicacionId: sosServidor,

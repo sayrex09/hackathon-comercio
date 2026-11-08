@@ -17,6 +17,9 @@ Future<bool> confirmarFamilia(
     await showDialog<bool>(
       context: c,
       builder: (d) => AlertDialog(
+        // Con letra al 200 % en 320 dp los botones quedaban fuera de la
+        // pantalla: el diálogo se desplaza.
+        scrollable: true,
         title: Text(titulo),
         content: Text(texto),
         actions: [

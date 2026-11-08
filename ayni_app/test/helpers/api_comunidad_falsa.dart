@@ -13,6 +13,12 @@ class ApiComunidadFalsa implements ApiComunidad {
   final List<EmergenciaResumen> lista = [];
   final List<Map<String, dynamic>> declaradas = [];
   final List<String> cerradas = [];
+  ResumenEmergencia resumen = const ResumenEmergencia(
+    sosActivos: 0,
+    sinRespuesta: 0,
+    enCamino: 0,
+    voluntarios: 0,
+  );
   Map<String, String?>? perfilActualizado;
 
   void _red() {
@@ -83,6 +89,13 @@ class ApiComunidadFalsa implements ApiComunidad {
       ),
     );
     return id;
+  }
+
+  @override
+  Future<ResumenEmergencia> resumenEmergencia(String id) async {
+    _red();
+    _soloModerador();
+    return resumen;
   }
 
   @override

@@ -1,80 +1,40 @@
-import 'dart:convert';
-
+import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/familia/data/familia_repository.dart';
-import 'package:ayni_app/features/familia/data/selector_foto.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import '../helpers/app_prueba.dart';
 
-/// PNG válido de 1×1 (la vista previa lo decodifica de verdad).
-final _png = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-);
+Future<void> _volver(WidgetTester t) => tocar(t, find.text('Volver'));
 
-/// La lista que se ve ahora (formulario o reporte), no la de la pantalla
-/// de abajo ni la interna de un campo de varias líneas.
-Finder _lista() {
-  for (final k in const ['formulario-reporte', 'formulario-familiar']) {
-    final f = find.descendant(
-      of: find.byKey(Key(k)),
-      matching: find.byType(Scrollable),
-    );
-    if (f.evaluate().isNotEmpty) return f.first;
-  }
-  return find.byType(Scrollable).first;
-}
-
-/// Como `ver`, pero sirve aunque el widget haya quedado ARRIBA: sube al
-/// inicio y baja hasta encontrarlo.
-Future<void> _ver(WidgetTester tester, Finder f) async {
-  if (f.evaluate().isEmpty) {
-    final lista = _lista();
-    await tester.fling(lista, const Offset(0, 3000), 3000);
-    await tester.pumpAndSettle();
-    if (f.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(f, 300, scrollable: lista);
-    }
-  }
-  await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tocar(WidgetTester tester, Finder f) async {
-  for (final e in find.byType(ScaffoldMessenger).evaluate()) {
-    ((e as StatefulElement).state as ScaffoldMessengerState)
-        .removeCurrentSnackBar();
-  }
-  await tester.pumpAndSettle();
-  await _ver(tester, f);
-  await tester.tap(f);
-  await tester.pumpAndSettle();
-}
-
-Future<void> _escribir(WidgetTester tester, String clave, String texto) async {
+Future<void> _escribir(WidgetTester t, String clave, String texto) async {
   final f = find.byKey(Key(clave));
-  await _ver(tester, f);
-  await tester.enterText(f, texto);
-  await tester.pump();
+  await ver(t, f);
+  await t.enterText(f, texto);
+  await t.pump();
 }
 
-Future<void> _abrirFamilia(WidgetTester tester) =>
-    tocar(tester, find.byKey(const Key('ir-familia')));
-
-/// Con letra al 200 % el ícono «Mi familia» de Inicio queda fuera de la
-/// pantalla (desborde PREVIO de inicio_screen.dart, no de este formulario):
-/// estas pruebas entran por la ruta para juzgar solo el formulario.
-Future<void> _abrirFamiliaPorRuta(WidgetTester tester) async {
-  GoRouter.of(tester.element(find.byType(Scaffold).first)).push('/familia');
-  await tester.pumpAndSettle();
-}
-
-Future<void> _elegirParentesco(WidgetTester tester, String p) async {
-  await _tocar(tester, find.byKey(const Key('m-parentesco')));
-  await tester.tap(find.text(p).last);
-  await tester.pumpAndSettle();
+Future<String> _familiar(
+  AppPrueba app, {
+  required String nombre,
+  int? anio,
+  String? senas,
+  String? condiciones,
+}) async {
+  final repo = FamiliaRepository(app.familia);
+  final id = await repo.agregarMiembro(
+    nombre: nombre,
+    parentesco: 'Papá/Mamá',
+    anioNacimiento: anio,
+    condicionesMedicas: condiciones,
+  );
+  await repo.guardarPerfilBusqueda(
+    miembroId: id,
+    senasParticulares: senas,
+    autorizados: {CampoCompartible.nombre},
+  );
+  return id;
 }
 
 void main() {
@@ -83,212 +43,78 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  testApp('Agregar familiar sin red: valida, guarda con foto y contacto, '
-      'edita, cancela, evita duplicados y elimina; nada sale a la red', (
-    tester,
-    app,
-  ) async {
+  testApp('Mi familia sin red: registrar, editar, contactos y eliminar; nada '
+      'sale a la red', (tester, app) async {
     final llamadasAntes = app.srv.llamadasPublicar;
-    final repo = FamiliaRepository(app.familia);
-    await _abrirFamilia(tester);
+    await tocar(tester, find.byKey(const Key('ir-familia')));
     expect(find.byKey(const Key('aviso-privacidad-familia')), findsOneWidget);
 
-    // ---- Agregar ---------------------------------------------------------
-    await tester.tap(find.byKey(const Key('agregar-integrante')));
+    // Registrar
+    // Formulario local (foto, fecha exacta o aproximada, contacto): ver
+    // test/ui/familiar_form_ui_test.dart para el detalle.
+    await tocar(tester, find.byKey(const Key('agregar-integrante')));
+    await _escribir(tester, 'm-nombre', 'Abuela Rosa');
+    await tocar(tester, find.byKey(const Key('m-parentesco')));
+    await tester.tap(find.text('Abuelo/a').last);
     await tester.pumpAndSettle();
-    expect(find.text('Agregar familiar'), findsOneWidget);
-    expect(find.text('Datos básicos'), findsOneWidget);
-    expect(find.text('Información principal del familiar'), findsOneWidget);
-    // La base de prueba NO está cifrada: el aviso no lo afirma.
-    final aviso = find.byKey(const Key('aviso-guardado-local'));
-    expect(
-      find.descendant(
-        of: aviso,
-        matching: find.text('Se guarda solo en este teléfono y sin Internet.'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: aviso, matching: find.textContaining('cifrado')),
-      findsNothing,
-    );
-
-    // Obligatorios.
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    await _ver(tester, find.byKey(const Key('m-nombre')));
-    expect(find.text('Escribe su nombre.'), findsOneWidget);
-    expect(find.text('Elige el parentesco.'), findsOneWidget);
-    expect(await repo.miembros(), isEmpty);
-
-    await _escribir(tester, 'm-nombre', '  Abuela   Rosa ');
-    await _elegirParentesco(tester, 'Abuelo/a');
-    // Fecha imposible → mensaje claro; luego edad aproximada.
-    await _escribir(tester, 'm-fecha', '31/02/1950');
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    await _ver(tester, find.byKey(const Key('m-fecha')));
-    expect(find.text('Esa fecha no existe.'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('modo-edad')));
+    await tocar(tester, find.byKey(const Key('modo-edad')));
     await _escribir(tester, 'm-edad', '78');
-    await _escribir(tester, 'm-descripcion', 'Cabello blanco, usa bastón');
-    await _escribir(tester, 'm-senas', 'Lunar en la mejilla');
-
-    // Foto: cancelar no cambia nada; elegir muestra la vista previa.
-    await _tocar(tester, find.byKey(const Key('foto-camara')));
-    expect(find.byKey(const Key('foto-vista-previa')), findsNothing);
-    app.fotosElegidas.add(_png);
-    await _tocar(tester, find.byKey(const Key('foto-galeria')));
-    await _ver(tester, find.byKey(const Key('foto-vista-previa')));
-    expect(app.origenesFoto, [OrigenFoto.camara, OrigenFoto.galeria]);
-
-    // Contacto del hogar: teléfono validado.
-    await _tocar(tester, find.byKey(const Key('hogar-telefono')));
-    await _escribir(tester, 'm-contacto-tel', '12');
+    await _escribir(tester, 'm-senas', 'Usa bastón');
     await _escribir(tester, 'm-condiciones', 'Diabetes');
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    await _ver(tester, find.byKey(const Key('m-contacto-tel')));
-    expect(find.text('Escribe un teléfono de 6 a 15 números.'), findsOneWidget);
-    expect(await repo.miembros(), isEmpty, reason: 'no guarda a medias');
-    // Los datos ingresados siguen ahí tras el error.
-    await _ver(tester, find.byKey(const Key('m-descripcion')));
-    expect(find.text('Cabello blanco, usa bastón'), findsOneWidget);
-    await _escribir(tester, 'm-contacto-tel', '987 654 321');
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
+    await tocar(tester, find.byKey(const Key('guardar-integrante')));
     expect(find.byKey(const Key('miembro-Abuela Rosa')), findsOneWidget);
 
-    final rosa = (await repo.miembros()).single;
-    expect(rosa.nombre, 'Abuela Rosa');
-    expect(rosa.parentesco, 'Abuelo/a');
-    expect(rosa.nacimientoAproximado, isTrue);
-    expect(FamiliaRepository.edadEn(rosa, DateTime.now()), 78);
-    expect(rosa.condicionesMedicas, 'Diabetes');
-    expect(rosa.contactoTipo, 'telefono');
-    expect(rosa.contactoTelefono, '987654321');
-    expect(await repo.foto(rosa.id), _png);
-    final perfil = (await repo.perfilBusqueda(rosa.id))!;
-    expect(perfil.descripcionFisica, 'Cabello blanco, usa bastón');
-    expect(perfil.senasParticulares, 'Lunar en la mejilla');
+    final repo = FamiliaRepository(app.familia);
+    final m = (await repo.miembros()).single;
+    expect(m.condicionesMedicas, 'Diabetes');
+    expect(m.parentesco, 'Abuelo/a');
+    expect(FamiliaRepository.edadEn(m, DateTime.now()), 78);
+    expect((await repo.perfilBusqueda(m.id))!.senasParticulares, 'Usa bastón');
 
-    // ---- Cancelar sin cambios: sale sin preguntar --------------------------
-    await tester.tap(find.byKey(const Key('miembro-Abuela Rosa')));
-    await tester.pumpAndSettle();
-    expect(find.text('Editar familiar'), findsOneWidget);
-    await _ver(tester, find.byKey(const Key('foto-vista-previa')));
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-    expect(find.byKey(const Key('confirmar-descartar')), findsNothing);
-    expect(find.text('Mi familia'), findsOneWidget);
-
-    // ---- Cancelar con cambios: advierte y no guarda ----------------------
-    await tester.tap(find.byKey(const Key('miembro-Abuela Rosa')));
-    await tester.pumpAndSettle();
-    await _escribir(tester, 'm-nombre', 'Otro nombre');
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-    expect(find.byKey(const Key('confirmar-descartar')), findsOneWidget);
-    await _tocar(tester, find.text('Seguir editando'));
-    expect(find.text('Otro nombre'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-    await _tocar(tester, find.byKey(const Key('confirmar-descartar')));
-    expect((await repo.miembros()).single.nombre, 'Abuela Rosa');
-
-    // ---- Editar: precarga, conserva id, quita la foto --------------------
-    await tester.tap(find.byKey(const Key('miembro-Abuela Rosa')));
-    await tester.pumpAndSettle();
-    expect(find.text('Abuela Rosa'), findsWidgets);
-    await _ver(tester, find.byKey(const Key('m-contacto-tel')));
-    expect(find.text('987654321'), findsOneWidget);
+    // Editar
+    await tocar(tester, find.byKey(const Key('miembro-Abuela Rosa')));
+    expect(find.text('Usa bastón'), findsOneWidget);
+    await tocar(tester, find.byKey(const Key('familiar-editar')));
     await _escribir(tester, 'm-nombre', 'Rosa Quispe');
-    await _tocar(tester, find.byKey(const Key('foto-quitar')));
-    expect(find.byKey(const Key('foto-vista-previa')), findsNothing);
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
+    await tocar(tester, find.byKey(const Key('guardar-integrante')));
+    await _volver(tester);
     expect(find.byKey(const Key('miembro-Rosa Quispe')), findsOneWidget);
-    final editada = (await repo.miembros()).single;
-    expect(editada.id, rosa.id);
-    expect(editada.nombre, 'Rosa Quispe');
-    expect(await repo.foto(rosa.id), isNull);
+    expect((await repo.miembros()).single.nombre, 'Rosa Quispe');
+    expect(
+      FamiliaRepository.edadEn((await repo.miembros()).single, DateTime.now()),
+      78,
+    );
 
-    // ---- Contactos de emergencia + perfil de búsqueda --------------------
-    await tester.tap(find.byKey(const Key('miembro-Rosa Quispe')));
-    await tester.pumpAndSettle();
-    await _tocar(tester, find.byKey(Key('agregar-contacto-${rosa.id}')));
+    // Contacto del familiar
+    await tocar(tester, find.byKey(const Key('miembro-Rosa Quispe')));
+    await tocar(tester, find.byKey(const Key('familiar-editar')));
+    await tocar(tester, find.byKey(Key('agregar-contacto-${m.id}')));
     await tester.enterText(find.byKey(const Key('c-nombre')), 'Hijo Juan');
     await tester.enterText(find.byKey(const Key('c-telefono')), '12');
-    await tester.tap(find.byKey(const Key('guardar-contacto')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('guardar-contacto')));
     expect(find.text('Teléfono inválido'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('c-telefono')), '987 654 321');
-    await tester.tap(find.byKey(const Key('guardar-contacto')));
-    await tester.pumpAndSettle();
-    await _ver(tester, find.byKey(const Key('contacto-Hijo Juan')));
+    await tocar(tester, find.byKey(const Key('guardar-contacto')));
+    expect(find.byKey(const Key('contacto-Hijo Juan')), findsOneWidget);
 
-    await _tocar(tester, find.byKey(const Key('autoriza-descripcionFisica')));
-    await _tocar(tester, find.byKey(const Key('guardar-perfil-busqueda')));
-    final ficha = find.byKey(const Key('ficha-autorizada'));
-    await _ver(tester, ficha);
-    expect(
-      find.descendant(of: ficha, matching: find.textContaining('Diabetes')),
-      findsNothing,
-    );
-    expect(
-      find.descendant(of: ficha, matching: find.textContaining('bastón')),
-      findsOneWidget,
-    );
-    // Guardar el perfil extra no borró la descripción del formulario.
-    expect(
-      (await repo.perfilBusqueda(rosa.id))!.descripcionFisica,
-      'Cabello blanco, usa bastón',
-    );
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-
-    // ---- Duplicado: avisa antes de crear otro igual -------------------------
-    await tester.tap(find.byKey(const Key('agregar-integrante')));
-    await tester.pumpAndSettle();
-    await _escribir(tester, 'm-nombre', 'rosa  quispe');
-    await _elegirParentesco(tester, 'Madre');
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    expect(find.byKey(const Key('confirmar-duplicado')), findsOneWidget);
-    await _tocar(tester, find.text('Cancelar').last);
-    expect(await repo.miembros(), hasLength(1));
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-    await _tocar(tester, find.byKey(const Key('confirmar-descartar')));
-
-    // ---- Eliminar: acción aparte, con confirmación ----------------------
-    app.fotosElegidas.add(_png);
-    await tester.tap(find.byKey(const Key('miembro-Rosa Quispe')));
-    await tester.pumpAndSettle();
-    await _tocar(tester, find.byKey(const Key('foto-galeria')));
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    expect(await repo.foto(rosa.id), _png);
-    await tester.tap(find.byKey(const Key('miembro-Rosa Quispe')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('eliminar-integrante')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirmar-borrado')));
-    await tester.pumpAndSettle();
+    // Eliminar (cascada de contactos y perfil)
+    await tocar(tester, find.byKey(const Key('eliminar-integrante')));
+    await tocar(tester, find.byKey(const Key('confirmar-borrado')));
     expect(await repo.miembros(), isEmpty);
     expect(await repo.contactos(), isEmpty);
-    expect(
-      await app.familia.select(app.familia.fotosFamiliares).get(),
-      isEmpty,
-    );
 
-    // ---- Contacto del hogar (pestaña), editar y eliminar ---------------
-    await tester.tap(find.text('Contactos del hogar'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('agregar-contacto-hogar')));
-    await tester.pumpAndSettle();
+    // Contacto del hogar, editar y eliminar
+    await tocar(tester, find.byKey(const Key('ir-contactos-hogar')));
+    await tocar(tester, find.byKey(const Key('agregar-contacto-hogar')));
     await tester.enterText(find.byKey(const Key('c-nombre')), 'Vecina Ana');
     await tester.enterText(find.byKey(const Key('c-telefono')), '912345678');
-    await tester.tap(find.byKey(const Key('guardar-contacto')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('contacto-Vecina Ana')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('guardar-contacto')));
+    await tocar(tester, find.byKey(const Key('contacto-Vecina Ana')));
     await tester.enterText(find.byKey(const Key('c-nombre')), 'Ana Torres');
-    await tester.tap(find.byKey(const Key('guardar-contacto')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('guardar-contacto')));
     expect((await repo.contactos()).single.nombre, 'Ana Torres');
-    await tester.tap(find.byKey(const Key('eliminar-contacto-Ana Torres')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('confirmar-borrado')));
-    await tester.pumpAndSettle();
+    await tocar(tester, find.byKey(const Key('eliminar-contacto-Ana Torres')));
+    await tocar(tester, find.byKey(const Key('confirmar-borrado')));
     expect(await repo.contactos(), isEmpty);
 
     // Nada de esto pasó por el servidor ni por la cola.
@@ -297,237 +123,111 @@ void main() {
     expect(await app.db.select(app.db.outbox).get(), isEmpty);
   }, hayRed: false);
 
-  testApp('«Otro familiar» como contacto: solo ofrece a los demás y '
-      'mantiene la selección al editar', (tester, app) async {
-    final repo = FamiliaRepository(app.familia);
-    final ana = await repo.guardarFamiliar(
-      const DatosFamiliar(nombre: 'Ana', parentesco: 'Madre'),
-    );
-    await _abrirFamilia(tester);
-    await tester.tap(find.byKey(const Key('agregar-integrante')));
-    await tester.pumpAndSettle();
-    await _escribir(tester, 'm-nombre', 'Beto');
-    await _elegirParentesco(tester, 'Hijo/a');
-    await _tocar(tester, find.byKey(const Key('hogar-familiar')));
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    await _ver(tester, find.byKey(const Key('m-contacto-familiar')));
-    expect(find.text('Elige al familiar de contacto.'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('m-contacto-familiar')));
-    await tester.tap(find.text('Ana · Madre').last);
-    await tester.pumpAndSettle();
-    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
-    final beto = (await repo.miembros()).firstWhere((m) => m.nombre == 'Beto');
-    expect(beto.contactoMiembroId, ana);
-    expect(beto.contactoTipo, 'familiar');
-
-    // Al editar se mantiene la elección.
-    await tester.tap(find.byKey(const Key('miembro-Beto')));
-    await tester.pumpAndSettle();
-    await _ver(tester, find.byKey(const Key('m-contacto-familiar')));
-    expect(find.text('Ana · Madre'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-
-    // Ana no puede elegir a Beto (sería circular): no hay a quién elegir.
-    await tester.tap(find.byKey(const Key('miembro-Ana')));
-    await tester.pumpAndSettle();
-    await _tocar(tester, find.byKey(const Key('hogar-familiar')));
-    expect(find.byKey(const Key('m-contacto-familiar')), findsNothing);
-    expect(find.textContaining('Aún no hay otro familiar'), findsOneWidget);
-  }, hayRed: false);
-
-  testApp('con la base cifrada de verdad, el aviso dice «cifrado»', (
-    tester,
-    app,
-  ) async {
-    await _abrirFamilia(tester);
-    await tester.tap(find.byKey(const Key('agregar-integrante')));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Se guarda solo en este teléfono, cifrado y sin Internet.'),
-      findsOneWidget,
-    );
-  }, familiaCifrada: true);
-
-  testApp('Reportar como desaparecido: explica, pide autorización, usa el '
-      'flujo de búsqueda y muestra el estado real', (tester, app) async {
-    final repo = FamiliaRepository(app.familia);
-    final id = await repo.guardarFamiliar(
-      DatosFamiliar(
-        nombre: 'Rosa Quispe',
-        parentesco: 'Madre',
-        edadAproximada: 70,
-        descripcionFisica: 'Cabello blanco',
-        condicionesMedicas: 'Diabetes',
-        contacto: ContactoHogar.telefono,
-        contactoTelefono: '987654321',
-        fotoNueva: _png,
-      ),
-    );
-    await _abrirFamilia(tester);
-
-    // Al crear todavía no se puede reportar.
-    await tester.tap(find.byKey(const Key('agregar-integrante')));
-    await tester.pumpAndSettle();
-    await _ver(tester, find.textContaining('Guarda primero al familiar'));
-    expect(find.byKey(const Key('reportar-desaparecido')), findsNothing);
-    await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-
-    await tester.tap(find.byKey(const Key('miembro-Rosa Quispe')));
-    await tester.pumpAndSettle();
-    await _ver(tester, find.byKey(const Key('estado-reporte')));
-    expect(find.text('No tiene avisos de búsqueda.'), findsOneWidget);
-    await _tocar(tester, find.byKey(const Key('reportar-desaparecido')));
-    expect(find.text('Reportar desaparecido'), findsOneWidget);
-
-    // Sin autorización no se puede publicar ni sale nada.
-    final publicar = find.byKey(const Key('publicar-aviso'));
-    await _ver(tester, publicar);
-    expect(
-      tester
-          .widget<ButtonStyleButton>(
-            find.descendant(
-              of: publicar,
-              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-            ),
-          )
-          .onPressed,
-      isNull,
-    );
-    expect(await app.db.select(app.db.outbox).get(), isEmpty);
-
-    // Vista previa: solo lo marcado.
-    await _tocar(
+  group('Se perdió', () {
+    testApp('solo se publica lo marcado en la hoja, nunca lo médico', (
       tester,
-      find.byKey(const Key('aviso-campo-descripcionFisica')),
-    );
-    final previa = find.byKey(const Key('vista-previa-aviso'));
-    await _ver(tester, previa);
-    expect(
-      find.descendant(of: previa, matching: find.textContaining('Cabello')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: previa, matching: find.textContaining('Diabetes')),
-      findsNothing,
-    );
-    expect(
-      find.byKey(const Key('aviso-campo-condicionesMedicas')),
-      findsNothing,
-    );
+      app,
+    ) async {
+      final id = await _familiar(
+        app,
+        nombre: 'Juan Pérez',
+        anio: DateTime.now().year - 65,
+        senas: 'Gorra azul',
+        condiciones: 'Diabetes',
+      );
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-familia')));
+      await tocar(tester, find.byKey(const Key('miembro-Juan Pérez')));
+      await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
 
-    await _tocar(tester, find.byKey(const Key('autorizo-aviso')));
-    await _tocar(tester, publicar);
-    await _tocar(tester, find.byKey(const Key('confirmar-publicar-aviso')));
-    await _ver(tester, find.byKey(const Key('aviso-estado')));
+      expect(find.text('¿Publicar que Juan se perdió?'), findsOneWidget);
+      expect(find.textContaining('Diabetes'), findsNothing);
+      await tocar(tester, find.byKey(const Key('perdido-edad')));
+      await tocar(tester, find.byKey(const Key('perdido-confirmar')));
+      await tester.pumpAndSettle();
 
-    // Creado con el flujo de búsqueda: aviso local + SOS en la cola.
-    final s = (await repo.solicitudAbierta(id))!;
-    expect(s.publicacionId, isNotNull);
-    final cola = await app.db.select(app.db.outbox).get();
-    expect(cola, hasLength(1));
-    expect(cola.single.tipo, 'sos');
-    final payload = cola.single.payload;
-    expect(payload, contains('Cabello blanco'));
-    for (final privado in ['Diabetes', '987654321', 'Madre']) {
-      expect(payload, isNot(contains(privado)), reason: privado);
-    }
+      final fila = app.srv.filas.values.single;
+      expect(fila['categoria'], 'desaparecido');
+      expect(fila['titulo'], 'Desaparecido/a: Juan Pérez');
+      expect(fila['descripcion'], contains('Gorra azul'));
+      expect(fila['titulo'], isNot(contains('65')));
+      expect(fila.toString(), isNot(contains('Diabetes')));
+      expect(fila['contacto'], isNull);
+      expect(find.text('Juan se perdió'), findsOneWidget);
+      expect(find.textContaining('ya pueden verlo'), findsOneWidget);
 
-    // Cerrar: «ya apareció» revoca la autorización.
-    await _tocar(tester, find.byKey(const Key('aviso-encontrado')));
-    await _tocar(tester, find.byKey(const Key('confirmar-cerrar-aviso')));
-    expect(await repo.solicitudAbierta(id), isNull);
-    final auts = await repo.autorizaciones(id);
-    expect(auts.single.revocadaEn, isNotNull);
+      await tocar(tester, find.byKey(const Key('familiar-aparecio')));
+      await tester.pumpAndSettle();
+      final repo = FamiliaRepository(app.familia);
+      expect(await repo.solicitudAbierta(id), isNull);
+      expect(app.srv.estados.values.single, 'resuelta');
+      expect(find.byKey(const Key('familiar-se-perdio')), findsOneWidget);
+    });
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await _ver(tester, find.byKey(const Key('estado-reporte')));
-    expect(find.text('Último aviso: ya apareció.'), findsOneWidget);
-  }, hayRed: false);
+    testApp('de un menor no se ofrece publicar el nombre', (tester, app) async {
+      await _familiar(
+        app,
+        nombre: 'Mateo Quispe',
+        anio: DateTime.now().year - 8,
+        senas: 'Polo rojo',
+      );
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-familia')));
+      await tocar(tester, find.byKey(const Key('miembro-Mateo Quispe')));
+      await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
+      expect(find.byKey(const Key('perdido-nombre')), findsNothing);
+      expect(find.textContaining('es menor de edad'), findsOneWidget);
+      await tocar(tester, find.byKey(const Key('perdido-confirmar')));
+      await tester.pumpAndSettle();
+      expect(app.srv.filas.values.single.toString(), isNot(contains('Mateo')));
+    });
 
-  group('formulario con letra grande, sin desbordes', () {
-    for (final (ancho, escala) in [
-      (360.0, 1.0),
-      (360.0, 1.5),
-      (360.0, 2.0),
-      (320.0, 2.0),
-    ]) {
-      testWidgets('${ancho.toInt()} dp, ${(escala * 100).toInt()} %', (
-        tester,
-      ) async {
-        tester.view.devicePixelRatio = 2;
-        tester.view.physicalSize = Size(ancho * 2, 760 * 2);
-        tester.platformDispatcher.textScaleFactorTestValue = escala;
-        addTearDown(tester.view.reset);
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    testApp('sin internet queda guardado y se puede retirar sin que salga', (
+      tester,
+      app,
+    ) async {
+      final id = await _familiar(
+        app,
+        nombre: 'Juan Pérez',
+        anio: DateTime.now().year - 65,
+        senas: 'Gorra azul',
+      );
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-familia')));
+      await tocar(tester, find.byKey(const Key('miembro-Juan Pérez')));
+      await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
+      await tocar(tester, find.byKey(const Key('perdido-confirmar')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('familiar-sos-pendiente')), findsOneWidget);
+      expect(find.textContaining('ya pueden verlo'), findsNothing);
 
-        // Se describe cada error AL MOMENTO (después, con el árbol
-        // desmontado, describirlo vuelve a fallar).
-        final errores = <String>[];
-        final previo = FlutterError.onError;
-        FlutterError.onError = (e) => errores.add(e.toString());
-        final app = AppPrueba(hayRed: false);
-        try {
-          final repo = FamiliaRepository(app.familia);
-          await repo.guardarFamiliar(
-            const DatosFamiliar(
-              nombre: 'Ana Lucía Mamani',
-              parentesco: 'Madre',
-            ),
-          );
-          await app.arrancar(tester);
-          await _abrirFamiliaPorRuta(tester);
-          await tocar(
-            tester,
-            find.byKey(const Key('miembro-Ana Lucía Mamani')),
-          );
-          app.fotosElegidas.add(_png);
-          await _tocar(tester, find.byKey(const Key('foto-galeria')));
-          await _tocar(tester, find.byKey(const Key('hogar-telefono')));
-          await _tocar(tester, find.byKey(const Key('modo-edad')));
-          await _ver(tester, find.byKey(const Key('reportar-desaparecido')));
-          await _ver(tester, find.byKey(const Key('guardar-perfil-busqueda')));
+      await tocar(tester, find.byKey(const Key('familiar-aparecio')));
+      await tester.pumpAndSettle();
+      expect(await FamiliaRepository(app.familia).solicitudAbierta(id), isNull);
+      expect(await app.db.select(app.db.outbox).get(), isEmpty);
+      expect(app.srv.filas, isEmpty);
+    }, hayRed: false);
 
-          // Botones de al menos 48 dp.
-          for (final k in ['guardar-integrante', 'cancelar-integrante']) {
-            final t = tester.getSize(find.byKey(Key(k)));
-            expect(t.height, greaterThanOrEqualTo(48), reason: k);
-          }
-
-          // Teclado abierto (300 dp): «Guardar» sigue visible encima.
-          tester.view.viewInsets = const FakeViewPadding(bottom: 300 * 2);
-          await tester.pumpAndSettle();
-          final g = tester.getRect(find.byKey(const Key('guardar-integrante')));
-          expect(g.bottom, lessThanOrEqualTo(760 - 300));
-          tester.view.resetViewInsets();
-          await tester.pumpAndSettle();
-
-          await _tocar(tester, find.byKey(const Key('reportar-desaparecido')));
-          await _ver(tester, find.byKey(const Key('publicar-aviso')));
-          await tester.pageBack();
-          await tester.pumpAndSettle();
-          await _tocar(tester, find.byKey(const Key('cancelar-integrante')));
-          await _tocar(tester, find.byKey(const Key('confirmar-descartar')));
-
-          await tester.tap(find.byKey(const Key('agregar-integrante')));
-          await tester.pumpAndSettle();
-          await _ver(tester, find.textContaining('Guarda primero al familiar'));
-        } finally {
-          FlutterError.onError = previo;
-          await app.cerrar(tester);
-        }
-        bool delFormulario(String s) =>
-            s.contains('features/familia/') || s.contains('features/busqueda/');
-        for (final e in errores.where((e) => !delFormulario(e))) {
-          final linea = RegExp(r'lib/[^ ):]+:\d+').firstMatch(e)?[0];
-          // ignore: avoid_print
-          print(
-            'FUERA DEL FORMULARIO · ${e.split('\n').firstWhere((l) => l.contains('overflowed'), orElse: () => 'error')} · $linea',
-          );
-        }
-        final propios = errores.where(delFormulario).toList();
-        expect(propios, isEmpty, reason: propios.join('\n---\n'));
-      });
-    }
+    testApp('con un aviso abierto, la ficha lleva a su SOS y no deja otro', (
+      tester,
+      app,
+    ) async {
+      await _familiar(
+        app,
+        nombre: 'Juan Pérez',
+        anio: DateTime.now().year - 65,
+        senas: 'Gorra azul',
+      );
+      await tester.pumpAndSettle();
+      await tocar(tester, find.byKey(const Key('ir-familia')));
+      await tocar(tester, find.byKey(const Key('miembro-Juan Pérez')));
+      await tocar(tester, find.byKey(const Key('familiar-se-perdio')));
+      await tocar(tester, find.byKey(const Key('perdido-confirmar')));
+      await tester.pumpAndSettle();
+      await _volver(tester);
+      expect(find.byKey(const Key('familiar-se-perdio')), findsNothing);
+      await tocar(tester, find.byKey(const Key('familiar-ver-sos')));
+      expect(find.text('Juan se perdió'), findsOneWidget);
+    });
   });
 }

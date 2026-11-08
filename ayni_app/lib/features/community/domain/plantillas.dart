@@ -3,6 +3,10 @@
 /// Cada título cumple las reglas del servidor (3–80 caracteres).
 library;
 
+import '../../../shared/widgets/ayni_icono.dart';
+import 'catalogo.dart';
+import 'oficios_v4.dart';
+
 const _plantillas = <String, Map<String, List<String>>>{
   'servicio': {
     'gasfiteria': [
@@ -107,3 +111,277 @@ Iterable<(String, String)> combinacionesConPlantilla() sync* {
     }
   }
 }
+
+/// Opción del paso «¿De qué se trata?».
+///
+/// D3: varias opciones de Figma pueden compartir una categoría del servidor;
+/// lo que cambia son las frases que se ofrecen.
+class TemaPublicacion {
+  const TemaPublicacion(
+    this.id,
+    this.etiqueta,
+    this.detalle,
+    this.icono, {
+    required this.categoria,
+    required this.plantillas,
+  });
+
+  final String id;
+  final String etiqueta;
+  final String? detalle;
+  final Icono icono;
+  final String categoria;
+  final List<String> plantillas;
+}
+
+const _plantillasCostura = [
+  'Costura y arreglos de ropa',
+  'Costura a medida: vestidos y uniformes',
+];
+
+const _favoresPide = [
+  TemaPublicacion(
+    'compras',
+    'Compras y mandados',
+    'Mercado, farmacia, recibos',
+    Icono.store,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Necesito ayuda con las compras del mercado',
+      'Necesito que me traigan algo de la farmacia',
+      'Necesito que alguien pague un recibo por mí',
+    ],
+  ),
+  TemaPublicacion(
+    'arreglos',
+    'Arreglos en casa',
+    'Agua, luz, puertas',
+    Icono.wrench,
+    categoria: 'habilidades',
+    plantillas: [
+      'Necesito ayuda para arreglar una fuga de agua',
+      'Necesito ayuda con un enchufe o la luz',
+      'Necesito ayuda para arreglar una puerta',
+    ],
+  ),
+  TemaPublicacion(
+    'salud',
+    'Salud y compañía',
+    'Acompañar, cuidar',
+    Icono.heartPulse,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Necesito que me acompañen al centro de salud',
+      'Necesito que cuiden a un adulto mayor unas horas',
+    ],
+  ),
+  TemaPublicacion(
+    'cargar',
+    'Cargar o mover cosas',
+    'Bolsas, muebles',
+    Icono.home,
+    categoria: 'movilidad',
+    plantillas: [
+      'Necesito ayuda para cargar algo pesado',
+      'Necesito ayuda para mover un mueble',
+    ],
+  ),
+  TemaPublicacion(
+    'mascotas',
+    'Mascotas',
+    'Pasear, cuidar',
+    Icono.paw,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Necesito que paseen a mi perro',
+      'Necesito que cuiden a mi mascota unas horas',
+    ],
+  ),
+  TemaPublicacion(
+    'herramientas',
+    'Herramientas',
+    'Escalera, taladro',
+    Icono.hammer,
+    categoria: 'herramientas',
+    plantillas: [
+      'Necesito una escalera prestada',
+      'Necesito un taladro prestado',
+    ],
+  ),
+  TemaPublicacion(
+    'materiales',
+    'Materiales',
+    'Para un arreglo',
+    Icono.file,
+    categoria: 'materiales',
+    plantillas: ['Necesito materiales para un arreglo'],
+  ),
+  TemaPublicacion(
+    'tramites',
+    'Celular y trámites',
+    'Usar el celular, papeles',
+    Icono.book,
+    categoria: 'habilidades',
+    plantillas: [
+      'Necesito ayuda para usar el celular',
+      'Necesito ayuda con un trámite',
+    ],
+  ),
+  TemaPublicacion(
+    'otro',
+    'Otra cosa',
+    null,
+    Icono.plusCircle,
+    categoria: 'otro',
+    plantillas: ['Necesito una mano, vecinos'],
+  ),
+];
+
+const _favoresOfrece = [
+  TemaPublicacion(
+    'compras',
+    'Compras y mandados',
+    'Mercado, farmacia, recibos',
+    Icono.store,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Puedo hacer compras para un vecino',
+      'Puedo traer algo de la farmacia',
+      'Puedo pagar un recibo por un vecino',
+    ],
+  ),
+  TemaPublicacion(
+    'arreglos',
+    'Arreglos en casa',
+    'Agua, luz, puertas',
+    Icono.wrench,
+    categoria: 'habilidades',
+    plantillas: [
+      'Ayudo con arreglos sencillos de agua',
+      'Ayudo con arreglos sencillos de luz',
+      'Ayudo a arreglar puertas y chapas',
+    ],
+  ),
+  TemaPublicacion(
+    'salud',
+    'Salud y compañía',
+    'Acompañar, cuidar',
+    Icono.heartPulse,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Acompaño a un adulto mayor',
+      'Puedo acompañar a un vecino al centro de salud',
+    ],
+  ),
+  TemaPublicacion(
+    'cargar',
+    'Cargar o mover cosas',
+    'Bolsas, muebles',
+    Icono.home,
+    categoria: 'movilidad',
+    plantillas: [
+      'Ayudo a cargar cosas pesadas',
+      'Ayudo a mover muebles',
+      'Puedo llevar a un vecino al centro de salud',
+    ],
+  ),
+  TemaPublicacion(
+    'mascotas',
+    'Mascotas',
+    'Pasear, cuidar',
+    Icono.paw,
+    categoria: 'ayuda_temporal',
+    plantillas: [
+      'Puedo pasear a tu perro',
+      'Puedo cuidar a tu mascota unas horas',
+    ],
+  ),
+  TemaPublicacion(
+    'herramientas',
+    'Herramientas',
+    'Escalera, taladro',
+    Icono.hammer,
+    categoria: 'herramientas',
+    plantillas: ['Presto mi escalera', 'Presto herramientas'],
+  ),
+  TemaPublicacion(
+    'materiales',
+    'Materiales',
+    'Lo que te sobró',
+    Icono.file,
+    categoria: 'materiales',
+    plantillas: ['Regalo materiales que me sobraron'],
+  ),
+  TemaPublicacion(
+    'tramites',
+    'Celular y trámites',
+    'Usar el celular, papeles',
+    Icono.book,
+    categoria: 'habilidades',
+    plantillas: ['Enseño a usar el celular', 'Ayudo con trámites'],
+  ),
+  TemaPublicacion(
+    'otro',
+    'Otra cosa',
+    null,
+    Icono.plusCircle,
+    categoria: 'otro',
+    plantillas: ['Ofrezco una mano a quien la necesite'],
+  ),
+];
+
+const _iconosCategoria = <String, Icono>{
+  'comida': Icono.flame,
+  'bodega': Icono.store,
+  'salud': Icono.heartPulse,
+  'clases': Icono.book,
+  'mascotas': Icono.paw,
+  'herido': Icono.heartPulse,
+  'atrapado': Icono.alert,
+  'adulto_mayor': Icono.users,
+  'sin_agua': Icono.droplet,
+  'sin_alimentos': Icono.store,
+  'derrumbe': Icono.home,
+  'agua': Icono.droplet,
+  'albergue': Icono.home,
+  'medicinas': Icono.heartPulse,
+  'alimentos': Icono.store,
+  'movilidad': Icono.navigation,
+  'herramientas': Icono.hammer,
+};
+
+List<TemaPublicacion> _temasDeServicio() => [
+  for (final o in oficios)
+    if (infoTipo('servicio').categorias.contains(o.categoria))
+      () {
+        final frases = o.texto.isNotEmpty
+            ? _plantillasCostura
+            : plantillasDe('servicio', o.categoria);
+        return TemaPublicacion(
+          o.id,
+          o.etiqueta,
+          frases.first,
+          o.icono,
+          categoria: o.categoria,
+          plantillas: frases,
+        );
+      }(),
+];
+
+/// Opciones del paso 2 para un tipo de publicación.
+List<TemaPublicacion> temasDe(String tipo) => switch (tipo) {
+  'favor_pide' => _favoresPide,
+  'favor_ofrece' => _favoresOfrece,
+  'servicio' => _temasDeServicio(),
+  _ => [
+    for (final c in infoTipo(tipo).categorias)
+      TemaPublicacion(
+        c,
+        etiquetaCategoria(c),
+        null,
+        _iconosCategoria[c] ?? Icono.plusCircle,
+        categoria: c,
+        plantillas: plantillasDe(tipo, c),
+      ),
+  ],
+};

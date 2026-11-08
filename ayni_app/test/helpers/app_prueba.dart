@@ -11,11 +11,13 @@ import 'package:ayni_app/features/familia/application/familia_providers.dart';
 import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/familia/data/selector_foto.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
+import 'package:ayni_app/features/onboarding/application/onboarding_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api_comunidad_falsa.dart';
 import 'fake_auth_repository.dart';
@@ -33,6 +35,7 @@ class AppPrueba {
     bool fallarAuth = false,
     GpsFalso? gps,
     this.familiaCifrada = false,
+    this.primerUso = false,
   }) : auth = FakeAuthRepository(fallarAlCrear: fallarAuth, rol: rol),
        srv = ServidorFalso(usuario: null),
        api = ApiComunidadFalsa()..moderador = rol == 'moderador',
@@ -43,6 +46,10 @@ class AppPrueba {
     api.arriba = hayRed;
     srv.arriba = hayRed;
   }
+
+  /// Falso (lo normal en las pruebas): el consentimiento ya está aceptado.
+  final bool primerUso;
+  late final SharedPreferences preferencias;
 
   final FakeAuthRepository auth;
   final ServidorFalso srv;
@@ -60,6 +67,7 @@ class AppPrueba {
   /// abierto (tel:, sms:) sin tocar el sistema.
   final lector = LectorFalso();
   final enlacesAbiertos = <Uri>[];
+  final textosCompartidos = <String>[];
 
   /// «Mi familia» en memoria NO está cifrada; con true se finge que sí,
   /// solo para probar los textos que dependen de ello.
@@ -77,9 +85,19 @@ class AppPrueba {
   }
 
   Future<void> arrancar(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(
+      primerUso
+          ? const {}
+          : const {
+              claveVersionConsentimiento: versionConsentimiento,
+              claveFechaConsentimiento: '2026-11-08T00:00:00.000Z',
+            },
+    );
+    preferencias = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          preferenciasProvider.overrideWithValue(preferencias),
           authRepositoryProvider.overrideWithValue(auth),
           ayniDatabaseProvider.overrideWithValue(db),
           apiRemotaProvider.overrideWithValue(srv),
@@ -94,6 +112,9 @@ class AppPrueba {
             enlacesAbiertos.add(uri);
             return true;
           }),
+          compartirTextoProvider.overrideWithValue(
+            (texto) async => textosCompartidos.add(texto),
+          ),
           familiaAbiertaProvider.overrideWith(
             (_) async => FamiliaAbierta(
               db: familia,
@@ -131,6 +152,7 @@ void testApp(
   bool fallarAuth = false,
   GpsFalso Function()? gps,
   bool familiaCifrada = false,
+  bool primerUso = false,
 }) => testWidgets(timeout: const Timeout(Duration(seconds: 45)), nombre, (
   tester,
 ) async {
@@ -140,6 +162,7 @@ void testApp(
     fallarAuth: fallarAuth,
     gps: gps?.call(),
     familiaCifrada: familiaCifrada,
+    primerUso: primerUso,
   );
   await app.arrancar(tester);
   try {
@@ -159,39 +182,45 @@ Future<void> arriba(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Va a una sección como lo haría la persona: las pestañas de la barra
-/// inferior (Inicio, Mapa, Publicar, Perfil) se tocan directamente; las
-/// cuatro tareas principales (Servicios, Favores, SOS, Buscar persona) son
-/// tarjetas de Inicio, así que se va a Inicio y se toca la tarjeta
-/// (1 toque desde Inicio, como pide el rediseño).
-Future<void> irA(WidgetTester tester, String pestana) async {
-  const tarjetas = {
-    'Servicios': 'card-servicios',
-    'Favores': 'card-favores',
-    'SOS': 'card-sos',
-    'Buscar persona': 'card-buscar',
-  };
-  final clave = tarjetas[pestana];
-  if (clave == null) {
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text(pestana),
-      ),
-    );
+/// Secciones que no están en la barra inferior: se abren desde Inicio.
+const _accesosDesdeInicio = {
+  'Servicios': ['ir-servicios'],
+  'Favores': ['ir-favores'],
+  'SOS': ['ir-sos', 'acceso-sos'],
+  'Buscar persona': ['ir-buscar-persona'],
+  'Tablero': ['ir-tablero'],
+  'Directorio': ['ir-directorio'],
+  'Recursos': ['ir-recursos'],
+};
+
+/// Va a una pestaña de la barra inferior o a una sección que se abre desde
+/// Inicio, volviendo antes de cualquier pantalla interior.
+Future<void> irA(WidgetTester tester, String destino) async {
+  final volver = find.byKey(const Key('encabezado-volver'));
+  while (volver.evaluate().isNotEmpty) {
+    await tester.tap(volver);
     await tester.pumpAndSettle();
-    return;
   }
+  final claves = _accesosDesdeInicio[destino];
   await tester.tap(
     find.descendant(
       of: find.byType(NavigationBar),
-      matching: find.text('Inicio'),
+      matching: find.text(claves == null ? destino : 'Inicio'),
     ),
   );
   await tester.pumpAndSettle();
-  // Si el aviso de emergencia está activo, el acceso a SOS también está
-  // arriba; la tarjeta sigue existiendo y es el camino normal.
-  await tocar(tester, find.byKey(Key(clave)));
+  if (claves == null) return;
+  await arriba(tester);
+  // Sin internet, Servicios y Favores se eligen en una hoja.
+  final hoja = find.byKey(const Key('ir-servicios-favores'));
+  if ((destino == 'Servicios' || destino == 'Favores') &&
+      hoja.evaluate().isNotEmpty) {
+    await tocar(tester, hoja);
+  }
+  final acceso = claves
+      .map((c) => find.byKey(Key(c)))
+      .firstWhere((f) => f.evaluate().isNotEmpty);
+  await tocar(tester, acceso);
 }
 
 /// Hace scroll (también en listas perezosas) hasta dejar el widget
@@ -240,7 +269,13 @@ Future<void> pedirSos(
   final boton = find.byKey(const Key('boton-sos'));
   await ver(tester, boton);
   await mantenerPresionado(tester, boton, const Duration(milliseconds: 3200));
-  await tester.tap(find.byKey(Key('sos-$categoria')));
+  final opcion = find.byKey(Key('sos-$categoria'));
+  if (opcion.evaluate().isEmpty) {
+    await tocar(tester, find.byKey(const Key('sos-otra-urgencia')));
+  }
+  await tester.ensureVisible(opcion);
+  await tester.pumpAndSettle();
+  await tester.tap(opcion);
   await tester.pumpAndSettle();
   if (esperar) {
     for (var i = 0; i < 6; i++) {

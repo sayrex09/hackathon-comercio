@@ -9,7 +9,8 @@ import '../data/familia_database.dart';
 import '../data/familia_repository.dart';
 import '../data/selector_foto.dart';
 import 'familia_comunes.dart';
-import 'familia_screen.dart' show ListaContactosFamilia, PerfilBusquedaForm;
+import 'familia_widgets.dart' show ListaContactos;
+import 'perfil_busqueda_form.dart';
 
 // Igual que el resto de features/familia: sin Supabase, sin red y sin sync
 // (test/familia/familia_aislamiento_test.dart). «Reportar como
@@ -387,7 +388,8 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
                   );
                   await repo.eliminarMiembro(o.id);
                   _saliendo = true;
-                  if (context.mounted) Navigator.of(context).pop();
+                  // La ficha de abajo ya no existe: vuelve a la lista.
+                  if (context.mounted) context.go('/familia');
                 },
               ),
           ],
@@ -773,7 +775,7 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
                 minimumSize: const Size.fromHeight(52),
               ),
               onPressed: () =>
-                  GoRouter.of(context).push('/familia/reportar/${o.id}'),
+                  GoRouter.of(context).push('/familia/${o.id}/reportar'),
               icon: const Icon(Icons.person_search),
               label: const Text('Reportar como desaparecido'),
             ),
@@ -784,7 +786,7 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
               style: TextStyle(color: AyniPaleta.textoSuave),
             ),
             const Divider(height: 32),
-            ListaContactosFamilia(miembroId: o.id, incrustada: true),
+            ListaContactos(miembroId: o.id),
             const Divider(height: 32),
             PerfilBusquedaForm(miembro: o),
           ],
@@ -963,49 +965,51 @@ class _BarraGuardar extends StatelessWidget {
   final VoidCallback onCancelar;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AyniPaleta.superficie,
-    elevation: 8,
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                key: const Key('cancelar-integrante'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
+  Widget build(BuildContext context) {
+    final cancelar = OutlinedButton(
+      key: const Key('cancelar-integrante'),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+      onPressed: guardando ? null : onCancelar,
+      child: const Text('Cancelar', textAlign: TextAlign.center),
+    );
+    final guardar = FilledButton.icon(
+      key: const Key('guardar-integrante'),
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+      onPressed: guardando ? null : onGuardar,
+      icon: guardando
+          ? const SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.save_outlined),
+      label: const Text('Guardar familiar', textAlign: TextAlign.center),
+    );
+    // Con letra grande (≥ 150 %) los dos botones lado a lado partían
+    // «Cancelar» letra por letra y la barra no cabía encima del teclado:
+    // se apilan, «Guardar» arriba.
+    final grande = MediaQuery.textScalerOf(context).scale(10) >= 15;
+    return Material(
+      color: AyniPaleta.superficie,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: grande
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [guardar, const SizedBox(height: 8), cancelar],
+                )
+              : Row(
+                  children: [
+                    Expanded(child: cancelar),
+                    const SizedBox(width: 12),
+                    Expanded(flex: 2, child: guardar),
+                  ],
                 ),
-                onPressed: guardando ? null : onCancelar,
-                child: const Text('Cancelar', textAlign: TextAlign.center),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              flex: 2,
-              child: FilledButton.icon(
-                key: const Key('guardar-integrante'),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: guardando ? null : onGuardar,
-                icon: guardando
-                    ? const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.save_outlined),
-                label: const Text(
-                  'Guardar familiar',
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            ),
-          ],
         ),
       ),
-    ),
-  );
+    );
+  }
 }

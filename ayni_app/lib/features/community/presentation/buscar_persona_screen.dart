@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme.dart';
 import '../../../core/accesibilidad/voz_y_enlaces.dart';
 import '../../../shared/ui/componentes.dart';
+import '../../../shared/widgets/ayni_ui.dart';
 
 /// Pantalla 5 — Buscar persona.
 ///
@@ -37,15 +38,12 @@ class _BuscarPersonaState extends ConsumerState<BuscarPersonaScreen> {
     const tono = AyniPaleta.buscar;
     return Column(
       children: [
-        const EncabezadoSeccion(
-          titulo: 'Buscar persona',
-          icono: Icons.person_search,
-          tono: tono,
-        ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             children: [
+              const AyniTitular(titulo: 'Buscar persona'),
+              const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
@@ -139,7 +137,7 @@ class _BuscarPersonaState extends ConsumerState<BuscarPersonaScreen> {
       icono: Icons.crisis_alert,
       tonoAccion: AyniPaleta.emergencia,
       accion: 'Ir a SOS',
-      onTap: () => context.go('/sos'),
+      onTap: () => context.push('/sos'),
     ),
     _Paso(
       key: const Key('bp-encontrada-105'),

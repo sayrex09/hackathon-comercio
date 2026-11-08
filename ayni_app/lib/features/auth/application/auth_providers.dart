@@ -63,6 +63,12 @@ class SesionController extends AsyncNotifier<Sesion> {
 }
 
 /// Perfil propio vía RPC; se recalcula cuando cambia la sesión.
+/// Se lee de la sesión para que funcione sin red. El servidor marca como
+/// verificada toda cuenta que deja de ser anónima.
+final cuentaVerificadaProvider = Provider<bool>(
+  (ref) => ref.watch(sesionProvider).value?.anonima == false,
+);
+
 final miPerfilProvider = FutureProvider<Perfil?>((ref) async {
   await ref.watch(sesionProvider.future);
   return ref.watch(authRepositoryProvider).miPerfil();

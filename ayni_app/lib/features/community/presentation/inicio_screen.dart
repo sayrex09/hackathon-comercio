@@ -2,324 +2,390 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../app/theme.dart';
+import '../../../app/tokens.dart';
+import '../../../core/db/db_providers.dart';
+import '../../../core/location/geo.dart';
+import '../../../core/sync/modo.dart';
 import '../../../core/sync/sync_providers.dart';
-import '../../../shared/ui/componentes.dart';
 import '../../../shared/ui/indicadores.dart';
+import '../../../shared/widgets/ayni_ui.dart';
 import '../../auth/application/auth_providers.dart';
-import 'estado_sync_card.dart';
-import 'widgets.dart';
 
-/// Pantalla 1 — Inicio. Estilo Friendly Minimalist Dashboard idéntico a la referencia visual.
-class InicioScreen extends ConsumerWidget {
-  const InicioScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final perfil = ref.watch(miPerfilProvider);
-    final emergencia = ref.watch(
-      modoProvider.select((m) => m.value?.emergenciaDeclarada ?? false),
-    );
-    final esModerador = perfil.value?.esModerador ?? false;
-    final nombre = _primerNombre(perfil.value?.nombre);
-
-    return RefreshIndicator(
-      onRefresh: () => ref.read(syncEngineProvider).sincronizar(forzar: true),
-      child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Header superior con logo y accesos rápidos (Familia / Moderación)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const _Marca(),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (esModerador)
-                      IconButton(
-                        key: const Key('ir-moderacion'),
-                        tooltip: 'Moderación',
-                        icon: const Icon(
-                          Icons.admin_panel_settings_outlined,
-                          color: AyniPaleta.textoSuave,
-                        ),
-                        onPressed: () => context.push('/moderacion'),
-                      ),
-                    IconButton(
-                      key: const Key('ir-familia'),
-                      tooltip: 'Mi familia',
-                      icon: const Icon(
-                        Icons.family_restroom,
-                        color: AyniPaleta.textoSuave,
-                      ),
-                      onPressed: () => context.push('/familia'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // Saludo principal
-            Semantics(
-              header: true,
-              child: Text(
-                'Hola, $nombre 👋',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: AyniPaleta.texto,
-                      fontSize: 28,
-                    ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Elige lo que necesitas',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: AyniPaleta.textoSuave,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18,
-                  ),
-            ),
-            const SizedBox(height: 16),
-
-            // Barra combinada de estado (Conectado | Ubicación activa)
-            const Center(child: _BarraEstadoCombinada()),
-            const SizedBox(height: 16),
-
-            if (emergencia)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: BotonPrincipal(
-                  key: const Key('acceso-sos'),
-                  tono: AyniPaleta.emergencia,
-                  icono: Icons.sos,
-                  etiqueta: 'Emergencia activa · Ir a SOS',
-                  onPressed: () => context.go('/sos'),
-                ),
-              ),
-
-            // Cuadrícula 2x2 de tarjetas principales
-            const _Cuadricula(),
-            const SizedBox(height: 20),
-
-            // Estado de sincronización y sesión (con claves requeridas por tests)
-            const EstadoSyncCard(),
-            const _EstadoSesion(),
-            const SizedBox(height: 16),
-
-            // Secciones comunitarias adicionales
-            const SeccionPublicaciones(
-              titulo: '🆘 Piden ayuda cerca',
-              grupo: 'reportes',
-              verTodo: '/sos',
-              vacio: 'Nadie pide ayuda cerca (según lo descargado).',
-            ),
-            const SeccionPublicaciones(
-              titulo: '🔧 Servicios cerca',
-              grupo: 'servicios',
-              verTodo: '/servicios',
-            ),
-            const SeccionPublicaciones(
-              titulo: '🤝 Favores',
-              grupo: 'favores',
-              verTodo: '/favores',
-            ),
-            const SizedBox(height: 8),
-            const MisPublicacionesLocales(),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static String _primerNombre(String? nombre) {
-    final n = nombre?.trim() ?? '';
-    if (n.isEmpty || n.toLowerCase() == 'vecino') return 'vecino';
-    return n.split(RegExp(r'\s+')).first;
-  }
+/// Qué muestra Inicio según el modo. El rol solo añade el panel de moderación.
+enum VarianteInicio {
+  normal,
+  sinInternet,
+  emergenciaActiva,
+  emergenciaSinConfirmar,
 }
 
-class _Marca extends StatelessWidget {
-  const _Marca();
+/// Solo el servidor declara una emergencia: perder la red nunca crea una, y
+/// sin red la última conocida pasa a «sin confirmar», nunca a rojo.
+VarianteInicio varianteInicio(ModoOperacion modo) {
+  if (modo.emergenciaDeclarada) {
+    return modo.enLinea
+        ? VarianteInicio.emergenciaActiva
+        : VarianteInicio.emergenciaSinConfirmar;
+  }
+  return modo.offline ? VarianteInicio.sinInternet : VarianteInicio.normal;
+}
+
+/// Lo que lee «Escuchar» en Inicio.
+String lecturaInicio(ModoOperacion modo, String saludo) =>
+    switch (varianteInicio(modo)) {
+      VarianteInicio.normal =>
+        '$saludo. Puedes pedir ayuda con SOS, o entrar a Servicios, Favores, '
+            'Mi familia o Buscar persona.',
+      VarianteInicio.sinInternet =>
+        '$saludo. No tienes internet. Ves lo guardado y lo que publiques se '
+            'enviará solo. Puedes pedir ayuda con SOS.',
+      VarianteInicio.emergenciaActiva =>
+        '$saludo. Emergencia activa: ${modo.emergencia!.titulo}. Puedes pedir '
+            'ayuda con SOS, o ver el tablero de ayuda y el directorio.',
+      VarianteInicio.emergenciaSinConfirmar =>
+        '$saludo. Emergencia sin confirmar: ${modo.emergencia!.titulo}. Sin '
+            'internet no sabemos si sigue activa. Puedes pedir ayuda con SOS.',
+    };
+
+String _enCola(int n) => switch (n) {
+  0 => 'Nada en cola',
+  1 => '1 publicación en cola',
+  _ => '$n publicaciones en cola',
+};
+
+class _Opcion {
+  const _Opcion(
+    this.clave,
+    this.icono,
+    this.titulo,
+    this.detalle,
+    this.alTocar,
+  );
+
+  final String clave;
+  final Icono icono;
+  final String titulo;
+  final String detalle;
+  final VoidCallback alTocar;
+}
+
+class _Variante {
+  const _Variante({
+    required this.estado,
+    required this.claveSos,
+    required this.tituloSos,
+    required this.detalleSos,
+    required this.opciones,
+    this.tituloOpciones,
+    this.nota,
+    this.amplia = false,
+  });
+
+  final List<Widget> estado;
+  final String claveSos;
+  final String tituloSos;
+  final String detalleSos;
+  final List<_Opcion> opciones;
+  final String? tituloOpciones;
+  final String? nota;
+
+  /// Agrupa zona con SOS y título con lista, como el Inicio del vecino.
+  final bool amplia;
+}
+
+class _Secundario extends StatelessWidget {
+  const _Secundario(this.texto);
+
+  final String texto;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'AYNI',
-    excludeSemantics: true,
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Image.asset('assets/images/ayni_simbolo.png', height: 44),
-        const SizedBox(width: 8),
-        Text(
-          'AYNI',
-          style: TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 1.2,
-            color: AyniPaleta.marca.principal,
-          ),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => Text(
+    texto,
+    style: AyniTexto.secundario.copyWith(color: AyniColor.textoSec),
   );
 }
 
-/// Barra combinada [ Conectado | Ubicación activa ]
-class _BarraEstadoCombinada extends StatelessWidget {
-  const _BarraEstadoCombinada();
+class InicioScreen extends ConsumerWidget {
+  const InicioScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: AyniPaleta.superficie,
-        // Píldora en una línea (radio ≥ mitad del alto); si las pastillas
-        // pasan a dos líneas, esquinas redondeadas que no las recortan.
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: AyniPaleta.borde),
-        boxShadow: AyniMedidas.sombra,
-      ),
-      // Wrap: con pantalla pequeña o letra al 150–200 % la ubicación baja a
-      // una segunda línea en vez de desbordar. Sin separador «|»: el lector
-      // de pantalla lo anunciaba como un elemento más.
-      child: const Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        runSpacing: 8,
-        children: [IndicadorConexion(), IndicadorUbicacion()],
-      ),
-    );
-  }
-}
-
-/// Las cuatro tareas principales en cuadrícula 2x2.
-class _Cuadricula extends StatelessWidget {
-  const _Cuadricula();
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        const espacio = AyniMedidas.separacion;
-        final ancho = (c.maxWidth - espacio) / 2;
-        final titulo = MediaQuery.textScalerOf(context)
-            .clamp(maxScaleFactor: 1.3)
-            .scale(22);
-        final contenido = 24 + 64 + 10 + 2 * 1.1 * titulo + 8;
-        final porAncho = (ancho * 0.82).clamp(130.0, 180.0);
-        final alto = porAncho > contenido ? porAncho : contenido;
-        Widget tarjeta(Widget t) => SizedBox(height: alto, child: t);
-        return Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: tarjeta(
-                    TarjetaAccion(
-                      key: const Key('card-servicios'),
-                      titulo: 'Servicios',
-                      descripcion: 'Comercios y servicios',
-                      icono: Icons.storefront,
-                      tono: AyniPaleta.servicios,
-                      onTap: () => context.go('/servicios'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: espacio),
-                Expanded(
-                  child: tarjeta(
-                    TarjetaAccion(
-                      key: const Key('card-favores'),
-                      titulo: 'Favores',
-                      descripcion: 'Pedir u ofrecer favor',
-                      icono: Icons.volunteer_activism,
-                      tono: AyniPaleta.favores,
-                      onTap: () => context.go('/favores'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: espacio),
-            Row(
-              children: [
-                Expanded(
-                  child: tarjeta(
-                    TarjetaAccion(
-                      key: const Key('card-sos'),
-                      titulo: 'SOS',
-                      descripcion: 'Pedir ayuda ahora',
-                      icono: Icons.crisis_alert,
-                      tono: AyniPaleta.emergencia,
-                      onTap: () => context.go('/sos'),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: espacio),
-                Expanded(
-                  child: tarjeta(
-                    TarjetaAccion(
-                      key: const Key('card-buscar'),
-                      titulo: 'Buscar persona',
-                      descripcion: 'Buscar o reportar',
-                      icono: Icons.person_search,
-                      tono: AyniPaleta.buscar,
-                      onTap: () => context.go('/buscar-persona'),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
+  void _elegirServiciosOFavores(BuildContext context) {
+    mostrarAyniHoja<void>(
+      context,
+      titulo: 'Servicios y Favores',
+      hijos: (hoja) {
+        AyniFila fila(String clave, Icono icono, String titulo, String ruta) =>
+            AyniFila(
+              key: Key(clave),
+              icono: icono,
+              titulo: titulo,
+              alTocar: () {
+                Navigator.pop(hoja);
+                context.push(ruta);
+              },
+            );
+        return [
+          AyniLista(
+            hijos: [
+              fila('ir-servicios', Icono.wrench, 'Servicios', '/servicios'),
+              fila('ir-favores', Icono.heart, 'Favores', '/favores'),
+            ],
+          ),
+        ];
       },
     );
   }
-}
 
-/// Sesión y rol (con clave 'estado-sesion' requerida por tests).
-class _EstadoSesion extends ConsumerWidget {
-  const _EstadoSesion();
+  _Variante _variante(
+    BuildContext context, {
+    required ModoOperacion modo,
+    required bool moderador,
+    required int pendientes,
+  }) {
+    void ir(String ruta) => context.push(ruta);
+    final panel = _Opcion(
+      'ir-moderacion',
+      Icono.shield,
+      'Panel de moderación',
+      'Declarar o cerrar una emergencia',
+      () => ir('/moderacion'),
+    );
+    _Opcion familia(String detalle) => _Opcion(
+      'ir-familia',
+      Icono.users,
+      'Mi familia',
+      detalle,
+      () => ir('/familia'),
+    );
+    final buscar = _Opcion(
+      'ir-buscar-persona',
+      Icono.search,
+      'Buscar persona',
+      'Buscar o reportar a alguien',
+      () => ir('/buscar-persona'),
+    );
+    _Opcion directorio(String titulo, String detalle) => _Opcion(
+      'ir-directorio',
+      Icono.phone,
+      titulo,
+      detalle,
+      () => ir('/emergencia/directorio'),
+    );
+    _Opcion tablero(String detalle) => _Opcion(
+      'ir-tablero',
+      Icono.file,
+      'Tablero de ayuda',
+      detalle,
+      () => ir('/emergencia/tablero'),
+    );
+    final confirmada = modo.emergenciaConfirmadaEn;
+    final contacto = modo.ultimoContacto;
+    final titulo = modo.emergencia?.titulo;
+
+    return switch (varianteInicio(modo)) {
+      VarianteInicio.normal => _Variante(
+        amplia: !moderador,
+        estado: [IndicadorUbicacion(sufijo: moderador ? 'Moderación' : null)],
+        claveSos: 'ir-sos',
+        tituloSos: 'Emergencia (SOS)',
+        detalleSos: 'Pide ayuda a tus vecinos',
+        tituloOpciones: '¿En qué te ayudamos hoy?',
+        opciones: [
+          _Opcion(
+            'ir-servicios',
+            Icono.wrench,
+            'Servicios',
+            'Gasfitero, electricista y más',
+            () => ir('/servicios'),
+          ),
+          _Opcion(
+            'ir-favores',
+            Icono.heart,
+            'Favores',
+            'Pide o presta una mano',
+            () => ir('/favores'),
+          ),
+          familia('Guardado solo en tu celular'),
+          buscar,
+          if (moderador) panel,
+        ],
+      ),
+      VarianteInicio.sinInternet => _Variante(
+        estado: const [
+          _Secundario(
+            'Solo falta señal. Ves lo guardado y lo que publiques se enviará '
+            'solo.',
+          ),
+        ],
+        claveSos: 'ir-sos',
+        tituloSos: 'SOS',
+        detalleSos: 'Se guarda y se envía por red cercana o SMS',
+        tituloOpciones: 'Atajos',
+        opciones: [
+          directorio(
+            'Directorio de emergencia',
+            'Teléfonos y grupos, sin internet',
+          ),
+          familia('Datos y rostros en tu celular'),
+          buscar,
+          _Opcion(
+            'ir-cola',
+            Icono.clock,
+            'Pendientes de envío',
+            _enCola(pendientes),
+            () => ir('/cola'),
+          ),
+          _Opcion(
+            'ir-servicios-favores',
+            Icono.wrench,
+            'Servicios y Favores',
+            contacto == null
+                ? 'Copia guardada en tu celular'
+                : 'Copia guardada ${haceCuanto(contacto)}',
+            () => _elegirServiciosOFavores(context),
+          ),
+        ],
+      ),
+      VarianteInicio.emergenciaActiva => _Variante(
+        estado: [
+          AyniEstadoEmergencia('Emergencia activa: $titulo'),
+          _Secundario(
+            confirmada == null
+                ? 'Declarada por la moderación'
+                : 'Declarada por la moderación · confirmada a las '
+                      '${horaCorta(confirmada)}',
+          ),
+        ],
+        claveSos: 'acceso-sos',
+        tituloSos: 'Pedir ayuda (SOS)',
+        detalleSos: 'Quien te ayude verá tu ubicación exacta',
+        tituloOpciones: 'Lo más importante ahora',
+        opciones: [
+          tablero('Vecinos que necesitan una mano'),
+          directorio('Directorio y grupos', 'Funciona sin internet'),
+          _Opcion(
+            'ir-recursos',
+            Icono.droplet,
+            'Recursos',
+            'Agua, atención y zonas seguras',
+            () => ir('/emergencia/recursos'),
+          ),
+          buscar,
+          // Sin esto, la moderación no podría cerrar la emergencia.
+          if (moderador) panel,
+        ],
+        nota: 'Servicios y Favores vuelven cuando termine la emergencia.',
+      ),
+      VarianteInicio.emergenciaSinConfirmar => _Variante(
+        estado: [
+          const AyniEstadoEmergencia(
+            'Emergencia sin confirmar',
+            color: AyniColor.avisoTexto,
+          ),
+          _Secundario(
+            confirmada == null
+                ? 'Sin internet no sabemos si sigue activa.'
+                : 'Confirmada por última vez a las ${horaCorta(confirmada)}. '
+                      'Sin internet no sabemos si sigue activa.',
+          ),
+        ],
+        claveSos: 'acceso-sos',
+        tituloSos: 'Pedir ayuda (SOS)',
+        detalleSos: 'Se envía por red cercana o SMS',
+        opciones: [
+          tablero(
+            contacto == null
+                ? 'Última copia guardada'
+                : 'Última copia guardada · ${horaCorta(contacto)}',
+          ),
+          directorio('Directorio y grupos', 'Funciona sin internet'),
+          buscar,
+        ],
+      ),
+    };
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final modo = ref.watch(modoProvider).value ?? const ModoOperacion();
     final sesion = ref.watch(sesionProvider);
-    final perfil = ref.watch(miPerfilProvider);
-    return Card(
-      child: ListTile(
-        key: const Key('estado-sesion'),
-        leading: Icon(
-          Icons.verified_user_outlined,
-          color: AyniPaleta.marca.principal,
+    final moderador = ref.watch(miPerfilProvider).value?.esModerador ?? false;
+    final v = _variante(
+      context,
+      modo: modo,
+      moderador: moderador,
+      pendientes: ref.watch(pendientesProvider).value ?? 0,
+    );
+    final cerca = v.amplia ? AyniEspacio.e12 : AyniEspacio.e16;
+    final lejos = v.amplia ? AyniEspacio.e24 : AyniEspacio.e16;
+    final tituloOpciones = v.tituloOpciones;
+    final nota = v.nota;
+    return RefreshIndicator(
+      onRefresh: () => ref.read(syncEngineProvider).sincronizar(forzar: true),
+      child: ListView(
+        // Aunque todo quepa en pantalla, se puede tirar para sincronizar.
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AyniEspacio.e16,
+          0,
+          AyniEspacio.e16,
+          AyniEspacio.e16,
         ),
-        title: Text(
-          sesion.hasError && !sesion.hasValue
-              ? 'Sin sesión (sin conexión con el servidor)'
-              : switch (sesion.value) {
-                  final s? =>
-                    s.anonima ? 'Sesión anónima' : 'Cuenta verificada',
-                  null => 'Conectando…',
-                },
-        ),
-        subtitle: Text(
-          perfil.hasError && !perfil.hasValue
-              ? 'No se pudo cargar tu perfil'
-              : switch (perfil.value) {
-                  final p? => 'Hola, ${p.nombre} · rol: ${p.rol}',
-                  null => '',
-                },
-        ),
+        children: [
+          // Riverpod reintenta solo los providers fallidos: durante el
+          // reintento el estado es "cargando" pero conserva el error.
+          if (sesion.hasError && !sesion.hasValue) ...[
+            const AyniAviso(
+              'Sin sesión (sin conexión con el servidor). Puedes pedir ayuda '
+              'y ver lo guardado.',
+              tono: TonoAviso.aviso,
+            ),
+            const SizedBox(height: AyniEspacio.e16),
+          ],
+          if (ref.watch(baseReiniciadaProvider)) ...[
+            const AyniAviso(
+              'Se reinició el almacenamiento local: los datos anteriores de '
+              'este teléfono no se podían leer.',
+              tono: TonoAviso.aviso,
+            ),
+            const SizedBox(height: AyniEspacio.e16),
+          ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AyniEspacio.e16,
+            children: v.estado,
+          ),
+          SizedBox(height: cerca),
+          AyniMosaicoSos(
+            key: Key(v.claveSos),
+            titulo: v.tituloSos,
+            detalle: v.detalleSos,
+            alTocar: () => context.push('/sos'),
+          ),
+          SizedBox(height: lejos),
+          if (tituloOpciones != null) ...[
+            Text(
+              tituloOpciones,
+              style: AyniTexto.seccion.copyWith(color: AyniColor.texto),
+            ),
+            SizedBox(height: cerca),
+          ],
+          AyniLista(
+            hijos: [
+              for (final o in v.opciones)
+                AyniFila(
+                  key: Key(o.clave),
+                  icono: o.icono,
+                  titulo: o.titulo,
+                  detalle: o.detalle,
+                  alTocar: o.alTocar,
+                ),
+            ],
+          ),
+          if (nota != null) ...[
+            const SizedBox(height: AyniEspacio.e16),
+            _Secundario(nota),
+          ],
+        ],
       ),
     );
   }

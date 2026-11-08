@@ -65,6 +65,39 @@ void main() {
     },
   );
 
+  test('solo el año: lo guarda tal cual y NO lo marca aproximado', () async {
+    final id = await repo.guardarFamiliar(
+      const DatosFamiliar(
+        nombre: 'Tía Rosa',
+        parentesco: 'Otro',
+        anioNacimiento: 1980,
+      ),
+    );
+    final m = (await repo.miembro(id))!;
+    expect(m.fechaNacimiento, isNull);
+    expect(m.anioNacimiento, 1980);
+    expect(m.nacimientoAproximado, isFalse);
+    expect(repo.edadDe(m), 46);
+    for (final malo in [1899, 2027]) {
+      await expectLater(
+        repo.guardarFamiliar(
+          DatosFamiliar(
+            nombre: 'Tía Rosa',
+            parentesco: 'Otro',
+            anioNacimiento: malo,
+          ),
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => '${e.message}',
+            'mensaje',
+            contains('año entre'),
+          ),
+        ),
+      );
+    }
+  });
+
   test('nacimiento opcional: sin fecha ni edad también se guarda', () async {
     final id = await repo.guardarFamiliar(
       const DatosFamiliar(nombre: 'Luz', parentesco: 'Otro'),

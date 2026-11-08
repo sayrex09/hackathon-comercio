@@ -455,6 +455,33 @@ void main() {
     expect(find.text('Último aviso: ya apareció.'), findsOneWidget);
   }, hayRed: false);
 
+  testApp('un familiar con solo el año se edita como año, sin volverlo '
+      'edad aproximada', (tester, app) async {
+    final repo = FamiliaRepository(app.familia);
+    await repo.guardarFamiliar(
+      const DatosFamiliar(
+        nombre: 'Tío Pedro',
+        parentesco: 'Otro',
+        anioNacimiento: 1975,
+      ),
+    );
+    await _abrirFamilia(tester);
+    await _editar(tester, 'Tío Pedro');
+    await _ver(tester, find.byKey(const Key('m-anio')));
+    expect(find.text('1975'), findsOneWidget);
+    // Año imposible: mensaje claro y no guarda.
+    await _escribir(tester, 'm-anio', '1800');
+    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
+    await _ver(tester, find.byKey(const Key('m-anio')));
+    expect(find.textContaining('Escribe un año entre'), findsOneWidget);
+    await _escribir(tester, 'm-anio', '1976');
+    await _tocar(tester, find.byKey(const Key('guardar-integrante')));
+    final m = (await repo.miembros()).single;
+    expect(m.anioNacimiento, 1976);
+    expect(m.nacimientoAproximado, isFalse);
+    expect(m.fechaNacimiento, isNull);
+  });
+
   group('formulario con letra grande, sin desbordes', () {
     for (final (ancho, escala) in [
       (360.0, 1.0),

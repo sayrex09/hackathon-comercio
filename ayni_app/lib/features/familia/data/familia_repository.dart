@@ -40,6 +40,7 @@ class DatosFamiliar {
     required this.parentesco,
     this.fechaNacimiento,
     this.edadAproximada,
+    this.anioNacimiento,
     this.grupoSanguineo,
     this.condicionesMedicas,
     this.medicacion,
@@ -56,9 +57,11 @@ class DatosFamiliar {
   final String nombre;
   final String? parentesco;
 
-  /// Se usa la fecha si hay; si no, la edad aproximada; si no, ninguna.
+  /// Se usa la fecha si hay; si no, la edad aproximada; si no, el año
+  /// (registros de solo año, como los del formulario del Rediseño v4).
   final DateTime? fechaNacimiento;
   final int? edadAproximada;
+  final int? anioNacimiento;
   final String? grupoSanguineo;
   final String? condicionesMedicas;
   final String? medicacion;
@@ -157,8 +160,15 @@ class FamiliaRepository {
   static String? errorNacimiento({
     DateTime? fecha,
     int? edad,
+    int? anio,
     required DateTime hoy,
   }) {
+    if (anio != null) {
+      final minimo = hoy.year - edadMaxima;
+      if (anio < minimo || anio > hoy.year) {
+        return 'Escribe un año entre $minimo y ${hoy.year}.';
+      }
+    }
     if (fecha != null) {
       final dia = DateTime(fecha.year, fecha.month, fecha.day);
       if (dia.isAfter(DateTime(hoy.year, hoy.month, hoy.day))) {
@@ -203,7 +213,9 @@ class FamiliaRepository {
     if (parentesco == null) throw ArgumentError('Elige el parentesco.');
     final fecha = d.fechaNacimiento;
     final edad = fecha == null ? d.edadAproximada : null;
-    if (errorNacimiento(fecha: fecha, edad: edad, hoy: ahora) case final e?) {
+    final anio = fecha == null && edad == null ? d.anioNacimiento : null;
+    if (errorNacimiento(fecha: fecha, edad: edad, anio: anio, hoy: ahora)
+        case final e?) {
       throw ArgumentError(e);
     }
     final foto = d.fotoNueva;
@@ -228,7 +240,7 @@ class FamiliaRepository {
       fechaNacimiento: Value(fecha),
       nacimientoAproximado: Value(edad != null),
       anioNacimiento: Value(
-        fecha?.year ?? (edad == null ? null : ahora.year - edad),
+        fecha?.year ?? (edad == null ? anio : ahora.year - edad),
       ),
       grupoSanguineo: Value(_nulo(d.grupoSanguineo)),
       condicionesMedicas: Value(_nulo(d.condicionesMedicas)),

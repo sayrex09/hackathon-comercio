@@ -34,7 +34,7 @@ class AvatarFamiliar extends ConsumerWidget {
   }
 }
 
-enum _ModoNacimiento { fecha, edad }
+enum _ModoNacimiento { fecha, edad, anio }
 
 /// «Agregar familiar» (id nulo) y «Editar familiar»: el mismo formulario.
 /// Al editar también muestra la sección de emergencia, sus contactos y su
@@ -51,6 +51,7 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
   final _nombre = TextEditingController();
   final _fecha = TextEditingController();
   final _edad = TextEditingController();
+  final _anio = TextEditingController();
   final _sangre = TextEditingController();
   final _condiciones = TextEditingController();
   final _medicacion = TextEditingController();
@@ -63,6 +64,7 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
     _nombre,
     _fecha,
     _edad,
+    _anio,
     _sangre,
     _condiciones,
     _medicacion,
@@ -125,10 +127,14 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
         if (f != null) {
           _modo = _ModoNacimiento.fecha;
           _fecha.text = _formatearFecha(f);
-        } else if (m.anioNacimiento != null) {
-          // Registros anteriores (solo año) o edad aproximada.
+        } else if (m.anioNacimiento != null && m.nacimientoAproximado) {
           _modo = _ModoNacimiento.edad;
           _edad.text = '${FamiliaRepository.edadEn(m, DateTime.now())}';
+        } else if (m.anioNacimiento != null) {
+          // Solo el año (registros anteriores o del Rediseño v4): se
+          // conserva como año, sin volverlo una edad aproximada.
+          _modo = _ModoNacimiento.anio;
+          _anio.text = '${m.anioNacimiento}';
         }
         _sangre.text = m.grupoSanguineo ?? '';
         _condiciones.text = m.condicionesMedicas ?? '';
@@ -211,19 +217,27 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
     String? errNac;
     DateTime? fecha;
     int? edad;
-    if (_modo == _ModoNacimiento.fecha) {
-      try {
-        fecha = _leerFecha(_fecha.text);
-      } on FormatException catch (e) {
-        errNac = e.message;
-      }
-    } else if (_edad.text.trim().isNotEmpty) {
-      edad = int.tryParse(_edad.text.trim());
-      if (edad == null) errNac = 'Escribe la edad solo con números.';
+    int? anio;
+    switch (_modo) {
+      case _ModoNacimiento.fecha:
+        try {
+          fecha = _leerFecha(_fecha.text);
+        } on FormatException catch (e) {
+          errNac = e.message;
+        }
+      case _ModoNacimiento.edad when _edad.text.trim().isNotEmpty:
+        edad = int.tryParse(_edad.text.trim());
+        if (edad == null) errNac = 'Escribe la edad solo con números.';
+      case _ModoNacimiento.anio when _anio.text.trim().isNotEmpty:
+        anio = int.tryParse(_anio.text.trim());
+        if (anio == null) errNac = 'Escribe el año solo con números.';
+      case _:
+        break;
     }
     errNac ??= FamiliaRepository.errorNacimiento(
       fecha: fecha,
       edad: edad,
+      anio: anio,
       hoy: hoy,
     );
     String? errTel;
@@ -260,6 +274,7 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
       parentesco: _parentesco,
       fechaNacimiento: fecha,
       edadAproximada: edad,
+      anioNacimiento: anio,
       grupoSanguineo: t(_sangre),
       condicionesMedicas: t(_condiciones),
       medicacion: t(_medicacion),
@@ -499,6 +514,15 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
                 _errNacimiento = null;
               }),
             ),
+            ChoiceChip(
+              key: const Key('modo-anio'),
+              label: const Text('Solo sé el año'),
+              selected: _modo == _ModoNacimiento.anio,
+              onSelected: (_) => setState(() {
+                _modo = _ModoNacimiento.anio;
+                _errNacimiento = null;
+              }),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -514,6 +538,22 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
             decoration: InputDecoration(
               labelText: 'Fecha de nacimiento (opcional)',
               hintText: 'día/mes/año, ej. 25/12/2015',
+              errorText: _errNacimiento,
+              errorMaxLines: 3,
+            ),
+          )
+        else if (_modo == _ModoNacimiento.anio)
+          TextField(
+            key: const Key('m-anio'),
+            controller: _anio,
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(4),
+            ],
+            decoration: InputDecoration(
+              labelText: 'Año de nacimiento (opcional)',
+              hintText: 'ej. 1980',
               errorText: _errNacimiento,
               errorMaxLines: 3,
             ),

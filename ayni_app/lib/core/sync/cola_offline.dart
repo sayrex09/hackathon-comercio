@@ -127,19 +127,22 @@ class ColaOffline {
     String? descripcion,
     int urgencia = 3,
     String? emergenciaId,
+    String? titulo,
+    int radioM = 1000,
   }) async {
     late String id;
     await _db.transaction(() async {
       id = await crearPublicacion(
         autorId: autorId,
         tipo: 'emergencia_reporte',
-        titulo: 'SOS: $categoria',
+        titulo: titulo ?? 'SOS: $categoria',
         lat: lat,
         lng: lng,
         categoria: categoria,
         descripcion: descripcion,
         urgencia: urgencia,
         emergenciaId: emergenciaId,
+        radioM: radioM,
       );
       await (_db.update(_db.outbox)..where((o) => o.opId.equals(id))).write(
         const OutboxCompanion(tipo: Value('sos')),
@@ -162,6 +165,34 @@ class ColaOffline {
     });
     return id;
   }
+
+  /// Retira un SOS que AÚN NO salió del teléfono (outbox `pendiente` o
+  /// `fallida`): borra la operación, la copia local y el reporte, en una
+  /// transacción. Si ya se está enviando (`enviando`) o ya llegó al
+  /// servidor, no toca nada y devuelve false: entonces hay que cerrarlo con
+  /// [cambiarEstado]. Lo usa «ya apareció» de un aviso de búsqueda, para que
+  /// los datos de la persona no salgan si se encontró antes de tener red.
+  Future<bool> retirarSosNoEnviado({
+    required String autorId,
+    required String id,
+  }) => _db.transaction(() async {
+    final item =
+        await (_db.select(_db.outbox)..where(
+              (o) =>
+                  o.entidadId.equals(id) &
+                  o.tipo.equals('sos') &
+                  o.autorId.equals(autorId) &
+                  o.estado.isIn(const ['pendiente', 'fallida']),
+            ))
+            .getSingleOrNull();
+    if (item == null) return false;
+    await (_db.delete(_db.outbox)..where((o) => o.seq.equals(item.seq))).go();
+    await (_db.delete(
+      _db.publicaciones,
+    )..where((p) => p.clientId.equals(id) & p.pendiente.equals(true))).go();
+    await (_db.delete(_db.reportesSos)..where((r) => r.id.equals(id))).go();
+    return true;
+  });
 
   /// Aval. Si ya hay uno pendiente del mismo usuario para la misma
   /// publicación, no se encola otro (el servidor también es idempotente).

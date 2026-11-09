@@ -196,13 +196,13 @@ class InicioScreen extends ConsumerWidget {
         claveSos: 'ir-sos',
         tituloSos: 'SOS',
         detalleSos: 'Pedir ayuda ahora',
-        // Servicios, Favores, SOS y Buscar persona van en la cuadrícula.
         opciones: [
           familia('Guardado solo en tu celular'),
           if (moderador) panel,
         ],
       ),
       VarianteInicio.sinInternet => _Variante(
+        cuadricula: true,
         estado: const [
           _Secundario(
             'Solo falta señal. Ves lo guardado y lo que publiques se enviará '
@@ -239,6 +239,7 @@ class InicioScreen extends ConsumerWidget {
         ],
       ),
       VarianteInicio.emergenciaActiva => _Variante(
+        cuadricula: true,
         estado: [
           AyniEstadoEmergencia('Emergencia activa: $titulo'),
           _Secundario(
@@ -263,12 +264,12 @@ class InicioScreen extends ConsumerWidget {
             () => ir('/emergencia/recursos'),
           ),
           buscar,
-          // Sin esto, la moderación no podría cerrar la emergencia.
           if (moderador) panel,
         ],
-        nota: 'Servicios y Favores vuelven cuando termine la emergencia.',
+        nota: 'Servicios y Favores activos en la cuadrícula.',
       ),
       VarianteInicio.emergenciaSinConfirmar => _Variante(
+        cuadricula: true,
         estado: [
           const AyniEstadoEmergencia(
             'Emergencia sin confirmar',

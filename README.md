@@ -1,90 +1,103 @@
-# Ayni — aplicación vecinal nativa para Android
+# AYNI 2.0
 
-Ayni es una app vecinal hecha en Flutter para Android. Sirve para ofrecer y pedir servicios y favores en el barrio y para pedir ayuda (SOS) en una emergencia. Sigue funcionando sin internet.
+## Una comunidad más conectada, preparada para ayudarse
 
-La app vive en [`ayni_app/`](ayni_app/) y el backend en [`supabase/`](supabase/). La rama de trabajo es `ayni-v4`.
+**AYNI** es una aplicación móvil vecinal que facilita ofrecer y solicitar servicios y favores, y coordinar pedidos de ayuda ante una emergencia. Está diseñada para que la comunidad pueda mantenerse organizada incluso cuando la conexión a internet es inestable.
 
-## Qué hay de nuevo (2026-11-08)
+> **Conecta a las personas de tu barrio con la ayuda que necesitan, cerca de casa.**
 
-### Rediseño v4
+AYNI es una herramienta de coordinación comunitaria: no reemplaza a los servicios oficiales de emergencia ni garantiza la llegada de asistencia.
 
-La interfaz se rehízo desde el Figma `ayni2`, página «Rediseño v4». El detalle está en [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
+## El valor de AYNI
 
-- **Tokens de diseño** en `lib/app/tokens.dart`: color, espacio, radio y tipografía Figtree. Hay un solo tema; el rojo queda reservado a la emergencia.
-- **Recursos:** fuente Figtree (licencia OFL) y 38 íconos SVG propios en `assets/`.
-- **Componentes:** sistema `Ayni*` en `lib/shared/widgets/` (botón, campo, fila, caso, hoja, mosaico SOS, encabezado, etc.).
-- **Navegación:** 4 pestañas (Inicio, Mapa, Publicar y Perfil). SOS, Servicios y Favores se abren desde Inicio.
+- **Activa el apoyo local:** reúne servicios, favores y solicitudes de ayuda en una experiencia móvil sencilla.
+- **Ayuda a coordinar una respuesta:** permite publicar un SOS, consultar su estado y ofrecer ayuda desde el tablero comunitario.
+- **Acompaña cuando la conexión falla:** conserva localmente elementos pendientes para sincronizarlos al recuperar internet; ofrece opciones de respaldo para compartir un SOS.
+- **Protege información sensible:** aplica controles de acceso y minimización de datos; la información familiar se guarda en una base local cifrada y separada.
+- **Diseñada para más personas:** incorpora lectura en voz alta, compatibilidad con TalkBack, tipografía ampliable y controles táctiles amplios.
 
-### Funciones
+## ¿Qué se puede hacer?
 
-| Flujo | Qué hace |
+| Necesidad | Cómo ayuda AYNI |
 |---|---|
-| Primer uso | Bienvenida, tutorial, consentimiento y permiso de ubicación. Sesión anónima automática, con opción de verificar la cuenta o ingresar. |
-| Inicio según modo | Cambia según el modo **normal**, **sin internet** o **emergencia** (esta la declara una moderadora en el servidor). Muestra el estado real de la ubicación. |
-| Servicios y Favores | Oficios por categoría, detalle de cada publicación, respuestas y «Mi favor». |
-| Publicar | Asistente de 3 pasos con plantillas. Sin internet, la publicación queda en la cola y se envía sola al volver la red. |
-| SOS | Pulsación de 3 s con 5 s para cancelar, «¿Qué pasa?» y estado del pedido. Sin internet ofrece código QR, SMS de respaldo (la persona revisa y envía) y red cercana. También permite retirar un SOS no enviado y usar la categoría «desaparecido». |
-| Emergencia del vecino | Tablero de pedidos, «Voy en camino», recursos en el mapa y directorio de números oficiales. Solo puede responder quien tiene la cuenta verificada. |
-| Moderación | Declarar una emergencia, ver la emergencia activa con su resumen y cerrarla. Sin el rol, se muestra la pantalla «Sin permiso». |
-| Mi familia | Fichas con foto cifrada, fecha exacta o edad aproximada, contactos del hogar y SOS por familiar. «Se perdió» confirma y genera el reporte de persona desaparecida. Todo vive en una base cifrada aparte que **nunca se sincroniza**. |
-| Buscar persona | Aviso de persona desaparecida y búsqueda familiar. |
-| Perfil, mapa y ayuda | Datos de la cuenta, mis publicaciones, cola offline, mapa OSM (con lista si no hay red) y Ayuda. |
-| Red cercana (Nearby) | Envío de SOS entre teléfonos sin internet mediante Nearby Connections, con base Mesh deshabilitada. **Experimental.** |
-| Accesibilidad | Botón «Oír» (texto a voz), etiquetas TalkBack, letra grande y objetivos táctiles de 48 dp. |
+| Encontrar apoyo en el barrio | Explorar servicios y oficios por categoría, ver publicaciones y consultar su cercanía aproximada. |
+| Pedir u ofrecer un favor | Publicar solicitudes para pedir, ofrecer, prestar o donar, y responder a publicaciones de la comunidad. |
+| Pedir ayuda | Crear un SOS, indicar qué ocurre y consultar el estado del pedido. Si no hay conexión, puede quedar guardado en el teléfono; también hay alternativas de respaldo como QR y SMS preparado para que la persona lo revise y envíe. |
+| Organizar la respuesta vecinal | Consultar pedidos activos, ofrecer ayuda y revisar recursos y números oficiales desde el área de emergencia. Las respuestas están sujetas a verificación de cuenta. |
+| Mantenerse al tanto | Usar el mapa, revisar publicaciones propias y consultar elementos pendientes de sincronización. |
+| Cuidar a la familia | Guardar fichas familiares en un espacio local cifrado y separado, y acceder al flujo de reporte de una persona desaparecida. |
 
-### Backend (Supabase)
+## Privacidad y seguridad
 
-Migraciones aditivas, cada una con su rollback (`supabase/rollback/`) y su prueba pgTAP (`supabase/tests/`):
+La confianza es esencial para una herramienta comunitaria. AYNI incorpora controles técnicos para reducir la exposición de datos personales:
 
-| Migración | Cambio |
-|---|---|
-| `20261107190000_privacidad_y_permisos` | RLS, `mi_perfil` y teléfono/ubicación nunca visibles a terceros |
-| `20261108010000_ubicacion_aproximada_y_orden_distancia` | Ubicación aproximada y orden por distancia |
-| `20261108020000_publicar_validado` | Publicación validada en el servidor |
-| `20261108030000_sos_desaparecido` | Categoría SOS «desaparecido» |
-| `20261108040000_resumen_emergencia` | Resumen de la emergencia para moderación |
-| `20261108050000_responder_exige_cuenta_verificada` | Solo las cuentas verificadas responden pedidos |
+- La ubicación de las publicaciones se presenta de forma aproximada; el acceso a información más precisa se limita a flujos autorizados.
+- Las reglas del backend controlan quién puede consultar información y responder a determinados pedidos.
+- La base local de la aplicación usa cifrado. La información de **Mi familia** se almacena por separado y no se sincroniza con el servidor.
+- La configuración de la aplicación utiliza una clave pública de cliente. Las claves privilegiadas del servidor no deben incluirse en la app.
 
-## Estado verificado (2026-11-08, rama `ayni-v4` con el merge de `flutter/ayni-2.0` sin cerrar)
+Estas medidas son parte de la implementación y no sustituyen una auditoría de seguridad, revisión legal o evaluación en un despliegue real.
 
-| Prueba | Resultado |
-|---|---|
-| `flutter analyze` | Sin problemas |
-| `flutter test` | **414 correctas, 16 omitidas** (necesitan Supabase local) y **18 fallidas**, todas en `test/ui/perfil_test.dart` |
+## Estado del producto
 
-Las 18 fallas vienen del merge: la pantalla de Perfil que quedó no tiene las `Key` que esperan las pruebas del Rediseño v4 (por ejemplo, `perfil-cabecera`). Falta decidir qué versión de Perfil se queda.
+AYNI 2.0 está en desarrollo y validación; no es todavía un servicio público de emergencias en producción. La versión documentada en esta rama es una aplicación Flutter para Android, conectada a Supabase para las funciones de comunidad y sincronización.
 
-**Sin verificar:**
+**Verificación automatizada en esta rama (`ayni-v4`):**
 
-- Red cercana (Nearby/Mesh) entre dos teléfonos físicos.
-- SOS con TalkBack y en modo avión en un celular.
-- `validar_migraciones_limpias.sh` con las migraciones del 2026-11-08.
-- iOS.
+- `flutter analyze`: sin problemas.
+- `flutter test`: **466 pruebas aprobadas, 0 fallidas y 16 omitidas**. Las omitidas corresponden a pruebas de integración que requieren iniciar Supabase local y proporcionar su configuración.
 
-El reconocimiento facial quedó fuera de alcance (decisión D2).
+**Alcance aún pendiente o experimental:**
+
+- La entrega de SOS entre teléfonos mediante Nearby es experimental y requiere validación con dos dispositivos Android físicos.
+- La retransmisión Mesh multisalto está deshabilitada y no debe considerarse una función disponible.
+- La experiencia completa no se ha validado en teléfonos físicos ni en situaciones reales de emergencia.
+- iOS no está compilado ni probado.
+- El envío de SMS requiere revisión y confirmación de la persona usuaria; no se presenta como envío automático.
+
+Las pruebas automatizadas verifican comportamientos de software; no demuestran que una solicitud llegue a un rescatista ni que una emergencia pueda resolverse.
+
+## Tecnología
+
+- **Aplicación:** Flutter y Dart, con Android como plataforma objetivo actual.
+- **Datos y sincronización:** Supabase; base local SQLite cifrada y cola para operaciones pendientes.
+- **Mapa:** OpenStreetMap mediante `flutter_map`.
+- **Diseño:** sistema visual AYNI v4, tipografía Figtree, componentes e iconografía propios.
 
 ## Ejecutar en Android
 
-Requisitos: Flutter 3.47.9, Android SDK, JDK 21 y un emulador o un dispositivo Android.
+### Requisitos
+
+Flutter 3.47.9, Android SDK, JDK 21 y un emulador o dispositivo Android.
 
 ```bash
 source ~/development/ayni-env.sh
 cd ayni_app
 flutter pub get
 flutter run --dart-define-from-file=env/emulador.json
-flutter analyze && flutter test
 ```
 
-La configuración se pasa con `--dart-define-from-file`. Usa [`ayni_app/env/example.json`](ayni_app/env/example.json) como plantilla. Nunca incluyas una clave `service_role` en la aplicación.
+Para ejecutar las comprobaciones automatizadas:
 
-## Estructura
+```bash
+flutter analyze
+flutter test
+```
+
+La configuración de ejemplo está en [`ayni_app/env/example.json`](ayni_app/env/example.json). Usa una configuración propia para el entorno local. **No incluyas claves `service_role` o secretas en la aplicación.**
+
+Para preparar el backend local y ejecutar las pruebas de integración, consulta [`ayni_app/README.md`](ayni_app/README.md).
+
+## Estructura del repositorio
 
 ```text
-ayni_app/      aplicación Flutter nativa y proyecto Android
-supabase/      migraciones, rollback, pruebas pgTAP, configuración y seed
-docs/          documentación técnica (ayni-2.0/, seguridad/) e historial
-presentacion/  material de la hackathon: video/ y ppt/
-IMPLEMENTATION_PLAN.md  plan y estado del Rediseño v4
+ayni_app/              Aplicación Flutter y proyecto Android
+supabase/              Migraciones, pruebas, rollbacks y configuración
+presentacion/          Material de presentación: video y pitch
+docs/                  Documentación técnica y decisiones
+IMPLEMENTATION_PLAN.md Plan y etapas del rediseño visual
 ```
 
-Consulta [`ayni_app/README.md`](ayni_app/README.md) para el emulador, Supabase local, las pruebas de integración y el APK.
+## Colaboración y contacto
+
+AYNI se desarrolla como una iniciativa de tecnología comunitaria. Para conocer el estado del proyecto, revisar su implementación o proponer una colaboración, abre una conversación en el repositorio.

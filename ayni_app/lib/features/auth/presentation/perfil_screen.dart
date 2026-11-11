@@ -8,6 +8,7 @@ import '../../../core/sync/sync_providers.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../../familia/application/familia_providers.dart';
 import '../../familia/rostro/application/rostro_providers.dart';
+import '../../mensajes/application/mensajes_providers.dart';
 import '../application/auth_providers.dart';
 
 String _cuenta(int n, String uno, String varios) =>
@@ -157,6 +158,22 @@ class PerfilScreen extends ConsumerWidget {
                 titulo: 'Red cercana',
                 detalle: redEncendida ? 'Encendida' : 'Apagada',
                 alTocar: () => context.push('/cerca'),
+              ),
+              AyniFila(
+                key: const Key('perfil-mensajes'),
+                icono: Icono.message,
+                titulo: 'Mensajes sin internet',
+                detalle: 'Contactos de confianza y canal del barrio',
+                alTocar: () => context.push('/mensajes'),
+              ),
+              AyniFila(
+                key: const Key('perfil-llevar'),
+                icono: Icono.lock,
+                titulo: 'Llevar mensajes de vecinos',
+                detalle: (ref.watch(llevarProvider).value ?? false)
+                    ? 'Activado · sobres sellados'
+                    : 'Apagado',
+                alTocar: () => context.push('/perfil/llevar-mensajes'),
               ),
               AyniFila(
                 key: const Key('perfil-cola'),

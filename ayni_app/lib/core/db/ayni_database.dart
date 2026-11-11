@@ -170,6 +170,130 @@ class EntregasNearby extends Table {
   Set<Column> get primaryKey => {mensajeId, dispositivo};
 }
 
+/// «Mensajes sin internet» (flujo 11): las llaves privadas de este
+/// teléfono. Una sola fila (`id = 1`). Nunca salen de esta base cifrada.
+@DataClassName('IdentidadMensajeriaFila')
+class IdentidadMensajeria extends Table {
+  IntColumn get id => integer()();
+  BlobColumn get privadaAcuerdo => blob()();
+  BlobColumn get privadaFirma => blob()();
+  DateTimeColumn get creadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Contactos de confianza: personas cuya llave pública se recibió en
+/// persona (código QR o números comparados). Nada pasa por el servidor.
+@DataClassName('ContactoConfianzaFila')
+class ContactosConfianza extends Table {
+  /// SHA-256 de la llave (64 hex).
+  TextColumn get huella => text()();
+  TextColumn get nombre => text()();
+
+  /// Llave pública (base64url, 66 bytes).
+  TextColumn get llave => text()();
+
+  /// A qué «para» van sus sobres (16 hex).
+  TextColumn get etiqueta => text()();
+
+  /// qr | numeros
+  TextColumn get verificadoCon => text()();
+  DateTimeColumn get creadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {huella};
+}
+
+/// Mensajes que la persona ve: privados (con un contacto) y del barrio.
+@DataClassName('MensajeChatFila')
+class MensajesChat extends Table {
+  TextColumn get id => text()(); // uuid
+  /// privado | barrio
+  TextColumn get canal => text()();
+
+  /// Huella del contacto (solo privado).
+  TextColumn get contacto => text().nullable()();
+
+  /// saliente | entrante
+  TextColumn get direccion => text()();
+
+  /// Nombre que puso el autor (solo barrio entrante; sin verificar).
+  TextColumn get autor => text().nullable()();
+  TextColumn get texto => text()();
+  DateTimeColumn get creadoEn => dateTime()();
+  DateTimeColumn get expiraEn => dateTime()();
+
+  /// Solo saliente: guardado | en_camino | entregado | caducado.
+  TextColumn get estado => text().withDefault(const Constant('guardado'))();
+  DateTimeColumn get entregadoEn => dateTime().nullable()();
+
+  /// cercana | internet
+  TextColumn get entregadoPor => text().nullable()();
+  BoolColumn get leido => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get recibidoEn => dateTime().nullable()();
+
+  /// Barrio: el mensaje firmado tal cual, para pasarlo a otros.
+  TextColumn get firmado => text().nullable()();
+  IntColumn get saltos => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Sobres sellados en tránsito: los propios (y recibos) que aún no llegan y
+/// los de vecinos que este teléfono lleva. Solo se ve `para` (seudónimo).
+@DataClassName('SobreTransitoFila')
+class SobresTransito extends Table {
+  TextColumn get id => text()();
+  TextColumn get para => text()();
+
+  /// JSON de [SobreSellado].
+  TextColumn get sobre => text()();
+  DateTimeColumn get expiraEn => dateTime()();
+
+  /// Copias que este teléfono aún puede repartir («rocía y espera»).
+  IntColumn get copias => integer()();
+
+  /// Lo selló este teléfono (mensaje o recibo propio).
+  BoolColumn get propio => boolean()();
+
+  /// Id aleatorio de Nearby del teléfono que lo entregó (ajenos).
+  TextColumn get recibidoDe => text().nullable()();
+
+  /// Ya se dejó en Supabase.
+  BoolColumn get subido => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get guardadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Ids ya vistos (sobres y barrio) para no aceptarlos dos veces.
+@DataClassName('MensajeVistoFila')
+class MensajesVistos extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get expiraEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// A qué teléfonos cercanos se pasó cada sobre o mensaje del barrio
+/// (confirmado con `ack`). Alimenta «Lo llevan 2 vecinos».
+@DataClassName('EntregaMensajeFila')
+class EntregasMensajes extends Table {
+  TextColumn get itemId => text()();
+  TextColumn get dispositivo => text()();
+
+  /// portador | destinatario | vecino
+  TextColumn get rol => text()();
+  DateTimeColumn get en => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {itemId, dispositivo};
+}
+
 /// Estado del motor de sincronización (clave/valor): última sincronización,
 /// última conectividad comprobada, emergencia conocida, ubicación de referencia.
 @DataClassName('SyncEstadoFila')
@@ -212,6 +336,22 @@ enum DatoSync {
   /// ISO-8601 de cuándo la persona aceptó la explicación de Nearby. Sin
   /// este dato Nearby no se activa con un toque (ver ActivacionNearby).
   nearbyConsentido,
+
+  /// «1» si este teléfono lleva sobres sellados de vecinos (flujo 11).
+  mensajesLlevar,
+
+  /// «1» si sube a Supabase los sobres de vecinos que lleva.
+  mensajesCompartirInternet,
+
+  /// «0» si sigue llevando mensajes con poca batería (por defecto, no).
+  mensajesCuidarBateria,
+
+  /// JSON del último «Volvió el internet» (lo enviado y lo entregado).
+  mensajesResumen,
+
+  /// Nombre corto con que la persona firma en el barrio y se presenta
+  /// («Carlos M.»). Se guarda para tenerlo sin internet.
+  mensajesNombre,
 }
 
 /// Base local principal (comunidad + cola offline). Cifrada con
@@ -227,13 +367,19 @@ enum DatoSync {
     SyncEstado,
     MensajesNearby,
     EntregasNearby,
+    IdentidadMensajeria,
+    ContactosConfianza,
+    MensajesChat,
+    SobresTransito,
+    MensajesVistos,
+    EntregasMensajes,
   ],
 )
 class AyniDatabase extends _$AyniDatabase {
   AyniDatabase(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -246,6 +392,7 @@ class AyniDatabase extends _$AyniDatabase {
         'create index acciones_estado_idx on acciones_pendientes (estado, proximo_intento_en)',
       );
       await _indicesNearby();
+      await _indicesMensajes();
     },
     onUpgrade: (m, desde, hasta) async {
       if (desde < 2) {
@@ -253,12 +400,34 @@ class AyniDatabase extends _$AyniDatabase {
         await m.createTable(entregasNearby);
         await _indicesNearby();
       }
+      if (desde < 3) {
+        await m.createTable(identidadMensajeria);
+        await m.createTable(contactosConfianza);
+        await m.createTable(mensajesChat);
+        await m.createTable(sobresTransito);
+        await m.createTable(mensajesVistos);
+        await m.createTable(entregasMensajes);
+        await _indicesMensajes();
+      }
     },
   );
 
   Future<void> _indicesNearby() => customStatement(
     'create index mensajes_nearby_expira_idx on mensajes_nearby (expira_en)',
   );
+
+  Future<void> _indicesMensajes() async {
+    await customStatement(
+      'create index mensajes_chat_canal_idx on mensajes_chat '
+      '(canal, contacto, creado_en)',
+    );
+    await customStatement(
+      'create index sobres_transito_para_idx on sobres_transito (para)',
+    );
+    await customStatement(
+      'create index mensajes_vistos_expira_idx on mensajes_vistos (expira_en)',
+    );
+  }
 
   // ---- sync_estado -------------------------------------------------------
 

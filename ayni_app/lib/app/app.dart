@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/modos/modos_providers.dart';
+import '../features/mensajes/application/mensajes_providers.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -40,6 +41,8 @@ class _AyniAppState extends ConsumerState<AyniApp> {
   Widget build(BuildContext context) {
     // Mantiene viva la sync periódica (su ritmo depende del modo).
     ref.watch(planificadorSyncProvider);
+    // Mensajes sin internet: escucha la red cercana y el buzón en línea.
+    ref.watch(motorMensajesProvider);
     return MaterialApp.router(
       title: 'Ayni',
       debugShowCheckedModeBanner: false,

@@ -4,12 +4,12 @@
 |---|---|
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
-| **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | Etapas 0 a 10 hechas, también la 8B (reconocimiento facial). Falta validar las migraciones y probar en un celular real. |
+| **Alcance** | 11 flujos · 70 pantallas · 13 componentes · 24 variables · 7 estilos de texto. El flujo 11 (7 pantallas) se dibujó después del análisis inicial |
+| **Estado** | Etapas 0 a 11 hechas, también la 8B (reconocimiento facial). Falta validar las migraciones y probar en un celular real. |
 
 ## Estado de avance
 
-Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hecho sobre el commit `1df9c2f`. Esta sección y las marcas de la sección 9 indican el estado real.
+Actualizado el 2026-11-10. Las secciones 1 a 8 recogen el análisis inicial, hecho sobre el commit `1df9c2f`. Esta sección y las marcas de la sección 9 indican el estado real.
 
 | Etapa | Alcance | Estado | Commit o condición para empezar |
 |---|---|---|---|
@@ -25,6 +25,7 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 8B | Reconocimiento facial | ✅ Hecha | Pedida por el usuario (deja sin efecto D2). Falta calibrar el umbral, la revisión legal y probar en un celular real |
 | 9 | Modo emergencia del vecino | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108050000_responder_exige_cuenta_verificada` |
 | 10 | Perfil, mapa y pendientes | ✅ Hecha | Falta un canal de contacto real para Ayuda |
+| 11 | Mensajes sin internet | ✅ Hecha, falta validar la migración y la prueba física | Pasar `validar_migraciones_limpias.sh` con `20261110120000_sobres_sellados` y probar con 3 celulares reales |
 
 **Última verificación** (cierre de la Etapa 9): `flutter analyze` sin problemas y `flutter test` con 384 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
 
@@ -257,6 +258,8 @@ Cambios técnicos: `routerProvider` añade `redirect` para el primer uso, `/serv
 | `mobile_scanner` | Escanear un QR recibido | Etapa 7 | D4; sin pantalla en Figma |
 | `camera` | Vista previa y fotos del rostro | Etapa 8B | ✅ |
 | ML Kit `face-detection` y LiteRT 1.4 nativos (`RostroCanal.kt`) + modelo dlib en TFLite | Detección y vector facial en el dispositivo | Etapa 8B | ✅ Los plugins de Flutter se descartaron: aplican `kotlin-android`, que rompe la compilación con AGP 9 |
+| `pointycastle` 4 | Llaves P-256, sobres sellados (ECDH + HKDF + AES-GCM) y firmas ECDSA de los mensajes | Etapa 11 | ✅ Dart puro, sin código nativo |
+| ML Kit `barcode-scanning` 17.3.0 nativo (`MensajesCanal.kt`) | Leer el QR de un contacto de confianza con la cámara | Etapa 11 | ✅ Modelo incluido, funciona sin red; la foto la toma `camera` y se borra |
 
 Formularios: no hace falta librería; basta `Form` + `AyniCampo` y los validadores actuales.
 
@@ -445,14 +448,30 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Diferencias con Figma:** «Mi rostro» llega con la Etapa 8B. Pendientes dice «cuando hay internet y la app está abierta» en lugar de «aunque cierres la app», porque no hay sincronización en segundo plano, y el SOS indica la hora real del próximo intento en lugar de «cada minuto». El mapa conserva los filtros por tipo, la barra de ubicación con «Usar mi GPS» y el radio de 10 km. Ayuda solo trae preguntas frecuentes y números oficiales: Figma promete «contacto», pero el proyecto aún no tiene un canal real. Editar datos, Mis publicaciones y Ayuda no estaban dibujadas; usan los componentes v4.
 
+### Etapa 11 · Flujo 11: mensajes sin internet (L) · ✅ Hecha, sin prueba física
+
+| Acción | Archivos |
+|---|---|
+| Crear | `features/mensajes/{domain,data,application,presentation}/…` (bandeja, canal del barrio, conversación, camino del mensaje, contacto de confianza y escanear, llevar mensajes de vecinos), `core/nearby/extension_nearby.dart`, `android/app/src/main/kotlin/pe/ayni/app/MensajesCanal.kt`, `supabase/migrations/20261110120000_sobres_sellados.sql`, su rollback y `supabase/tests/sobres_sellados.test.sql`, `test/mensajes/{sobres_test,motor_mensajes_test}.dart`, `test/ui/mensajes_ui_test.dart`, `test/helpers/mensajes_falsos.dart`, `docs/ayni-2.0/mensajes.md` |
+| Modificar | `core/nearby/nearby_communication_service.dart` (extensión para el protocolo v2), `core/sync/sync_engine.dart` (tareas en línea), `core/db/ayni_database.dart` (v3: identidad, contactos, mensajes, sobres, vistos y entregas), `app/app.dart`, `router.dart`, `inicio_screen.dart`, `perfil_screen.dart`, `cerca_screen.dart`, `control_nearby.dart`, `MainActivity.kt`, `build.gradle.kts`, `proguard-rules.pro`, `pubspec.yaml`, la prueba de migración, `app_prueba.dart` y `nearby_ui_test.dart` |
+
+**Cómo:** cada teléfono tiene llaves P-256 propias en `ayni.db`. Los mensajes privados viajan en sobres sellados (ECDH + HKDF + AES-GCM) dirigidos a una etiqueta seudónima: quien los lleva no puede leerlos ni sabe quién los manda. Se reparten con «rocía y espera» (8 copias) por la misma conexión de Nearby que el SOS, siempre detrás de los SOS pendientes. «Entregado» solo aparece con el recibo firmado del destinatario. Los mensajes del barrio van firmados, sin teléfonos, hasta 7 saltos y 6 horas. Con internet, los sobres pasan por un buzón de Supabase que solo guarda bytes opacos. Los contactos se agregan en persona, con QR o con el código de 12 cifras. Detalle en `docs/ayni-2.0/mensajes.md`.
+
+**Verificación:** `flutter analyze` sin problemas. `flutter test`: 514 correctas, 16 omitidas (requieren Supabase local) y 14 fallidas. Son las mismas 14 que rompió `30f9ef1`: una ejecución sobre `c805142` da exactamente esa lista. Pasan las pruebas del flujo: dominio, motor con radio simulada entre varios celulares, interfaz y migración v2 → v3. El APK debug arm64 compila. Falta pasar `validar_migraciones_limpias.sh` con la migración nueva y probar entre celulares reales.
+
+**Diferencias con Figma:** «Canal de Los Pinos» se llama «Canal del barrio», porque la app no conoce el nombre del barrio. «Lo vieron 12 vecinos» dice «Lo recibieron N celulares», porque solo se cuenta lo confirmado. Los mensajes del barrio no se suben a internet (serían públicos y sin moderación), así que «Todo al día» no muestra «2 mensajes subidos». No hay grupos: «Familia Quispe» de la bandeja sería una conversación de grupo, y cada contacto de confianza es una persona. La banda de estado reutiliza la de la red cercana. El aviso de la red cercana ya no dice que nada salta de celular en celular: ahora explica que el SOS no se reenvía y los mensajes sí.
+
+**Riesgo:** solo funciona con la app abierta. La etiqueta que un celular dice tener no se verifica, así que un impostor podría hacer que los portadores suelten sus copias; el autor guarda la suya hasta el recibo. En el buzón, quien conozca una etiqueta puede borrar los sobres pendientes de esa persona, aunque no leerlos. El canal del barrio no tiene moderación; lo frena el límite por minuto de la red cercana. El APK crece por el modelo de ML Kit para QR, sin medir en release.
+
 ### Orden y dependencias
 
 ```text
 Etapa 0 ──► 1 ──► 2 ──► 3 ──► 4 ──► 5 ──► 6 ──► 7 ──► 8A ──► 9 ──► 10
                                                   └──► 8B ✅
+                              └──► 11 ✅
 ```
 
-Después de la Etapa 0 casi todas pueden adelantarse. Hay dos dependencias reales: la hoja de números de emergencia se crea en la 7 y la usa la 9, y retirar `sos_screen.dart` exige tener hechas la 7 y la 9. Si lo prioritario es una demo, recomiendo el orden **0 → 2 → 7 → 9**.
+Después de la Etapa 0 casi todas pueden adelantarse. Hay dos dependencias reales: la hoja de números de emergencia se crea en la 7 y la usa la 9, y retirar `sos_screen.dart` exige tener hechas la 7 y la 9. La 11 se apoya en la red cercana de la 4. Si lo prioritario es una demo, recomiendo el orden **0 → 2 → 7 → 9**.
 
 ## 10. Verificación y criterios comunes
 

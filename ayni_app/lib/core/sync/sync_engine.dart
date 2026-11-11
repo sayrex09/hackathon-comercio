@@ -98,6 +98,14 @@ class SyncEngine {
   Future<ResultadoSync>? _enCurso;
   bool _hayRedSegunSistema = true;
   bool _cerrado = false;
+  final _tareasEnLinea = <Future<void> Function()>[];
+
+  /// Tarea que corre en cada sincronización con Supabase en línea, DESPUÉS
+  /// de vaciar la cola (los SOS salen primero) y antes de descargar. Hoy:
+  /// los sobres sellados de «Mensajes sin internet». Sus errores no cortan
+  /// la sincronización.
+  void registrarTareaEnLinea(Future<void> Function() tarea) =>
+      _tareasEnLinea.add(tarea);
 
   ModoOperacion get modo => _modo;
   Stream<ModoOperacion> get cambios => _cambios.stream;
@@ -174,6 +182,13 @@ class SyncEngine {
       final envio = await _enviarCola(forzar: forzar);
       var descargadas = 0;
       if (envio.conectividad == Conectividad.enLinea) {
+        for (final tarea in [..._tareasEnLinea]) {
+          try {
+            await tarea();
+          } catch (_) {
+            // Se reintenta en la próxima sincronización.
+          }
+        }
         descargadas = await _descargar();
         await _db.guardarEstado(
           DatoSync.ultimaSync,

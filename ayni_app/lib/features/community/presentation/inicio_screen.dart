@@ -218,6 +218,13 @@ class InicioScreen extends ConsumerWidget {
             'Directorio de emergencia',
             'Teléfonos y grupos, sin internet',
           ),
+          _Opcion(
+            'ir-mensajes',
+            Icono.message,
+            'Mensajes',
+            'Escribe sin internet, de celular en celular',
+            () => ir('/mensajes'),
+          ),
           familia('Datos y rostros en tu celular'),
           buscar,
           _Opcion(

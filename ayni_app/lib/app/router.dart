@@ -41,6 +41,12 @@ import '../features/familia/rostro/presentation/mi_rostro_screen.dart';
 import '../features/familia/rostro/presentation/reconocer_screen.dart';
 import '../features/familia/rostro/presentation/registrar_rostro_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
+import '../features/mensajes/presentation/barrio_screen.dart';
+import '../features/mensajes/presentation/camino_screen.dart';
+import '../features/mensajes/presentation/contacto_screen.dart';
+import '../features/mensajes/presentation/conversacion_screen.dart';
+import '../features/mensajes/presentation/llevar_screen.dart';
+import '../features/mensajes/presentation/mensajes_screen.dart';
 import '../features/moderacion/presentation/declarar_screen.dart';
 import '../features/moderacion/presentation/emergencia_activa_screen.dart';
 import '../features/moderacion/presentation/moderacion_screen.dart';
@@ -201,6 +207,34 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/ayuda', builder: (_, _) => const AyudaScreen()),
       GoRoute(path: '/cerca', builder: (_, _) => const CercaScreen()),
+      // Flujo 11 · Mensajes sin internet. Las rutas fijas van antes de
+      // `/mensajes/:contacto`.
+      GoRoute(path: '/mensajes', builder: (_, _) => const MensajesScreen()),
+      GoRoute(
+        path: '/mensajes/barrio',
+        builder: (_, _) => const BarrioScreen(),
+      ),
+      GoRoute(
+        path: '/mensajes/contacto',
+        builder: (_, _) => const ContactoScreen(),
+      ),
+      GoRoute(
+        path: '/mensajes/contacto/escanear',
+        builder: (_, _) => const EscanearContactoScreen(),
+      ),
+      GoRoute(
+        path: '/mensajes/:id/camino',
+        builder: (_, s) => CaminoScreen(id: s.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/mensajes/:contacto',
+        builder: (_, s) =>
+            ConversacionScreen(huella: s.pathParameters['contacto']!),
+      ),
+      GoRoute(
+        path: '/perfil/llevar-mensajes',
+        builder: (_, _) => const LlevarScreen(),
+      ),
       GoRoute(
         path: '/cerca/recibido/:id',
         builder: (_, s) => SosRecibidoScreen(id: s.pathParameters['id']!),

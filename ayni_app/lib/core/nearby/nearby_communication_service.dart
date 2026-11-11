@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../db/ayni_database.dart';
 import 'almacen_nearby.dart';
+import 'extension_nearby.dart';
 import 'protocolo_nearby.dart';
 import 'transporte_nearby.dart';
 
@@ -140,6 +141,10 @@ const int maxMensajesPorMinuto = 30;
 const int maxRechazosAntesDeCortar = 10;
 const Duration ttlAck = Duration(hours: 1);
 
+/// Paquetes por minuto que acepta la extensión (mensajes entre vecinos):
+/// inventarios, lotes y confirmaciones son más que los SOS.
+const int maxExtensionPorMinuto = 120;
+
 /// Intentos de enviar `hola` si el transporte no confirma la transferencia.
 const int intentosHola = 3;
 
@@ -187,6 +192,15 @@ class NearbyCommunicationService {
   /// resultado. Se procesan al pasar a `conectado`.
   final _buferPrevio = <String, List<Uint8List>>{};
 
+  /// Paquetes de la extensión llegados antes del `hola` v1 del otro: se le
+  /// entregan cuando el teléfono queda listo.
+  final _buferExtension = <String, List<Uint8List>>{};
+  final _ventanasExtension = <String, List<DateTime>>{};
+  ExtensionNearby? _extension;
+
+  /// Conecta «Mensajes sin internet» (u otra extensión). Solo una.
+  void conectarExtension(ExtensionNearby e) => _extension = e;
+
   /// El usuario pidió «buscar más teléfonos»: no se pausa la búsqueda hasta
   /// que se conecte uno nuevo.
   bool _busquedaManual = false;
@@ -215,8 +229,11 @@ class NearbyCommunicationService {
   void _quitar(String endpointId) {
     final pares = {..._estado.pares}..remove(endpointId);
     _buferPrevio.remove(endpointId);
+    _buferExtension.remove(endpointId);
     _ventanas.remove(endpointId);
+    _ventanasExtension.remove(endpointId);
     _rechazos.remove(endpointId);
+    _extension?.alSalir(endpointId);
     _emitir(_estado.copia(pares: pares));
     _ajustarBusqueda();
   }
@@ -280,10 +297,15 @@ class NearbyCommunicationService {
   Future<void> detener() async {
     await transporte.detener();
     _busquedaManual = false;
+    for (final id in _estado.pares.keys) {
+      _extension?.alSalir(id);
+    }
     _ventanas.clear();
+    _ventanasExtension.clear();
     _rechazos.clear();
     _envios.clear();
     _buferPrevio.clear();
+    _buferExtension.clear();
     _emitir(const EstadoNearby());
   }
 
@@ -427,12 +449,53 @@ class NearbyCommunicationService {
     }
   }
 
-  bool _dentroDeLimite(String endpointId) {
+  bool _dentroDeLimite(
+    String endpointId, {
+    Map<String, List<DateTime>>? ventanas,
+    int maximo = maxMensajesPorMinuto,
+  }) {
     final ahora = _ahora;
-    final v = _ventanas.putIfAbsent(endpointId, () => [])
+    final v = (ventanas ?? _ventanas).putIfAbsent(endpointId, () => [])
       ..removeWhere((t) => ahora.difference(t) > const Duration(minutes: 1))
       ..add(ahora);
-    return v.length <= maxMensajesPorMinuto;
+    return v.length <= maximo;
+  }
+
+  /// Paquete de la extensión: con su propio límite y solo de teléfonos
+  /// listos (antes de eso se guarda, como mucho [maxBuferPrevio]).
+  Future<void> _alRecibirExtension(
+    ExtensionNearby ext,
+    String endpointId,
+    ParNearby par,
+    Uint8List bytes,
+  ) async {
+    if (!_dentroDeLimite(
+      endpointId,
+      ventanas: _ventanasExtension,
+      maximo: maxExtensionPorMinuto,
+    )) {
+      return _rechazo(endpointId);
+    }
+    final disp = par.dispositivo;
+    if (par.fase != FasePar.listo || disp == null) {
+      final b = _buferExtension.putIfAbsent(endpointId, () => []);
+      if (b.length < maxBuferPrevio) b.add(bytes);
+      return;
+    }
+    if (!await ext.alRecibir(endpointId, disp, bytes)) {
+      return _rechazo(endpointId);
+    }
+  }
+
+  Future<void> _avisarListo(String endpointId, String disp) async {
+    final ext = _extension;
+    if (ext == null) return;
+    await ext.alListo(endpointId, disp);
+    for (final b in _buferExtension.remove(endpointId) ?? const <Uint8List>[]) {
+      final par = _estado.pares[endpointId];
+      if (par == null) return;
+      await _alRecibirExtension(ext, endpointId, par, b);
+    }
   }
 
   Future<void> _rechazo(String endpointId) async {
@@ -452,6 +515,10 @@ class NearbyCommunicationService {
     if (par == null ||
         (par.fase != FasePar.conectado && par.fase != FasePar.listo)) {
       return;
+    }
+    final ext = _extension;
+    if (ext != null && ext.reconoce(bytes)) {
+      return _alRecibirExtension(ext, endpointId, par, bytes);
     }
     if (!_dentroDeLimite(endpointId)) return _rechazo(endpointId);
     final MensajeNearby m;
@@ -484,6 +551,7 @@ class NearbyCommunicationService {
           (p) => p!.copia(fase: FasePar.listo, dispositivo: m.origen),
         );
         await _enviarPendientes(endpointId);
+        await _avisarListo(endpointId, m.origen);
       case TipoMensaje.sos:
         // v1 es directa: el SOS debe venir del teléfono conectado.
         if (par.fase != FasePar.listo || m.origen != par.dispositivo) {
@@ -553,6 +621,33 @@ class NearbyCommunicationService {
     endpointId,
     _mensaje(TipoMensaje.ack, {'ref': ref, 'r': r.name}, ttlAck),
   );
+
+  /// Envía bytes de la extensión a un teléfono listo, en la misma fila que
+  /// los SOS (detrás de los que ya estén por salir). `true` si Nearby
+  /// informó que llegaron; nunca significa que el otro los procesó.
+  Future<bool> enviarExtension(String endpointId, Uint8List bytes) {
+    final hecho = Completer<bool>();
+    final previo = _envios[endpointId] ?? Future<void>.value();
+    final siguiente = previo.then((_) async {
+      if (_estado.pares[endpointId]?.fase != FasePar.listo) {
+        hecho.complete(false);
+        return;
+      }
+      final r = await transporte.enviar(endpointId, bytes);
+      hecho.complete(r == ResultadoEnvio.transferido);
+    });
+    _envios[endpointId] = siguiente.catchError((Object _) {
+      if (!hecho.isCompleted) hecho.complete(false);
+    });
+    return hecho.future;
+  }
+
+  /// Teléfonos listos ahora mismo (endpoint → dispositivo).
+  Map<String, String> get listos => {
+    for (final p in _estado.pares.values)
+      if (p.fase == FasePar.listo && p.dispositivo != null)
+        p.endpointId: p.dispositivo!,
+  };
 
   /// Envía, de a uno, los SOS autorizados que este teléfono aún no
   /// confirmó. Serializado por endpoint.

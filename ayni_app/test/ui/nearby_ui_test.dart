@@ -114,7 +114,10 @@ void main() {
     expect(find.byKey(const Key('listo-EB')), findsOneWidget);
     // Con uno conectado deja de buscar (batería), pero se puede reanudar.
     expect(find.text('Conectada a 1 celular'), findsOneWidget);
-    expect(find.textContaining('celular en celular'), findsNothing);
+    // D6: el SOS no se reenvía a terceros. Solo los mensajes del flujo 11
+    // pasan de celular en celular, y la pantalla lo distingue.
+    expect(find.textContaining('Tu SOS no se reenvía a terceros'), findsOne);
+    expect(find.textContaining('SOS salta'), findsNothing);
     expect(app.nearby.buscando, isFalse);
     expect(find.byKey(const Key('nearby-ahorro')), findsOneWidget);
 

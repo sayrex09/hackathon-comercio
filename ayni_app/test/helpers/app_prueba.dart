@@ -12,6 +12,7 @@ import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/familia/data/selector_foto.dart';
 import 'package:ayni_app/features/familia/rostro/application/rostro_providers.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
+import 'package:ayni_app/features/mensajes/application/mensajes_providers.dart';
 import 'package:ayni_app/features/onboarding/application/onboarding_providers.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
@@ -23,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api_comunidad_falsa.dart';
 import 'fake_auth_repository.dart';
 import 'gps_falso.dart';
+import 'mensajes_falsos.dart';
 import 'nearby_falso.dart';
 import 'red_falsa.dart';
 import 'rostro_falso.dart';
@@ -47,6 +49,7 @@ class AppPrueba {
        familia = FamiliaDatabase(NativeDatabase.memory()) {
     api.arriba = hayRed;
     srv.arriba = hayRed;
+    relevo.arriba = hayRed;
   }
 
   /// Falso (lo normal en las pruebas): el consentimiento ya está aceptado.
@@ -85,9 +88,16 @@ class AppPrueba {
   final motorRostro = MotorRostroFalso();
   final camaraRostro = CamaraRostroFalsa();
 
+  /// Mensajes sin internet: buzón de Supabase en memoria, batería y QR
+  /// falsos, y cámara trasera que «toma» rutas inventadas.
+  final relevo = RelevoFalso();
+  final nativoMensajes = NativoFalso();
+  final camaraQr = CamaraQrFalsa();
+
   void cambiarRed(bool hay) {
     api.arriba = hay;
     srv.arriba = hay;
+    relevo.arriba = hay;
     red.cambiar(hay);
   }
 
@@ -132,6 +142,10 @@ class AppPrueba {
           motorRostroProvider.overrideWithValue(motorRostro),
           camaraRostroProvider.overrideWithValue(() => camaraRostro),
           pausaCapturaProvider.overrideWithValue(Duration.zero),
+          relevoSobresProvider.overrideWithValue(relevo),
+          nativoMensajesProvider.overrideWithValue(nativoMensajes),
+          camaraQrProvider.overrideWithValue(() => camaraQr),
+          pausaQrProvider.overrideWithValue(Duration.zero),
           selectorFotoProvider.overrideWithValue((origen) async {
             origenesFoto.add(origen);
             return fotosElegidas.isEmpty ? null : fotosElegidas.removeAt(0);

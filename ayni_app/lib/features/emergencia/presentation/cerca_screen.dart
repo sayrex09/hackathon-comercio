@@ -18,7 +18,8 @@ import 'emparejar_screen.dart';
 
 const _avisoPrototipo = AyniAviso(
   'Prototipo. Conecta este celular directamente con otro que tenga Ayni, sin '
-  'internet. Los mensajes no se reenvían a terceros. Aún no se ha probado '
+  'internet. Tu SOS no se reenvía a terceros; los mensajes del barrio y los '
+  'sobres sellados sí pasan de celular en celular. Aún no se ha probado '
   'entre teléfonos reales.',
   tono: TonoAviso.aviso,
   key: Key('aviso-prototipo'),
@@ -196,6 +197,17 @@ class _Encendida extends ConsumerWidget {
           ),
         if (estado.pares.isNotEmpty)
           AyniLista(hijos: [for (final p in estado.pares.values) _FilaPar(p)]),
+        AyniLista(
+          hijos: [
+            AyniFila(
+              key: const Key('cerca-mensajes'),
+              icono: Icono.message,
+              titulo: 'Mensajes sin internet',
+              detalle: 'Escribe a tus contactos y al barrio',
+              alTocar: () => context.push('/mensajes'),
+            ),
+          ],
+        ),
         if (estado.pares.isEmpty && estado.buscando) const _Buscando(),
         if (estado.alias != null)
           _Nota(

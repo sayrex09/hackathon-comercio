@@ -31,11 +31,18 @@ Finder _lista() {
 /// inicio y baja hasta encontrarlo.
 Future<void> _ver(WidgetTester tester, Finder f) async {
   if (f.evaluate().isEmpty) {
-    final lista = _lista();
-    await tester.fling(lista, const Offset(0, 3000), 3000);
-    await tester.pumpAndSettle();
-    if (f.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(f, 300, scrollable: lista);
+    // Se desplaza por programa y no arrastrando: un arrastre que empieza
+    // sobre un campo de varias líneas lo toma ese campo y la lista no se
+    // mueve (depende de dónde caiga el centro, o sea, del diseño).
+    final posicion = tester.state<ScrollableState>(_lista()).position;
+    posicion.jumpTo(0);
+    await tester.pump();
+    while (f.evaluate().isEmpty &&
+        posicion.pixels < posicion.maxScrollExtent) {
+      posicion.jumpTo(
+        (posicion.pixels + 300).clamp(0, posicion.maxScrollExtent).toDouble(),
+      );
+      await tester.pump();
     }
   }
   await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);

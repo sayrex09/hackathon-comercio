@@ -70,6 +70,9 @@ dependencies:
     sdk: flutter
   flutter_svg: ^2.3.2
   image_picker: ^1.2.4
+  # Vista previa y fotos de la cámara frontal para el reconocimiento facial
+  # (la detección y el vector se calculan en RostroCanal.kt).
+  camera: ^0.12.2
   qr_flutter: ^4.1.0
   share_plus: ^13.3.1
 
@@ -109,6 +112,9 @@ flutter:
   assets:
     - assets/images/ayni_simbolo.png
     - assets/icons/
+    # Red de reconocimiento facial de dlib (dominio público) convertida
+    # desde face-api. Origen y verificación: docs/ayni-2.0/rostro.md.
+    - assets/models/rostro_dlib_128.tflite
 
   # Figtree (OFL, ver assets/fonts/OFL.txt).
   fonts:

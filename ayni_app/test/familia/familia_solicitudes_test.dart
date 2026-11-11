@@ -214,7 +214,7 @@ void main() {
       await r1.db.customStatement('PRAGMA user_version = 1');
       await r1.db.close();
 
-      // 2) Reabrir con la app actual: onUpgrade(1→3).
+      // 2) Reabrir con la app actual: onUpgrade(1→4).
       final r2 = await abrirFamiliaDatabase(archivo: archivo, almacen: almacen);
       addTearDown(r2.db.close);
       final repo2 = FamiliaRepository(r2.db);
@@ -222,7 +222,7 @@ void main() {
       expect(m!.nombre, 'Rosa');
       expect(m.condicionesMedicas, 'diabetes');
       final v = await r2.db.customSelect('PRAGMA user_version').getSingle();
-      expect(v.read<int>('user_version'), 3);
+      expect(v.read<int>('user_version'), 4);
       final s = await repo2.crearSolicitud(
         miembroId: id,
         campos: {CampoCompartible.nombre},
@@ -245,6 +245,8 @@ void main() {
       'solicitudes_busqueda',
       'autorizaciones_compartir',
       'fotos_familiares',
+      'muestras_rostro',
+      'ajustes_rostro',
     });
   });
 }

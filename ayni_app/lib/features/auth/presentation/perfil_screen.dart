@@ -7,6 +7,7 @@ import '../../../core/nearby/nearby_providers.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../../familia/application/familia_providers.dart';
+import '../../familia/rostro/application/rostro_providers.dart';
 import '../application/auth_providers.dart';
 
 String _cuenta(int n, String uno, String varios) =>
@@ -60,6 +61,8 @@ class PerfilScreen extends ConsumerWidget {
     final perfil = ref.watch(miPerfilProvider);
     final p = perfil.value;
     final familiares = ref.watch(miembrosProvider).value?.length;
+    final rostroActivo = ref.watch(rostroActivoProvider).value ?? false;
+    final miRostro = ref.watch(muestrasRostroProvider(null)).value ?? 0;
     final pendientes = ref.watch(pendientesProvider).value ?? 0;
     final fallidas = ref.watch(fallidasProvider).value ?? 0;
     final mias = ref.watch(misPublicacionesProvider).value ?? const [];
@@ -136,6 +139,17 @@ class PerfilScreen extends ConsumerWidget {
                     ? 'Solo en este celular'
                     : _cuenta(familiares, 'familiar', 'familiares'),
                 alTocar: () => context.push('/familia'),
+              ),
+              AyniFila(
+                key: const Key('perfil-rostro'),
+                icono: Icono.camera,
+                titulo: 'Mi rostro',
+                detalle: !rostroActivo
+                    ? 'Reconocimiento facial apagado'
+                    : miRostro > 0
+                    ? 'Registrado · solo en este celular'
+                    : 'Sin registrar',
+                alTocar: () => context.push('/perfil/rostro'),
               ),
               AyniFila(
                 key: const Key('perfil-cerca'),

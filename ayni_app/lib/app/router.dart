@@ -37,6 +37,9 @@ import '../features/emergencia/presentation/voy_en_camino.dart';
 import '../features/familia/presentation/familiar_ficha_screen.dart';
 import '../features/familia/presentation/familiar_form_screen.dart';
 import '../features/familia/presentation/mi_familia_screen.dart';
+import '../features/familia/rostro/presentation/mi_rostro_screen.dart';
+import '../features/familia/rostro/presentation/reconocer_screen.dart';
+import '../features/familia/rostro/presentation/registrar_rostro_screen.dart';
 import '../features/mapa/presentation/mapa_screen.dart';
 import '../features/moderacion/presentation/declarar_screen.dart';
 import '../features/moderacion/presentation/emergencia_activa_screen.dart';
@@ -220,6 +223,28 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/familia/contactos',
         builder: (_, _) => const ContactosHogarScreen(),
+      ),
+      // Reconocimiento facial (antes de /familia/:id para que no lo capture).
+      GoRoute(
+        path: '/familia/reconocer',
+        builder: (_, _) => const ReconocerScreen(),
+      ),
+      GoRoute(
+        path: '/familia/:id/rostro',
+        builder: (_, s) =>
+            RegistrarRostroScreen(miembroId: s.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/perfil/rostro',
+        builder: (_, _) => const MiRostroScreen(),
+      ),
+      GoRoute(
+        path: '/perfil/rostro/registrar',
+        builder: (_, _) => const RegistrarRostroScreen(),
+      ),
+      GoRoute(
+        path: '/perfil/rostro/verificar',
+        builder: (_, _) => const VerificarRostroScreen(),
       ),
       GoRoute(
         path: '/familia/:id',

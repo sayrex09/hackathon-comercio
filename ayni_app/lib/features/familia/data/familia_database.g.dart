@@ -3213,6 +3213,638 @@ class FotosFamiliaresCompanion extends UpdateCompanion<FotoFamiliar> {
   }
 }
 
+class $MuestrasRostroTable extends MuestrasRostro
+    with TableInfo<$MuestrasRostroTable, MuestraRostro> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MuestrasRostroTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _miembroIdMeta = const VerificationMeta(
+    'miembroId',
+  );
+  @override
+  late final GeneratedColumn<String> miembroId = GeneratedColumn<String>(
+    'miembro_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES familia_miembros (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _modeloMeta = const VerificationMeta('modelo');
+  @override
+  late final GeneratedColumn<String> modelo = GeneratedColumn<String>(
+    'modelo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _vectorMeta = const VerificationMeta('vector');
+  @override
+  late final GeneratedColumn<Uint8List> vector = GeneratedColumn<Uint8List>(
+    'vector',
+    aliasedName,
+    false,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadaEnMeta = const VerificationMeta(
+    'creadaEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadaEn = GeneratedColumn<DateTime>(
+    'creada_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    miembroId,
+    modelo,
+    vector,
+    creadaEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'muestras_rostro';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MuestraRostro> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('miembro_id')) {
+      context.handle(
+        _miembroIdMeta,
+        miembroId.isAcceptableOrUnknown(data['miembro_id']!, _miembroIdMeta),
+      );
+    }
+    if (data.containsKey('modelo')) {
+      context.handle(
+        _modeloMeta,
+        modelo.isAcceptableOrUnknown(data['modelo']!, _modeloMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_modeloMeta);
+    }
+    if (data.containsKey('vector')) {
+      context.handle(
+        _vectorMeta,
+        vector.isAcceptableOrUnknown(data['vector']!, _vectorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_vectorMeta);
+    }
+    if (data.containsKey('creada_en')) {
+      context.handle(
+        _creadaEnMeta,
+        creadaEn.isAcceptableOrUnknown(data['creada_en']!, _creadaEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadaEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MuestraRostro map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MuestraRostro(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      miembroId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}miembro_id'],
+      ),
+      modelo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}modelo'],
+      )!,
+      vector: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}vector'],
+      )!,
+      creadaEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creada_en'],
+      )!,
+    );
+  }
+
+  @override
+  $MuestrasRostroTable createAlias(String alias) {
+    return $MuestrasRostroTable(attachedDatabase, alias);
+  }
+}
+
+class MuestraRostro extends DataClass implements Insertable<MuestraRostro> {
+  final String id;
+  final String? miembroId;
+
+  /// Modelo que calculó el vector: los de modelos distintos no se comparan.
+  final String modelo;
+  final Uint8List vector;
+  final DateTime creadaEn;
+  const MuestraRostro({
+    required this.id,
+    this.miembroId,
+    required this.modelo,
+    required this.vector,
+    required this.creadaEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || miembroId != null) {
+      map['miembro_id'] = Variable<String>(miembroId);
+    }
+    map['modelo'] = Variable<String>(modelo);
+    map['vector'] = Variable<Uint8List>(vector);
+    map['creada_en'] = Variable<DateTime>(creadaEn);
+    return map;
+  }
+
+  MuestrasRostroCompanion toCompanion(bool nullToAbsent) {
+    return MuestrasRostroCompanion(
+      id: Value(id),
+      miembroId: miembroId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(miembroId),
+      modelo: Value(modelo),
+      vector: Value(vector),
+      creadaEn: Value(creadaEn),
+    );
+  }
+
+  factory MuestraRostro.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MuestraRostro(
+      id: serializer.fromJson<String>(json['id']),
+      miembroId: serializer.fromJson<String?>(json['miembroId']),
+      modelo: serializer.fromJson<String>(json['modelo']),
+      vector: serializer.fromJson<Uint8List>(json['vector']),
+      creadaEn: serializer.fromJson<DateTime>(json['creadaEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'miembroId': serializer.toJson<String?>(miembroId),
+      'modelo': serializer.toJson<String>(modelo),
+      'vector': serializer.toJson<Uint8List>(vector),
+      'creadaEn': serializer.toJson<DateTime>(creadaEn),
+    };
+  }
+
+  MuestraRostro copyWith({
+    String? id,
+    Value<String?> miembroId = const Value.absent(),
+    String? modelo,
+    Uint8List? vector,
+    DateTime? creadaEn,
+  }) => MuestraRostro(
+    id: id ?? this.id,
+    miembroId: miembroId.present ? miembroId.value : this.miembroId,
+    modelo: modelo ?? this.modelo,
+    vector: vector ?? this.vector,
+    creadaEn: creadaEn ?? this.creadaEn,
+  );
+  MuestraRostro copyWithCompanion(MuestrasRostroCompanion data) {
+    return MuestraRostro(
+      id: data.id.present ? data.id.value : this.id,
+      miembroId: data.miembroId.present ? data.miembroId.value : this.miembroId,
+      modelo: data.modelo.present ? data.modelo.value : this.modelo,
+      vector: data.vector.present ? data.vector.value : this.vector,
+      creadaEn: data.creadaEn.present ? data.creadaEn.value : this.creadaEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MuestraRostro(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('modelo: $modelo, ')
+          ..write('vector: $vector, ')
+          ..write('creadaEn: $creadaEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    miembroId,
+    modelo,
+    $driftBlobEquality.hash(vector),
+    creadaEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MuestraRostro &&
+          other.id == this.id &&
+          other.miembroId == this.miembroId &&
+          other.modelo == this.modelo &&
+          $driftBlobEquality.equals(other.vector, this.vector) &&
+          other.creadaEn == this.creadaEn);
+}
+
+class MuestrasRostroCompanion extends UpdateCompanion<MuestraRostro> {
+  final Value<String> id;
+  final Value<String?> miembroId;
+  final Value<String> modelo;
+  final Value<Uint8List> vector;
+  final Value<DateTime> creadaEn;
+  final Value<int> rowid;
+  const MuestrasRostroCompanion({
+    this.id = const Value.absent(),
+    this.miembroId = const Value.absent(),
+    this.modelo = const Value.absent(),
+    this.vector = const Value.absent(),
+    this.creadaEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MuestrasRostroCompanion.insert({
+    required String id,
+    this.miembroId = const Value.absent(),
+    required String modelo,
+    required Uint8List vector,
+    required DateTime creadaEn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       modelo = Value(modelo),
+       vector = Value(vector),
+       creadaEn = Value(creadaEn);
+  static Insertable<MuestraRostro> custom({
+    Expression<String>? id,
+    Expression<String>? miembroId,
+    Expression<String>? modelo,
+    Expression<Uint8List>? vector,
+    Expression<DateTime>? creadaEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (miembroId != null) 'miembro_id': miembroId,
+      if (modelo != null) 'modelo': modelo,
+      if (vector != null) 'vector': vector,
+      if (creadaEn != null) 'creada_en': creadaEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MuestrasRostroCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? miembroId,
+    Value<String>? modelo,
+    Value<Uint8List>? vector,
+    Value<DateTime>? creadaEn,
+    Value<int>? rowid,
+  }) {
+    return MuestrasRostroCompanion(
+      id: id ?? this.id,
+      miembroId: miembroId ?? this.miembroId,
+      modelo: modelo ?? this.modelo,
+      vector: vector ?? this.vector,
+      creadaEn: creadaEn ?? this.creadaEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (miembroId.present) {
+      map['miembro_id'] = Variable<String>(miembroId.value);
+    }
+    if (modelo.present) {
+      map['modelo'] = Variable<String>(modelo.value);
+    }
+    if (vector.present) {
+      map['vector'] = Variable<Uint8List>(vector.value);
+    }
+    if (creadaEn.present) {
+      map['creada_en'] = Variable<DateTime>(creadaEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MuestrasRostroCompanion(')
+          ..write('id: $id, ')
+          ..write('miembroId: $miembroId, ')
+          ..write('modelo: $modelo, ')
+          ..write('vector: $vector, ')
+          ..write('creadaEn: $creadaEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AjustesRostroTable extends AjustesRostro
+    with TableInfo<$AjustesRostroTable, AjusteRostro> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AjustesRostroTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionConsentimientoMeta =
+      const VerificationMeta('versionConsentimiento');
+  @override
+  late final GeneratedColumn<int> versionConsentimiento = GeneratedColumn<int>(
+    'version_consentimiento',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activadoEnMeta = const VerificationMeta(
+    'activadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> activadoEn = GeneratedColumn<DateTime>(
+    'activado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, versionConsentimiento, activadoEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ajustes_rostro';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AjusteRostro> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('version_consentimiento')) {
+      context.handle(
+        _versionConsentimientoMeta,
+        versionConsentimiento.isAcceptableOrUnknown(
+          data['version_consentimiento']!,
+          _versionConsentimientoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_versionConsentimientoMeta);
+    }
+    if (data.containsKey('activado_en')) {
+      context.handle(
+        _activadoEnMeta,
+        activadoEn.isAcceptableOrUnknown(data['activado_en']!, _activadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AjusteRostro map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AjusteRostro(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      versionConsentimiento: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version_consentimiento'],
+      )!,
+      activadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}activado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $AjustesRostroTable createAlias(String alias) {
+    return $AjustesRostroTable(attachedDatabase, alias);
+  }
+}
+
+class AjusteRostro extends DataClass implements Insertable<AjusteRostro> {
+  final int id;
+  final int versionConsentimiento;
+  final DateTime activadoEn;
+  const AjusteRostro({
+    required this.id,
+    required this.versionConsentimiento,
+    required this.activadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['version_consentimiento'] = Variable<int>(versionConsentimiento);
+    map['activado_en'] = Variable<DateTime>(activadoEn);
+    return map;
+  }
+
+  AjustesRostroCompanion toCompanion(bool nullToAbsent) {
+    return AjustesRostroCompanion(
+      id: Value(id),
+      versionConsentimiento: Value(versionConsentimiento),
+      activadoEn: Value(activadoEn),
+    );
+  }
+
+  factory AjusteRostro.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AjusteRostro(
+      id: serializer.fromJson<int>(json['id']),
+      versionConsentimiento: serializer.fromJson<int>(
+        json['versionConsentimiento'],
+      ),
+      activadoEn: serializer.fromJson<DateTime>(json['activadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'versionConsentimiento': serializer.toJson<int>(versionConsentimiento),
+      'activadoEn': serializer.toJson<DateTime>(activadoEn),
+    };
+  }
+
+  AjusteRostro copyWith({
+    int? id,
+    int? versionConsentimiento,
+    DateTime? activadoEn,
+  }) => AjusteRostro(
+    id: id ?? this.id,
+    versionConsentimiento: versionConsentimiento ?? this.versionConsentimiento,
+    activadoEn: activadoEn ?? this.activadoEn,
+  );
+  AjusteRostro copyWithCompanion(AjustesRostroCompanion data) {
+    return AjusteRostro(
+      id: data.id.present ? data.id.value : this.id,
+      versionConsentimiento: data.versionConsentimiento.present
+          ? data.versionConsentimiento.value
+          : this.versionConsentimiento,
+      activadoEn: data.activadoEn.present
+          ? data.activadoEn.value
+          : this.activadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AjusteRostro(')
+          ..write('id: $id, ')
+          ..write('versionConsentimiento: $versionConsentimiento, ')
+          ..write('activadoEn: $activadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, versionConsentimiento, activadoEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AjusteRostro &&
+          other.id == this.id &&
+          other.versionConsentimiento == this.versionConsentimiento &&
+          other.activadoEn == this.activadoEn);
+}
+
+class AjustesRostroCompanion extends UpdateCompanion<AjusteRostro> {
+  final Value<int> id;
+  final Value<int> versionConsentimiento;
+  final Value<DateTime> activadoEn;
+  const AjustesRostroCompanion({
+    this.id = const Value.absent(),
+    this.versionConsentimiento = const Value.absent(),
+    this.activadoEn = const Value.absent(),
+  });
+  AjustesRostroCompanion.insert({
+    this.id = const Value.absent(),
+    required int versionConsentimiento,
+    required DateTime activadoEn,
+  }) : versionConsentimiento = Value(versionConsentimiento),
+       activadoEn = Value(activadoEn);
+  static Insertable<AjusteRostro> custom({
+    Expression<int>? id,
+    Expression<int>? versionConsentimiento,
+    Expression<DateTime>? activadoEn,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (versionConsentimiento != null)
+        'version_consentimiento': versionConsentimiento,
+      if (activadoEn != null) 'activado_en': activadoEn,
+    });
+  }
+
+  AjustesRostroCompanion copyWith({
+    Value<int>? id,
+    Value<int>? versionConsentimiento,
+    Value<DateTime>? activadoEn,
+  }) {
+    return AjustesRostroCompanion(
+      id: id ?? this.id,
+      versionConsentimiento:
+          versionConsentimiento ?? this.versionConsentimiento,
+      activadoEn: activadoEn ?? this.activadoEn,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (versionConsentimiento.present) {
+      map['version_consentimiento'] = Variable<int>(
+        versionConsentimiento.value,
+      );
+    }
+    if (activadoEn.present) {
+      map['activado_en'] = Variable<DateTime>(activadoEn.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AjustesRostroCompanion(')
+          ..write('id: $id, ')
+          ..write('versionConsentimiento: $versionConsentimiento, ')
+          ..write('activadoEn: $activadoEn')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$FamiliaDatabase extends GeneratedDatabase {
   _$FamiliaDatabase(QueryExecutor e) : super(e);
   $FamiliaDatabaseManager get managers => $FamiliaDatabaseManager(this);
@@ -3231,6 +3863,8 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
   late final $FotosFamiliaresTable fotosFamiliares = $FotosFamiliaresTable(
     this,
   );
+  late final $MuestrasRostroTable muestrasRostro = $MuestrasRostroTable(this);
+  late final $AjustesRostroTable ajustesRostro = $AjustesRostroTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3242,6 +3876,8 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
     solicitudesBusqueda,
     autorizacionesCompartir,
     fotosFamiliares,
+    muestrasRostro,
+    ajustesRostro,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3281,6 +3917,13 @@ abstract class _$FamiliaDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('fotos_familiares', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'familia_miembros',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('muestras_rostro', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -3439,6 +4082,25 @@ final class $$FamiliaMiembrosTableReferences
     final cache = $_typedResult.readTableOrNull(
       _fotosFamiliaresRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$MuestrasRostroTable, List<MuestraRostro>>
+  _muestrasRostroRefsTable(_$FamiliaDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.muestrasRostro,
+        aliasName: 'familia_miembros__id__muestras_rostro__miembro_id',
+      );
+
+  $$MuestrasRostroTableProcessedTableManager get muestrasRostroRefs {
+    final manager = $$MuestrasRostroTableTableManager(
+      $_db,
+      $_db.muestrasRostro,
+    ).filter((f) => f.miembroId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_muestrasRostroRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -3646,6 +4308,31 @@ class $$FamiliaMiembrosTableFilterComposer
           }) => $$FotosFamiliaresTableFilterComposer(
             $db: $db,
             $table: $db.fotosFamiliares,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> muestrasRostroRefs(
+    Expression<bool> Function($$MuestrasRostroTableFilterComposer f) f,
+  ) {
+    final $$MuestrasRostroTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.muestrasRostro,
+      getReferencedColumn: (t) => t.miembroId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MuestrasRostroTableFilterComposer(
+            $db: $db,
+            $table: $db.muestrasRostro,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3945,6 +4632,31 @@ class $$FamiliaMiembrosTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> muestrasRostroRefs<T extends Object>(
+    Expression<T> Function($$MuestrasRostroTableAnnotationComposer a) f,
+  ) {
+    final $$MuestrasRostroTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.muestrasRostro,
+      getReferencedColumn: (t) => t.miembroId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MuestrasRostroTableAnnotationComposer(
+            $db: $db,
+            $table: $db.muestrasRostro,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$FamiliaMiembrosTableTableManager
@@ -3966,6 +4678,7 @@ class $$FamiliaMiembrosTableTableManager
             bool solicitudesBusquedaRefs,
             bool autorizacionesCompartirRefs,
             bool fotosFamiliaresRefs,
+            bool muestrasRostroRefs,
           })
         > {
   $$FamiliaMiembrosTableTableManager(
@@ -4068,6 +4781,7 @@ class $$FamiliaMiembrosTableTableManager
                 solicitudesBusquedaRefs = false,
                 autorizacionesCompartirRefs = false,
                 fotosFamiliaresRefs = false,
+                muestrasRostroRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4077,6 +4791,7 @@ class $$FamiliaMiembrosTableTableManager
                     if (solicitudesBusquedaRefs) db.solicitudesBusqueda,
                     if (autorizacionesCompartirRefs) db.autorizacionesCompartir,
                     if (fotosFamiliaresRefs) db.fotosFamiliares,
+                    if (muestrasRostroRefs) db.muestrasRostro,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -4181,6 +4896,26 @@ class $$FamiliaMiembrosTableTableManager
                           referencedColumn: 'miembro_id',
                           typedResults: items,
                         ),
+                      if (muestrasRostroRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Miembro,
+                          $FamiliaMiembrosTable,
+                          MuestraRostro,
+                          $MuestrasRostroTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FamiliaMiembrosTableReferences
+                              ._muestrasRostroRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FamiliaMiembrosTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).muestrasRostroRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'miembro_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4207,6 +4942,7 @@ typedef $$FamiliaMiembrosTableProcessedTableManager =
         bool solicitudesBusquedaRefs,
         bool autorizacionesCompartirRefs,
         bool fotosFamiliaresRefs,
+        bool muestrasRostroRefs,
       })
     >;
 typedef $$ContactosEmergenciaTableCreateCompanionBuilder =
@@ -6028,6 +6764,504 @@ typedef $$FotosFamiliaresTableProcessedTableManager =
       FotoFamiliar,
       PrefetchHooks Function({bool miembroId})
     >;
+typedef $$MuestrasRostroTableCreateCompanionBuilder =
+    MuestrasRostroCompanion Function({
+      required String id,
+      Value<String?> miembroId,
+      required String modelo,
+      required Uint8List vector,
+      required DateTime creadaEn,
+      Value<int> rowid,
+    });
+typedef $$MuestrasRostroTableUpdateCompanionBuilder =
+    MuestrasRostroCompanion Function({
+      Value<String> id,
+      Value<String?> miembroId,
+      Value<String> modelo,
+      Value<Uint8List> vector,
+      Value<DateTime> creadaEn,
+      Value<int> rowid,
+    });
+
+final class $$MuestrasRostroTableReferences
+    extends
+        BaseReferences<_$FamiliaDatabase, $MuestrasRostroTable, MuestraRostro> {
+  $$MuestrasRostroTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FamiliaMiembrosTable _miembroIdTable(_$FamiliaDatabase db) => db
+      .familiaMiembros
+      .createAlias('muestras_rostro__miembro_id__familia_miembros__id');
+
+  $$FamiliaMiembrosTableProcessedTableManager? get miembroId {
+    final $_column = $_itemColumn<String>('miembro_id');
+    if ($_column == null) return null;
+    final manager = $$FamiliaMiembrosTableTableManager(
+      $_db,
+      $_db.familiaMiembros,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_miembroIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MuestrasRostroTableFilterComposer
+    extends Composer<_$FamiliaDatabase, $MuestrasRostroTable> {
+  $$MuestrasRostroTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadaEn => $composableBuilder(
+    column: $table.creadaEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FamiliaMiembrosTableFilterComposer get miembroId {
+    final $$FamiliaMiembrosTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableFilterComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MuestrasRostroTableOrderingComposer
+    extends Composer<_$FamiliaDatabase, $MuestrasRostroTable> {
+  $$MuestrasRostroTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get modelo => $composableBuilder(
+    column: $table.modelo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get vector => $composableBuilder(
+    column: $table.vector,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadaEn => $composableBuilder(
+    column: $table.creadaEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FamiliaMiembrosTableOrderingComposer get miembroId {
+    final $$FamiliaMiembrosTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableOrderingComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MuestrasRostroTableAnnotationComposer
+    extends Composer<_$FamiliaDatabase, $MuestrasRostroTable> {
+  $$MuestrasRostroTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get modelo =>
+      $composableBuilder(column: $table.modelo, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get vector =>
+      $composableBuilder(column: $table.vector, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creadaEn =>
+      $composableBuilder(column: $table.creadaEn, builder: (column) => column);
+
+  $$FamiliaMiembrosTableAnnotationComposer get miembroId {
+    final $$FamiliaMiembrosTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.miembroId,
+      referencedTable: $db.familiaMiembros,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FamiliaMiembrosTableAnnotationComposer(
+            $db: $db,
+            $table: $db.familiaMiembros,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$MuestrasRostroTableTableManager
+    extends
+        RootTableManager<
+          _$FamiliaDatabase,
+          $MuestrasRostroTable,
+          MuestraRostro,
+          $$MuestrasRostroTableFilterComposer,
+          $$MuestrasRostroTableOrderingComposer,
+          $$MuestrasRostroTableAnnotationComposer,
+          $$MuestrasRostroTableCreateCompanionBuilder,
+          $$MuestrasRostroTableUpdateCompanionBuilder,
+          (MuestraRostro, $$MuestrasRostroTableReferences),
+          MuestraRostro,
+          PrefetchHooks Function({bool miembroId})
+        > {
+  $$MuestrasRostroTableTableManager(
+    _$FamiliaDatabase db,
+    $MuestrasRostroTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MuestrasRostroTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MuestrasRostroTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MuestrasRostroTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> miembroId = const Value.absent(),
+                Value<String> modelo = const Value.absent(),
+                Value<Uint8List> vector = const Value.absent(),
+                Value<DateTime> creadaEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MuestrasRostroCompanion(
+                id: id,
+                miembroId: miembroId,
+                modelo: modelo,
+                vector: vector,
+                creadaEn: creadaEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> miembroId = const Value.absent(),
+                required String modelo,
+                required Uint8List vector,
+                required DateTime creadaEn,
+                Value<int> rowid = const Value.absent(),
+              }) => MuestrasRostroCompanion.insert(
+                id: id,
+                miembroId: miembroId,
+                modelo: modelo,
+                vector: vector,
+                creadaEn: creadaEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MuestrasRostroTable, MuestraRostro>(table),
+                  $$MuestrasRostroTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({miembroId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (miembroId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.miembroId,
+                        referencedTable: $$MuestrasRostroTableReferences
+                            ._miembroIdTable(db),
+                        referencedColumn: $$MuestrasRostroTableReferences
+                            ._miembroIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$MuestrasRostroTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FamiliaDatabase,
+      $MuestrasRostroTable,
+      MuestraRostro,
+      $$MuestrasRostroTableFilterComposer,
+      $$MuestrasRostroTableOrderingComposer,
+      $$MuestrasRostroTableAnnotationComposer,
+      $$MuestrasRostroTableCreateCompanionBuilder,
+      $$MuestrasRostroTableUpdateCompanionBuilder,
+      (MuestraRostro, $$MuestrasRostroTableReferences),
+      MuestraRostro,
+      PrefetchHooks Function({bool miembroId})
+    >;
+typedef $$AjustesRostroTableCreateCompanionBuilder =
+    AjustesRostroCompanion Function({
+      Value<int> id,
+      required int versionConsentimiento,
+      required DateTime activadoEn,
+    });
+typedef $$AjustesRostroTableUpdateCompanionBuilder =
+    AjustesRostroCompanion Function({
+      Value<int> id,
+      Value<int> versionConsentimiento,
+      Value<DateTime> activadoEn,
+    });
+
+class $$AjustesRostroTableFilterComposer
+    extends Composer<_$FamiliaDatabase, $AjustesRostroTable> {
+  $$AjustesRostroTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get versionConsentimiento => $composableBuilder(
+    column: $table.versionConsentimiento,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get activadoEn => $composableBuilder(
+    column: $table.activadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AjustesRostroTableOrderingComposer
+    extends Composer<_$FamiliaDatabase, $AjustesRostroTable> {
+  $$AjustesRostroTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get versionConsentimiento => $composableBuilder(
+    column: $table.versionConsentimiento,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get activadoEn => $composableBuilder(
+    column: $table.activadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AjustesRostroTableAnnotationComposer
+    extends Composer<_$FamiliaDatabase, $AjustesRostroTable> {
+  $$AjustesRostroTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get versionConsentimiento => $composableBuilder(
+    column: $table.versionConsentimiento,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get activadoEn => $composableBuilder(
+    column: $table.activadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$AjustesRostroTableTableManager
+    extends
+        RootTableManager<
+          _$FamiliaDatabase,
+          $AjustesRostroTable,
+          AjusteRostro,
+          $$AjustesRostroTableFilterComposer,
+          $$AjustesRostroTableOrderingComposer,
+          $$AjustesRostroTableAnnotationComposer,
+          $$AjustesRostroTableCreateCompanionBuilder,
+          $$AjustesRostroTableUpdateCompanionBuilder,
+          (
+            AjusteRostro,
+            BaseReferences<
+              _$FamiliaDatabase,
+              $AjustesRostroTable,
+              AjusteRostro
+            >,
+          ),
+          AjusteRostro,
+          PrefetchHooks Function()
+        > {
+  $$AjustesRostroTableTableManager(
+    _$FamiliaDatabase db,
+    $AjustesRostroTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AjustesRostroTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AjustesRostroTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AjustesRostroTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> versionConsentimiento = const Value.absent(),
+                Value<DateTime> activadoEn = const Value.absent(),
+              }) => AjustesRostroCompanion(
+                id: id,
+                versionConsentimiento: versionConsentimiento,
+                activadoEn: activadoEn,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int versionConsentimiento,
+                required DateTime activadoEn,
+              }) => AjustesRostroCompanion.insert(
+                id: id,
+                versionConsentimiento: versionConsentimiento,
+                activadoEn: activadoEn,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AjustesRostroTable, AjusteRostro>(table),
+                  BaseReferences<
+                    _$FamiliaDatabase,
+                    $AjustesRostroTable,
+                    AjusteRostro
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AjustesRostroTableProcessedTableManager =
+    ProcessedTableManager<
+      _$FamiliaDatabase,
+      $AjustesRostroTable,
+      AjusteRostro,
+      $$AjustesRostroTableFilterComposer,
+      $$AjustesRostroTableOrderingComposer,
+      $$AjustesRostroTableAnnotationComposer,
+      $$AjustesRostroTableCreateCompanionBuilder,
+      $$AjustesRostroTableUpdateCompanionBuilder,
+      (
+        AjusteRostro,
+        BaseReferences<_$FamiliaDatabase, $AjustesRostroTable, AjusteRostro>,
+      ),
+      AjusteRostro,
+      PrefetchHooks Function()
+    >;
 
 class $FamiliaDatabaseManager {
   final _$FamiliaDatabase _db;
@@ -6047,4 +7281,8 @@ class $FamiliaDatabaseManager {
       );
   $$FotosFamiliaresTableTableManager get fotosFamiliares =>
       $$FotosFamiliaresTableTableManager(_db, _db.fotosFamiliares);
+  $$MuestrasRostroTableTableManager get muestrasRostro =>
+      $$MuestrasRostroTableTableManager(_db, _db.muestrasRostro);
+  $$AjustesRostroTableTableManager get ajustesRostro =>
+      $$AjustesRostroTableTableManager(_db, _db.ajustesRostro);
 }

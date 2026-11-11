@@ -33,6 +33,34 @@ void main() {
     }
   });
 
+  test('los rostros solo se usan en Mi familia, el enrutador y Perfil', () {
+    // Biométricos: nada que publique, sincronice o transmita (búsqueda, SOS,
+    // Red cercana, comunidad) puede llegar a las muestras.
+    final importaRostro = RegExp("^import\\s+['\"].*rostro/", multiLine: true);
+    expect(
+      importaRostro.hasMatch(
+        "import '../../familia/rostro/application/rostro_providers.dart';",
+      ),
+      isTrue,
+    );
+    const permitidos = {
+      'lib/app/router.dart',
+      'lib/features/auth/presentation/perfil_screen.dart',
+    };
+    final archivos = dart('lib')
+        .where((f) => !f.path.startsWith('lib/features/familia/'))
+        .where((f) => !permitidos.contains(f.path))
+        .toList();
+    expect(archivos, isNotEmpty);
+    for (final f in archivos) {
+      expect(
+        importaRostro.hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: f.path,
+      );
+    }
+  });
+
   test('ni el motor de sync ni la base principal importan "Mi familia"', () {
     final importaFamilia = RegExp(
       "^import\\s+['\"].*features/familia/",

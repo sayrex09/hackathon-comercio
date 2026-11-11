@@ -136,6 +136,42 @@ class AutorizacionesCompartir extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Muestras del rostro para el reconocimiento facial (128 números cada una,
+/// `float32` little-endian). Son datos biométricos: viven solo en esta base
+/// cifrada, no se sincronizan, no salen por Red cercana ni se publican, y
+/// nunca se guarda la foto. `miembroId` nulo = el rostro de quien usa el
+/// teléfono («Mi rostro»).
+@DataClassName('MuestraRostro')
+class MuestrasRostro extends Table {
+  TextColumn get id => text()();
+  TextColumn get miembroId => text().nullable().references(
+    FamiliaMiembros,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+
+  /// Modelo que calculó el vector: los de modelos distintos no se comparan.
+  TextColumn get modelo => text()();
+  BlobColumn get vector => blob()();
+  DateTimeColumn get creadaEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Interruptor del reconocimiento facial: viene apagado y solo se enciende
+/// con el consentimiento de la pantalla «Activar». Una sola fila (id 1); sin
+/// fila = apagado.
+@DataClassName('AjusteRostro')
+class AjustesRostro extends Table {
+  IntColumn get id => integer()();
+  IntColumn get versionConsentimiento => integer()();
+  DateTimeColumn get activadoEn => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Campos que el usuario puede autorizar para una alerta de búsqueda.
 /// Los datos médicos se autorizan explícitamente, nunca por defecto.
 enum CampoCompartible {
@@ -157,6 +193,8 @@ enum CampoCompartible {
     SolicitudesBusqueda,
     AutorizacionesCompartir,
     FotosFamiliares,
+    MuestrasRostro,
+    AjustesRostro,
   ],
 )
 class FamiliaDatabase extends _$FamiliaDatabase {
@@ -167,11 +205,13 @@ class FamiliaDatabase extends _$FamiliaDatabase {
   ///     nuevas; los datos de v1 no se tocan).
   /// v3: + columnas de nacimiento exacto/aproximado y contacto del hogar en
   ///     familia_miembros (todas opcionales) y tabla fotos_familiares.
+  /// v4: + muestras_rostro y ajustes_rostro (reconocimiento facial; solo
+  ///     tablas nuevas, vacías y con el interruptor apagado).
   /// Bajada de versión NO soportada: un APK con v1 no abre una base v2
   /// (drift lanza al no saber migrar 2→1). Para volver atrás hay que usar
   /// «Borrar todo» en Mi familia, que destruye archivo y clave.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -189,6 +229,10 @@ class FamiliaDatabase extends _$FamiliaDatabase {
         await m.addColumn(t, t.contactoTelefono);
         await m.addColumn(t, t.contactoMiembroId);
         await m.createTable(fotosFamiliares);
+      }
+      if (from < 4) {
+        await m.createTable(muestrasRostro);
+        await m.createTable(ajustesRostro);
       }
     },
   );

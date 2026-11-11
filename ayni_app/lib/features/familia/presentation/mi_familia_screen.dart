@@ -7,6 +7,7 @@ import '../../../core/errores/texto_error.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../application/familia_providers.dart';
 import '../data/familia_database.dart';
+import '../rostro/application/rostro_providers.dart';
 import 'familia_widgets.dart';
 
 /// «Hijo · 8 años», con lo que se haya registrado.
@@ -23,8 +24,8 @@ class MiFamiliaScreen extends ConsumerWidget {
     final si = await confirmarBorrado(
       context,
       '¿Borrar todo Mi familia?',
-      'Se eliminan familiares, contactos y datos de búsqueda, y se destruye '
-          'su clave de cifrado. No se puede deshacer.',
+      'Se eliminan familiares, contactos, datos de búsqueda y rostros, y se '
+          'destruye su clave de cifrado. No se puede deshacer.',
     );
     if (!si || !context.mounted) return;
     try {
@@ -41,6 +42,9 @@ class MiFamiliaScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final abierta = ref.watch(familiaAbiertaProvider);
     final miembros = ref.watch(miembrosProvider).value ?? const <Miembro>[];
+    final rostroActivo = ref.watch(rostroActivoProvider).value ?? false;
+    final conRostro =
+        ref.watch(rostrosFamiliaProvider).value ?? const <String, int>{};
     return AyniPantalla(
       lectura: 'Mi familia. Guardado solo en este celular.',
       hijos: [
@@ -77,7 +81,13 @@ class MiFamiliaScreen extends ConsumerWidget {
                     AyniPersona(
                       key: Key('miembro-${m.nombre}'),
                       nombre: m.nombre,
-                      detalle: detalleFamiliar(m),
+                      detalle: [
+                        detalleFamiliar(m),
+                        if (rostroActivo)
+                          conRostro.containsKey(m.id)
+                              ? 'con rostro'
+                              : 'sin rostro',
+                      ].where((t) => t.isNotEmpty).join(' · '),
                       flecha: true,
                       alTocar: () => context.push('/familia/${m.id}'),
                     ),
@@ -85,6 +95,14 @@ class MiFamiliaScreen extends ConsumerWidget {
               ),
             AyniLista(
               hijos: [
+                if (miembros.isNotEmpty)
+                  AyniFila(
+                    key: const Key('ir-reconocer'),
+                    icono: Icono.search,
+                    titulo: '¿Es de mi familia?',
+                    detalle: 'Compara la cara de alguien con tu familia',
+                    alTocar: () => context.push('/familia/reconocer'),
+                  ),
                 AyniFila(
                   key: const Key('ir-contactos-hogar'),
                   icono: Icono.phone,

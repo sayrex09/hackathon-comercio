@@ -520,7 +520,7 @@ void main() {
     );
 
     test(
-      'migración v2 → v3 conserva los datos y el archivo sigue cifrado',
+      'migración v2 → v4 conserva los datos y el archivo sigue cifrado',
       () async {
         final r1 = await abrirFamiliaDatabase(
           archivo: archivo,
@@ -552,7 +552,7 @@ void main() {
         );
         addTearDown(r2.db.close);
         final v = await r2.db.customSelect('PRAGMA user_version').getSingle();
-        expect(v.read<int>('user_version'), 3);
+        expect(v.read<int>('user_version'), 4);
         final repo2 = FamiliaRepository(r2.db, reloj: () => hoy);
         final m = (await repo2.miembro(id))!;
         expect(m.nombre, 'Rosa');

@@ -4,10 +4,18 @@ import '../../app/tokens.dart';
 
 /// V4 · Progreso: «Paso n de total» con una barra por paso.
 class AyniProgreso extends StatelessWidget {
-  const AyniProgreso({required this.paso, this.total = 3, super.key});
+  const AyniProgreso({
+    required this.paso,
+    this.total = 3,
+    this.unidad = 'Paso',
+    super.key,
+  });
 
   final int paso;
   final int total;
+
+  /// Lo que se cuenta: «Paso 2 de 3», «Muestra 2 de 3».
+  final String unidad;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -15,7 +23,7 @@ class AyniProgreso extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        'Paso $paso de $total',
+        '$unidad $paso de $total',
         style: AyniTexto.secundarioFuerte.copyWith(color: AyniColor.textoSec),
       ),
       const SizedBox(height: AyniEspacio.e8),

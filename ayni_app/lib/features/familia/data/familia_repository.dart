@@ -327,7 +327,8 @@ class FamiliaRepository {
     _db.familiaMiembros,
   )..where((t) => t.id.equals(id))).watchSingleOrNull();
 
-  /// Borra al integrante con sus contactos, su perfil de búsqueda y su foto. Se
+  /// Borra al integrante con sus contactos, su perfil de búsqueda, su foto y
+  /// las muestras de su rostro. Se
   /// borran explícitamente (además de la cascada de la FK) para no depender
   /// de `pragma foreign_keys`. `secure_delete` sobrescribe las páginas.
   Future<void> eliminarMiembro(String id) => _db.transaction(() async {
@@ -345,6 +346,9 @@ class FamiliaRepository {
     )..where((t) => t.miembroId.equals(id))).go();
     await (_db.delete(
       _db.fotosFamiliares,
+    )..where((t) => t.miembroId.equals(id))).go();
+    await (_db.delete(
+      _db.muestrasRostro,
     )..where((t) => t.miembroId.equals(id))).go();
     // Quien lo tenía como contacto del hogar queda «sin elegir».
     await (_db.update(

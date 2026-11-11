@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
+import '../../../shared/widgets/ayni_ui.dart' show AyniFila, AyniLista, Icono;
 import '../application/familia_providers.dart';
 import '../data/familia_database.dart';
 import '../data/familia_repository.dart';
 import '../data/selector_foto.dart';
 import 'familia_comunes.dart';
 import 'familia_widgets.dart' show ListaContactos;
+import '../rostro/application/rostro_providers.dart';
 import 'perfil_busqueda_form.dart';
 
 // Igual que el resto de features/familia: sin Supabase, sin red y sin sync
@@ -289,7 +291,10 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
     );
   }
 
-  Future<void> _guardarMiembro() async {
+  /// Guarda y vuelve a la ficha o, con [registrarRostro], abre el registro
+  /// del rostro en su lugar («Registrar su rostro (opcional)»): el rostro
+  /// necesita un familiar ya guardado.
+  Future<void> _guardarMiembro({bool registrarRostro = false}) async {
     if (_guardando) return;
     FocusScope.of(context).unfocus();
     final datos = _validar();
@@ -313,19 +318,25 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
       if (!seguir || !mounted) return;
     }
     setState(() => _guardando = true);
+    String? guardadoId;
     final ok = await guardarFamilia(context, () async {
       final guardado = await repo.guardarFamiliar(datos, id: id);
       // Confirma que quedó escrito antes de decir «guardado».
       if (await repo.miembro(guardado) == null) {
         throw StateError('no se encontró tras guardar');
       }
+      guardadoId = guardado;
     });
     if (!mounted) return;
     setState(() => _guardando = false);
     if (ok) {
       _saliendo = true;
       avisarFamilia(context, 'Guardado en el teléfono.');
-      Navigator.of(context).pop();
+      if (registrarRostro && guardadoId != null) {
+        context.pushReplacement('/familia/$guardadoId/rostro');
+      } else {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -394,8 +405,8 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
                   final si = await confirmarFamilia(
                     context,
                     '¿Eliminar a ${o.nombre}?',
-                    'También se eliminan su foto, sus contactos y su perfil '
-                        'de búsqueda. No se puede deshacer.',
+                    'También se eliminan su foto, su rostro, sus contactos y '
+                        'su perfil de búsqueda. No se puede deshacer.',
                   );
                   if (!si || !context.mounted) return;
                   final repo = await ref.read(
@@ -666,8 +677,37 @@ class _MiembroState extends ConsumerState<MiembroScreen> {
           'guarda en tu galería, no va en los avisos y no se envía.',
           style: TextStyle(color: AyniPaleta.textoSuave),
         ),
+        if (_puedeRegistrarRostro) ...[
+          const SizedBox(height: 12),
+          AyniLista(
+            hijos: [
+              AyniFila(
+                key: const Key('m-registrar-rostro'),
+                icono: Icono.camera,
+                titulo: 'Registrar su rostro (opcional)',
+                detalle: widget.id == null
+                    ? 'Ayuda a reconocerlo si se pierde. Primero se guarda '
+                          'el familiar.'
+                    : 'Ayuda a reconocerlo si se pierde. Primero se guardan '
+                          'los cambios.',
+                alTocar: _guardando
+                    ? null
+                    : () => _guardarMiembro(registrarRostro: true),
+              ),
+            ],
+          ),
+        ],
       ],
     );
+  }
+
+  /// Figma «Familia · 2»: la fila del rostro. Al editar solo aparece si aún
+  /// no tiene rostro (borrarlo se hace desde la ficha).
+  bool get _puedeRegistrarRostro {
+    final id = widget.id;
+    if (id == null) return true;
+    final activo = ref.watch(rostroActivoProvider).value ?? false;
+    return !activo || (ref.watch(muestrasRostroProvider(id)).value ?? 0) == 0;
   }
 
   Widget _contactoHogar() {

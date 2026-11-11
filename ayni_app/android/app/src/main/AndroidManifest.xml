@@ -18,6 +18,14 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"/>
     <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>
+
+    <!-- Reconocimiento facial (lib/features/familia/rostro): cámara frontal
+         solo mientras está abierta la pantalla de cámara. Las fotos van a la
+         caché y se borran en cuanto se calcula el vector. No es obligatoria:
+         sin cámara frontal la app se instala y Mi familia funciona igual. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera.front" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <application
         android:label="Ayni"
         android:name="${applicationName}"

@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 10 flujos · 63 pantallas · 13 componentes · 24 variables · 7 estilos de texto |
-| **Estado** | Etapas 0 a 10 hechas (8B fuera de alcance). Falta validar las migraciones y probar en un celular real. |
+| **Estado** | Etapas 0 a 10 hechas, también la 8B (reconocimiento facial). Falta validar las migraciones y probar en un celular real. |
 
 ## Estado de avance
 
@@ -22,7 +22,7 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 6 | Publicar con plantillas | ✅ Hecha | Sin pendientes |
 | 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
 | 8A | Mi familia sin rostro | ✅ Hecha | No publica teléfono: hacerlo requeriría decisión y migración (D5) |
-| 8B | Reconocimiento facial | Fuera de alcance | D2: se deja fuera |
+| 8B | Reconocimiento facial | ✅ Hecha | Pedida por el usuario (deja sin efecto D2). Falta calibrar el umbral, la revisión legal y probar en un celular real |
 | 9 | Modo emergencia del vecino | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108050000_responder_exige_cuenta_verificada` |
 | 10 | Perfil, mapa y pendientes | ✅ Hecha | Falta un canal de contacto real para Ayuda |
 
@@ -30,7 +30,7 @@ Actualizado el 2026-11-08. Las secciones 1 a 8 recogen el análisis inicial, hec
 
 **Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
 
-**Decisiones (2026-11-08):** D1, se mantienen la pulsación de 3 s y los 5 s de cancelación. D2, la Etapa 8B queda fuera. D3, las categorías de Figma se mapean a las existentes, sin migración. D4, se porta `AYNI1` y se hace el envío; la recepción espera a que se dibuje. D5, se parte de la categoría `desaparecido` ya integrada, y hay que consultar antes si exigiera hacer público un teléfono. D8 y D15 se aplicaron como estaba previsto. D9 cambió: en lugar de la zona, Inicio muestra el estado real de la ubicación.
+**Decisiones (2026-11-08):** D1, se mantienen la pulsación de 3 s y los 5 s de cancelación. D2, la Etapa 8B queda fuera (sin efecto desde el mismo día: el usuario pidió implementarla). D3, las categorías de Figma se mapean a las existentes, sin migración. D4, se porta `AYNI1` y se hace el envío; la recepción espera a que se dibuje. D5, se parte de la categoría `desaparecido` ya integrada, y hay que consultar antes si exigiera hacer público un teléfono. D8 y D15 se aplicaron como estaba previsto. D9 cambió: en lugar de la zona, Inicio muestra el estado real de la ubicación.
 
 ### Integración con `flutter/ayni-2.0`
 
@@ -255,8 +255,8 @@ Cambios técnicos: `routerProvider` añade `redirect` para el primer uso, `/serv
 | `qr_flutter` | Mostrar el QR del SOS | Etapa 7 | D4 |
 | `share_plus` | «Compartir» | Etapa 7 | D4 |
 | `mobile_scanner` | Escanear un QR recibido | Etapa 7 | D4; sin pantalla en Figma |
-| `camera` | Rostro | Etapa 8B | D2 |
-| `google_mlkit_face_detection`, `tflite_flutter` + modelo | Detección y vector facial en el dispositivo | Etapa 8B | D2 |
+| `camera` | Vista previa y fotos del rostro | Etapa 8B | ✅ |
+| ML Kit `face-detection` y LiteRT 1.4 nativos (`RostroCanal.kt`) + modelo dlib en TFLite | Detección y vector facial en el dispositivo | Etapa 8B | ✅ Los plugins de Flutter se descartaron: aplican `kotlin-android`, que rompe la compilación con AGP 9 |
 
 Formularios: no hace falta librería; basta `Form` + `AyniCampo` y los validadores actuales.
 
@@ -402,18 +402,24 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 
 **Aceptación:** solo se publica lo que muestra la hoja de confirmación, y `familia.db` sigue sin sincronizarse ni salir por Nearby.
 
-**Diferencias con Figma:** la hoja no publica «Tu teléfono»: D5 pide preguntar antes de hacer público un teléfono, y la categoría `desaparecido` ya funciona sin él, con ayuda por respuestas en la app. Cada dato lleva una casilla y solo sale lo marcado. De un menor de 18 no se ofrece el nombre, y lo médico nunca se ofrece. La hoja avisa de que quienes respondan y los moderadores ven la ubicación exacta. D2 deja fuera «¿Es de mi familia?», «Registrar su rostro» y «Mi rostro». Se conservan «Contactos del hogar» y «Borrar todo», que Figma no dibuja. Los datos de búsqueda y médicos van plegados en «Agregar más datos». Las pantallas que publican viven en `features/busqueda`, no en `features/familia`, para mantener la garantía de aislamiento; la ficha recibe `confirmarPerdido` desde el enrutador.
+**Diferencias con Figma:** la hoja no publica «Tu teléfono»: D5 pide preguntar antes de hacer público un teléfono, y la categoría `desaparecido` ya funciona sin él, con ayuda por respuestas en la app. Cada dato lleva una casilla y solo sale lo marcado. De un menor de 18 no se ofrece el nombre, y lo médico nunca se ofrece. La hoja avisa de que quienes respondan y los moderadores ven la ubicación exacta. «¿Es de mi familia?», «Registrar su rostro» y «Mi rostro» llegan con la Etapa 8B. Se conservan «Contactos del hogar» y «Borrar todo», que Figma no dibuja. Los datos de búsqueda y médicos van plegados en «Agregar más datos». Las pantallas que publican viven en `features/busqueda`, no en `features/familia`, para mantener la garantía de aislamiento; la ficha recibe `confirmarPerdido` desde el enrutador.
 
 **Sin migración:** D5 se cubre con la categoría `desaparecido` (migración `20261108030000`) y `features/busqueda`.
 
-### Etapa 8B · Flujo 8: reconocimiento facial (L · sujeta a D2) · Fuera de alcance
+### Etapa 8B · Flujo 8: reconocimiento facial (L) · ✅ Hecha
 
 | Acción | Archivos |
 |---|---|
-| Crear | `features/familia/rostro/{data,domain,application,presentation}/…` (registro, cámara, reconocer, resultado, mi rostro), `assets/models/*` |
-| Modificar | `android/app/src/main/AndroidManifest.xml` (cámara), `pubspec.yaml`, `features/familia/data/familia_database.dart` (migración Drift para vectores), `features/auth/presentation/perfil_screen.dart` |
+| Crear | `features/familia/rostro/{domain,data,application,presentation}/…` (activar, registrar, ¿es de mi familia?, verificar, mi rostro), `android/app/src/main/kotlin/pe/ayni/app/RostroCanal.kt`, `assets/models/rostro_dlib_128.tflite`, `test/familia/rostro_test.dart`, `test/ui/rostro_ui_test.dart`, `test/helpers/rostro_falso.dart`, `integration_test/rostro_dispositivo_test.dart`, `tool/rostro/*`, `docs/ayni-2.0/rostro.md` |
+| Modificar | `AndroidManifest.xml` (cámara, no obligatoria), `android/app/build.gradle.kts`, `android/app/proguard-rules.pro` (ML Kit en release), `MainActivity.kt`, `pubspec.yaml`, `familia_database.dart` (v4: `muestras_rostro`, `ajustes_rostro`), `familia_repository.dart`, `mi_familia_screen.dart`, `familiar_ficha_screen.dart`, `familiar_form_screen.dart`, `perfil_screen.dart`, `router.dart`, `ayni_progreso.dart`, pruebas de migración y de aislamiento |
 
-**Riesgo:** peso del APK, rendimiento y falsos positivos; no hay detección de vida. Solo se guardan vectores cifrados, nunca imágenes.
+**Cómo:** la cámara (paquete `camera`) guarda la foto en la caché. `RostroCanal.kt` la analiza con ML Kit (modelo incluido, sin red), recorta como face-api con `useDlibAlignment` y calcula 128 números con la red de dlib que usa happyface, convertida a TFLite. La foto se borra siempre y solo se guardan los números, en la base cifrada de Mi familia. Viene apagado y se activa con consentimiento. Detalle, licencias y verificación en `docs/ayni-2.0/rostro.md`.
+
+**Verificación:** `flutter analyze` sin problemas. `flutter test`: 476 correctas, 16 omitidas (requieren Supabase local) y 14 fallidas, todas en Inicio, el tablero y modos: las rompió el commit `30f9ef1` («version finals», Inicio en cuadrícula en todos los modos), no esta etapa. En el emulador (debug y release) el motor real detecta 6 de 6 caras y la misma persona queda a 0,30–0,31; hay un falso positivo (0,580) entre dos personas distintas. Sin probar en un celular real.
+
+**Diferencias con Figma:** «Rostro detectado» aparece tras la primera muestra aceptada, porque no hay detección en vivo. «No es él» dice «No es esa persona». Mi rostro registrado también ofrece «Desactivar y borrar todos los rostros». En «Agregar familiar», «Registrar su rostro (opcional)» primero guarda al familiar y después abre el registro.
+
+**Riesgo:** no hay detección de vida y el umbral 0,6 no está calibrado (en el emulador, dos personas distintas de las fotos de prueba quedaron a 0,580: falso positivo). El APK release arm64 crece ~22,5 MB (de ~19,3 a 41,8 MB). Son datos biométricos, también de menores: falta la revisión legal.
 
 ### Etapa 9 · Flujo 9: modo emergencia del vecino (M) · ✅ Hecha
 
@@ -437,13 +443,13 @@ Cada etapa termina con `flutter analyze` y `flutter test` en verde, y un commit 
 | Modificar | `features/auth/presentation/perfil_screen.dart`, `features/community/presentation/cola_screen.dart`, `features/mapa/presentation/mapa_screen.dart`, `test/widget_test.dart`; nuevo `test/ui/perfil_mapa_test.dart` |
 | Retirar | `features/community/presentation/estado_sync_card.dart`, `shared/widgets/pantalla_pendiente.dart`, alias `AyniColors` |
 
-**Diferencias con Figma:** «Mi rostro» queda fuera (D2). Pendientes dice «cuando hay internet y la app está abierta» en lugar de «aunque cierres la app», porque no hay sincronización en segundo plano, y el SOS indica la hora real del próximo intento en lugar de «cada minuto». El mapa conserva los filtros por tipo, la barra de ubicación con «Usar mi GPS» y el radio de 10 km. Ayuda solo trae preguntas frecuentes y números oficiales: Figma promete «contacto», pero el proyecto aún no tiene un canal real. Editar datos, Mis publicaciones y Ayuda no estaban dibujadas; usan los componentes v4.
+**Diferencias con Figma:** «Mi rostro» llega con la Etapa 8B. Pendientes dice «cuando hay internet y la app está abierta» en lugar de «aunque cierres la app», porque no hay sincronización en segundo plano, y el SOS indica la hora real del próximo intento en lugar de «cada minuto». El mapa conserva los filtros por tipo, la barra de ubicación con «Usar mi GPS» y el radio de 10 km. Ayuda solo trae preguntas frecuentes y números oficiales: Figma promete «contacto», pero el proyecto aún no tiene un canal real. Editar datos, Mis publicaciones y Ayuda no estaban dibujadas; usan los componentes v4.
 
 ### Orden y dependencias
 
 ```text
 Etapa 0 ──► 1 ──► 2 ──► 3 ──► 4 ──► 5 ──► 6 ──► 7 ──► 8A ──► 9 ──► 10
-                                                  └──► 8B (opcional)
+                                                  └──► 8B ✅
 ```
 
 Después de la Etapa 0 casi todas pueden adelantarse. Hay dos dependencias reales: la hoja de números de emergencia se crea en la 7 y la usa la 9, y retirar `sos_screen.dart` exige tener hechas la 7 y la 9. Si lo prioritario es una demo, recomiendo el orden **0 → 2 → 7 → 9**.

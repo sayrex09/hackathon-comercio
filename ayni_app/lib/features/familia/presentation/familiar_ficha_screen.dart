@@ -6,6 +6,8 @@ import '../../../app/tokens.dart';
 import '../../../shared/widgets/ayni_ui.dart';
 import '../application/familia_providers.dart';
 import '../data/familia_database.dart';
+import '../rostro/application/rostro_providers.dart';
+import '../rostro/presentation/rostro_comunes.dart';
 import 'mi_familia_screen.dart';
 
 /// Ficha de un familiar.
@@ -36,15 +38,35 @@ class FamiliarFichaScreen extends ConsumerWidget {
         .value
         ?.senasParticulares;
     final aviso = ref.watch(avisoAbiertoProvider(id)).value;
+    final rostroActivo = ref.watch(rostroActivoProvider).value ?? false;
+    final muestras = rostroActivo
+        ? ref.watch(muestrasRostroProvider(id)).value ?? 0
+        : 0;
     return AyniPantalla(
       lectura: 'Ficha de ${m.nombre}.',
       hijos: [
         AyniLista(
           hijos: [AyniPersona(nombre: m.nombre, detalle: detalleFamiliar(m))],
         ),
-        if (senas != null)
+        if (senas != null || rostroActivo)
           AyniLista(
-            hijos: [AyniFila(icono: Icono.file, titulo: senas, flecha: false)],
+            hijos: [
+              if (senas != null)
+                AyniFila(icono: Icono.file, titulo: senas, flecha: false),
+              if (rostroActivo)
+                AyniFila(
+                  key: const Key('familiar-rostro'),
+                  icono: Icono.user,
+                  titulo: muestras > 0
+                      ? 'Rostro registrado'
+                      : 'Sin rostro registrado',
+                  detalle: muestras > 0
+                      ? '$muestras ${muestras == 1 ? 'muestra' : 'muestras'}, '
+                            'solo en este celular'
+                      : 'Igual puedes avisar si se pierde',
+                  flecha: false,
+                ),
+            ],
           ),
       ],
       pie: [
@@ -56,7 +78,8 @@ class FamiliarFichaScreen extends ConsumerWidget {
             alPresionar: () => alPerderse(context, ref, m),
           ),
           Text(
-            'Dos toques: publica un SOS para que los vecinos ayuden a buscarlo.',
+            'Dos toques: publica un SOS para que los vecinos ayuden a buscar '
+            'a ${primerNombre(m.nombre)}.',
             textAlign: TextAlign.center,
             style: AyniTexto.secundario.copyWith(color: AyniColor.textoSec),
           ),
@@ -73,6 +96,20 @@ class FamiliarFichaScreen extends ConsumerWidget {
           estilo: EstiloBoton.secundario,
           alPresionar: () => context.push('/familia/$id/editar'),
         ),
+        if (muestras > 0)
+          AyniEnlace(
+            'Borrar su rostro',
+            key: const Key('familiar-borrar-rostro'),
+            color: AyniColor.emergencia,
+            alTocar: () =>
+                borrarRostro(context, ref, miembroId: id, nombre: m.nombre),
+          )
+        else
+          AyniEnlace(
+            'Registrar su rostro',
+            key: const Key('familiar-registrar-rostro'),
+            alTocar: () => context.push('/familia/$id/rostro'),
+          ),
       ],
     );
   }

@@ -10,6 +10,7 @@ import 'package:ayni_app/core/accesibilidad/voz_y_enlaces.dart';
 import 'package:ayni_app/features/familia/application/familia_providers.dart';
 import 'package:ayni_app/features/familia/data/familia_database.dart';
 import 'package:ayni_app/features/familia/data/selector_foto.dart';
+import 'package:ayni_app/features/familia/rostro/application/rostro_providers.dart';
 import 'package:ayni_app/features/mapa/presentation/mapa_screen.dart';
 import 'package:ayni_app/features/onboarding/application/onboarding_providers.dart';
 import 'package:drift/native.dart';
@@ -24,6 +25,7 @@ import 'fake_auth_repository.dart';
 import 'gps_falso.dart';
 import 'nearby_falso.dart';
 import 'red_falsa.dart';
+import 'rostro_falso.dart';
 import 'servidor_falso.dart';
 
 /// La app completa con todos los bordes falsos: auth, servidor de sync,
@@ -78,6 +80,11 @@ class AppPrueba {
   final fotosElegidas = <Uint8List?>[];
   final origenesFoto = <OrigenFoto>[];
 
+  /// Reconocimiento facial sin cámara ni modelo: la cámara «toma» rutas
+  /// inventadas y el motor devuelve los análisis que se le pongan.
+  final motorRostro = MotorRostroFalso();
+  final camaraRostro = CamaraRostroFalsa();
+
   void cambiarRed(bool hay) {
     api.arriba = hay;
     srv.arriba = hay;
@@ -122,6 +129,9 @@ class AppPrueba {
               cifrada: familiaCifrada,
             ),
           ),
+          motorRostroProvider.overrideWithValue(motorRostro),
+          camaraRostroProvider.overrideWithValue(() => camaraRostro),
+          pausaCapturaProvider.overrideWithValue(Duration.zero),
           selectorFotoProvider.overrideWithValue((origen) async {
             origenesFoto.add(origen);
             return fotosElegidas.isEmpty ? null : fotosElegidas.removeAt(0);

@@ -1,8 +1,12 @@
-# ayni_app — Ayni 2.0 (Flutter)
+# ayni_app — Ayni 2.0 (Flutter, Rediseño v4)
 
-App móvil nativa de Ayni para Android. Esta app vive en la rama
-`flutter/ayni-2.0` y reutiliza `../supabase/` (migraciones, seed, config) sin
-duplicarlo.
+App móvil nativa de Ayni para Android. Se trabaja en la rama `ayni-v4`, que
+integra el Rediseño v4 de `flutter/ayni-2.0`. Reutiliza `../supabase/`
+(migraciones, seed y config) sin duplicarlo.
+
+Las funciones, el estado de las pruebas y lo que falta verificar están en el
+[README raíz](../README.md). El plan del rediseño está en
+[`../IMPLEMENTATION_PLAN.md`](../IMPLEMENTATION_PLAN.md).
 
 - Identificador provisional: `pe.ayni.app` (Android `applicationId`/`namespace`, iOS bundle id).
   **Verificar disponibilidad antes de publicar.**
@@ -39,7 +43,11 @@ en `.gitignore`, salvo `env/example.json`.
 ```bash
 # env/local.json    -> {"SUPABASE_URL":"http://127.0.0.1:54321","SUPABASE_ANON_KEY":"..."}
 # env/emulador.json -> igual, con http://10.0.2.2:54321
+# env/network.json  -> igual, con la IP LAN del PC (actualmente 10.131.48.37)
 flutter run --dart-define-from-file=env/emulador.json
+
+# Teléfono físico en la misma red Wi-Fi que el PC:
+flutter run --dart-define-from-file=env/network.json
 
 # Integración real contra Supabase LOCAL (se salta si la URL no es local)
 flutter test --tags supabase-local --dart-define-from-file=env/local.json
@@ -55,10 +63,13 @@ tool/limpiar_prueba_local.sh        # borra exactamente los usuarios creados por
 - **Cerrar sesión:** después vuelve a crear una sesión anónima.
 - **Perfil propio:** se lee con la RPC `mi_perfil`, la misma de la migración de seguridad.
   La app nunca lee `perfiles.telefono` ni la ubicación de otros usuarios.
-- **Navegación:** go_router con `StatefulShellRoute`. Pestañas Inicio, Mapa, SOS y Servicios
-  (por ahora vacías), más `/perfil`, `/verificar` y `/ingresar`.
+- **Navegación (v4):** go_router con `StatefulShellRoute` y 4 pestañas: Inicio (`/`),
+  Mapa, Publicar y Perfil. Primer uso: `/bienvenida → /tutorial → /consentimiento →
+  /permiso-ubicacion`. Cuenta: `/cuenta/verificar` y `/cuenta/ingresar`. SOS (`/sos/...`),
+  Servicios, Favores, emergencia (`/emergencia/...`), moderación, Mi familia (`/familia/...`),
+  red cercana (`/cerca`) y Ayuda se abren desde Inicio o Perfil (ver `lib/app/router.dart`).
 
-### Estado verificado (2026-11-07)
+### Estado verificado (2026-11-07, histórico; el actual está en el README raíz)
 
 | Prueba | Resultado |
 |---|---|
@@ -90,7 +101,7 @@ Detalle y resultados: [`../docs/ayni-2.0/02-sqlite-y-sync.md`](../docs/ayni-2.0/
 - **SQLite** no guarda contraseñas, tokens ni claves de Supabase. La sesión la gestiona supabase_flutter y hay un test que lo comprueba.
 
 ```bash
-flutter test                                    # 55 OK (unitarias + widget)
+flutter test                                    # 2026-11-08: 414 OK, 16 omitidas, 18 fallidas (perfil_test, ver README raíz)
 flutter test --tags supabase-local --dart-define-from-file=env/local.json \
   test/integration/sync_supabase_local_test.dart   # 5/5 contra Supabase LOCAL
 bash tool/limpiar_prueba_local.sh               # borra los usuarios de prueba
@@ -104,14 +115,19 @@ python3 tool/e2e_sync_emulador.py               # modo avión, reinicio, reconex
 
 Tras cambiar las tablas, regenera el código con `dart run build_runner build`.
 
-## Estructura (se completa por fases, ver `../docs/ayni-2.0/01-auditoria-y-matriz.md` §7)
+## Estructura
 
 ```text
 lib/
-  app/        tema (verde / rojo), router, shell de pestañas, pantalla de error de config
-  core/       database, sync, network, location, nearby, mesh   (fases 3–7)
-  features/   auth, community, emergency, sos, family, ...       (fases 2–5)
-  shared/     widgets, models, utils
+  app/        tokens v4 (color, espacio, radio, Figtree), tema único, router, shell de 4 pestañas
+  core/       accesibilidad (TTS), config, db (Drift + cifrado), location, modos,
+              nearby (+ mesh deshabilitado), supabase (sesión), sync (cola offline + SyncEngine)
+  features/   auth, ayuda, busqueda, community (servicios, favores, publicar), emergencia (SOS,
+              tablero, recursos, directorio, cerca), familia, mapa, moderacion, onboarding
+  shared/     widgets Ayni* del sistema de diseño v4; ui/ (componentes previos, en retiro)
+assets/       fonts/ (Figtree, OFL), icons/ (38 SVG), images/ (logo)
+third_party/  flutter_tts (copia local del plugin, ver VENDORED.md)
+tool/         dev_local.sh, prueba_fisica_nearby.sh, e2e_sync_emulador.py, scripts de verificación
 ```
 
 Las carpetas se crean cuando hay código real que ponerles; no hay stubs vacíos.

@@ -79,6 +79,18 @@ flutter {
     source = "../.."
 }
 
+dependencies {
+    // Reconocimiento facial dentro del teléfono (RostroCanal.kt). ML Kit con
+    // el modelo incluido en el APK (sin Google Play ni red) y LiteRT 1.4
+    // (API Interpreter) para el vector de 128 números.
+    implementation("com.google.mlkit:face-detection:16.1.7")
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
+    // Código QR de «Contacto de confianza» (MensajesCanal.kt), con el modelo
+    // incluido en el APK: lee sin red ni Google Play.
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+}
+
 // Falla de forma explícita en vez de producir un release sin firma de publicación.
 gradle.taskGraph.whenReady {
     val construyeRelease = allTasks.any {

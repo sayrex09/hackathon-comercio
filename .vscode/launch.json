@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Ayni (emulador)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "ayni_app",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=env/emulador.json"]
+    },
+    {
+      "name": "Ayni (env/local.json · adb reverse)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "ayni_app",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=env/local.json"]
+    },
+    {
+      "name": "Ayni (red local · teléfono físico)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "ayni_app",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=env/network.json"]
+    }
+  ]
+}

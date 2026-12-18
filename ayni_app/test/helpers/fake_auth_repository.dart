@@ -12,6 +12,12 @@ class FakeAuthRepository implements AuthRepository {
 
   final bool fallarAlCrear;
 
+  /// Simula «Confirm email» activo (como el proyecto en la nube): GoTrue
+  /// guarda la contraseña pero el correo queda pendiente y el usuario sigue
+  /// anónimo hasta abrir el enlace. Con false se comporta como local
+  /// (`enable_confirmations = false`): queda verificado al instante.
+  bool confirmarCorreo = false;
+
   /// Rol que "devuelve" mi_perfil (en el servidor lo decide la BD).
   String rol;
   final _ctrl = StreamController<Sesion?>.broadcast();
@@ -63,8 +69,9 @@ class FakeAuthRepository implements AuthRepository {
     if (cuentas.containsKey(correo)) {
       throw const AuthException('A user with this email already exists');
     }
-    cuentas[correo] = (clave: clave, id: s.usuarioId);
     if (nombre != null && nombre.isNotEmpty) _nombres[s.usuarioId] = nombre;
+    if (confirmarCorreo) return; // sigue anónima: falta abrir el enlace
+    cuentas[correo] = (clave: clave, id: s.usuarioId);
     _set(Sesion(usuarioId: s.usuarioId, anonima: false));
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../db/db_providers.dart';
+import 'activacion_nearby.dart';
 import 'almacen_nearby.dart';
 import 'nearby_communication_service.dart';
 import 'permisos_nearby.dart';
@@ -31,6 +32,21 @@ final nearbyServiceProvider = Provider<NearbyCommunicationService>((ref) {
     await s.cerrar();
   });
   return s;
+});
+
+final activacionNearbyProvider = Provider<ActivacionNearby>(
+  (ref) => ActivacionNearby(
+    servicio: ref.watch(nearbyServiceProvider),
+    permisos: ref.watch(permisosNearbyProvider),
+    db: ref.watch(ayniDatabaseProvider),
+  ),
+);
+
+/// ¿Reconectar Nearby es un solo toque? Se recalcula al cambiar el estado de
+/// Nearby (p. ej. tras la primera activación).
+final reconexionDirectaProvider = FutureProvider<bool>((ref) {
+  ref.watch(estadoNearbyProvider.select((e) => e.value?.activo));
+  return ref.watch(activacionNearbyProvider).reconexionDirecta();
 });
 
 final estadoNearbyProvider = StreamProvider<EstadoNearby>((ref) async* {

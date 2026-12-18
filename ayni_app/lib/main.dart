@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
@@ -11,6 +12,7 @@ import 'core/db/cifrado.dart';
 import 'core/db/db_providers.dart';
 import 'core/supabase/almacen_sesion.dart';
 import 'core/supabase/supabase_providers.dart';
+import 'features/onboarding/application/onboarding_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,9 +43,11 @@ Future<void> main() async {
     runApp(ConfigErrorApp(mensaje: 'Almacenamiento local: ${e.mensaje}'));
     return;
   }
+  final preferencias = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
       overrides: [
+        preferenciasProvider.overrideWithValue(preferencias),
         supabaseClientProvider.overrideWithValue(Supabase.instance.client),
         ayniDatabaseProvider.overrideWithValue(base.db),
         baseReiniciadaProvider.overrideWithValue(base.reiniciada),

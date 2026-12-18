@@ -37,7 +37,7 @@ select lives_ok($$
 $$, 'A puede publicar un pedido vía RPC');
 select lives_ok($$
   select public.publicar('11111111-0000-4000-8000-00000000000b'::uuid, 'servicio', 'Gasfitería de Ana',
-                         -12.2000, -77.1000, 'hogar', null, 's/ 50', '51911111111')
+                         -12.2000, -77.1000, 'gasfiteria', null, 's/ 50', '51911111111')
 $$, 'A puede publicar un servicio vía RPC');
 select is(
   (select count(*)::int from public.publicar('11111111-0000-4000-8000-00000000000a'::uuid, 'favor_pide', 'Necesito ayuda con compras',
@@ -136,13 +136,14 @@ select ok(
      from public.publicaciones_cercanas(-12.2000, -77.1000, 1000, array['favor_pide']) c),
   'restar el jitter md5(id) antiguo ya no revela la ubicación exacta');
 
--- servicio: ubicación y contacto públicos por naturaleza (comportamiento conservado)
+-- servicio: contacto público (RF-06) pero ubicación APROXIMADA desde
+-- 20261108010000 (RNF-10). Antes era exacta.
 select ok(
-  (select extensions.ST_Distance(public.punto(c.lat, c.lng), public.punto(-12.2000, -77.1000)) < 0.5
+  (select extensions.ST_Distance(public.punto(c.lat, c.lng), public.punto(-12.2000, -77.1000)) between 49.5 and 150.5
           and c.contacto = '51911111111'
      from public.publicaciones_cercanas(-12.2000, -77.1000, 1000, null, true, 100,
           (select id from public.publicaciones where client_id = '11111111-0000-4000-8000-00000000000b')) c),
-  'servicio: B ve ubicación exacta y contacto (sin cambio)');
+  'servicio: B ve contacto y ubicación aproximada (RNF-10)');
 
 -- anon (sin sesión) también recibe la versión enmascarada
 set local role anon;

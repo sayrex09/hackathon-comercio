@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Lectura en voz alta (botón «Oír»). Interfaz para poder usar un doble en
@@ -52,6 +53,13 @@ final lectorProvider = Provider<Lector>((ref) {
 /// por sí mismo: el marcador y la app de mensajes muestran el contenido y
 /// la persona decide.
 typedef AbrirEnlace = Future<bool> Function(Uri uri);
+
+typedef CompartirTexto = Future<void> Function(String texto);
+
+final compartirTextoProvider = Provider<CompartirTexto>(
+  (ref) =>
+      (texto) => SharePlus.instance.share(ShareParams(text: texto)),
+);
 
 final abrirEnlaceProvider = Provider<AbrirEnlace>(
   (ref) =>

@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:drift/drift.dart';
 
 import '../db/ayni_database.dart';
+import '../errores/texto_error.dart';
 import 'api_remota.dart';
 import 'modo.dart';
 
@@ -97,6 +98,14 @@ class SyncEngine {
   Future<ResultadoSync>? _enCurso;
   bool _hayRedSegunSistema = true;
   bool _cerrado = false;
+  final _tareasEnLinea = <Future<void> Function()>[];
+
+  /// Tarea que corre en cada sincronización con Supabase en línea, DESPUÉS
+  /// de vaciar la cola (los SOS salen primero) y antes de descargar. Hoy:
+  /// los sobres sellados de «Mensajes sin internet». Sus errores no cortan
+  /// la sincronización.
+  void registrarTareaEnLinea(Future<void> Function() tarea) =>
+      _tareasEnLinea.add(tarea);
 
   ModoOperacion get modo => _modo;
   Stream<ModoOperacion> get cambios => _cambios.stream;
@@ -173,6 +182,13 @@ class SyncEngine {
       final envio = await _enviarCola(forzar: forzar);
       var descargadas = 0;
       if (envio.conectividad == Conectividad.enLinea) {
+        for (final tarea in [..._tareasEnLinea]) {
+          try {
+            await tarea();
+          } catch (_) {
+            // Se reintenta en la próxima sincronización.
+          }
+        }
         descargadas = await _descargar();
         await _db.guardarEstado(
           DatoSync.ultimaSync,
@@ -225,13 +241,22 @@ class SyncEngine {
     bool listo(DateTime? proximo) =>
         forzar || proximo == null || !proximo.isAfter(ahora);
 
-    // 1) creaciones (publicaciones y SOS), en orden de creación.
+    // 1) creaciones: primero los SOS, luego el resto en orden de creación.
+    //    Son independientes entre sí; si la red se corta a mitad, que lo
+    //    que alcanzó a salir sea lo urgente.
     final items =
         await (_db.select(_db.outbox)
               ..where(
                 (o) => o.estado.equals('pendiente') & o.autorId.equals(uid),
               )
-              ..orderBy([(o) => OrderingTerm.asc(o.seq)]))
+              ..orderBy([
+                (o) => OrderingTerm.asc(
+                  const CustomExpression<int>(
+                    "CASE tipo WHEN 'sos' THEN 0 ELSE 1 END",
+                  ),
+                ),
+                (o) => OrderingTerm.asc(o.seq),
+              ]))
             .get();
     for (final item in items) {
       if (_cerrado) break;
@@ -417,7 +442,13 @@ class SyncEngine {
     Future<void> Function()? alFallar,
   }) async {
     final clase = _clasificar(e);
-    final mensaje = e is ErrorRemoto ? e.mensaje : e.toString();
+    // Se muestra en «Pendientes»: nunca el toString() técnico en inglés.
+    final mensaje = textoDeError(
+      e,
+      generico: clase == ClaseError.permanente
+          ? 'El servidor no aceptó este envío.'
+          : 'No se pudo enviar todavía; se volverá a intentar.',
+    );
     final ahora = _reloj();
     switch (clase) {
       case ClaseError.yaAplicada:
@@ -485,31 +516,32 @@ class SyncEngine {
       // Se conserva la última conocida.
     }
 
+    // Recursos (hospitales, refugios, teléfonos): son la copia que se usa
+    // SIN red durante un desastre. Se reemplaza solo con una respuesta
+    // completa y válida; una lista vacía no borra lo que ya había.
     try {
       final recursos = await _api.recursosCercanos(lat: u.lat, lng: u.lng);
+      // Se valida todo ANTES de tocar la tabla (una fila rota no la deja a
+      // medias ni vacía).
+      final nuevos = [
+        for (final r in recursos) _recursoDesdeServidor(r, ahora),
+      ];
       await _db.transaction(() async {
+        if (nuevos.isEmpty) {
+          // Una lista vacía puede ser un fallo del servidor, una zona mal
+          // calculada o RLS. Sin datos con los que reemplazarla, se
+          // conserva la última copia buena.
+          return;
+        }
         await _db.delete(_db.recursosEmergencia).go();
-        for (final r in recursos) {
-          await _db
-              .into(_db.recursosEmergencia)
-              .insert(
-                RecursosEmergenciaCompanion.insert(
-                  id: r['id'] as String,
-                  nombre: r['nombre'] as String,
-                  tipo: r['tipo'] as String,
-                  telefono: Value(r['telefono'] as String?),
-                  direccion: Value(r['direccion'] as String?),
-                  zona: Value(r['zona'] as String?),
-                  lat: Value((r['lat'] as num?)?.toDouble()),
-                  lng: Value((r['lng'] as num?)?.toDouble()),
-                  orden: Value((r['orden'] as num?)?.toInt() ?? 100),
-                  actualizadoEn: ahora,
-                ),
-              );
+        for (final c in nuevos) {
+          await _db.into(_db.recursosEmergencia).insert(c);
         }
       });
-      total += recursos.length;
-    } catch (_) {}
+      total += nuevos.length;
+    } catch (_) {
+      // Red caída / sesión caducada / respuesta inválida: copia intacta.
+    }
 
     try {
       final filas = await _api.publicacionesCercanas(
@@ -517,20 +549,12 @@ class SyncEngine {
         lng: u.lng,
         radioM: radioDescargaM,
       );
+      final nuevas = [for (final f in filas) companionDesdeServidor(f, ahora)];
+      final recibidos = [for (final c in nuevas) c.clientId.value];
+      final depurar = _puedeDepurarZona(filas.length);
       await _db.transaction(() async {
-        final recibidos = filas.map((f) => f['client_id'] as String).toList();
-        // Caché de la zona: se reemplaza, salvo lo propio (pendiente o ya
-        // enviado: el historial de mis publicaciones y SOS, cuyo estado se
-        // refresca por id aunque ya no esté activo o en la zona).
-        await (_db.delete(_db.publicaciones)..where(
-              (p) =>
-                  p.pendiente.equals(false) &
-                  p.esMia.equals(false) &
-                  p.clientId.isNotIn(recibidos),
-            ))
-            .go();
-        for (final f in filas) {
-          final c = companionDesdeServidor(f, ahora);
+        // Primero se guarda lo recibido (nunca se pierde por la depuración).
+        for (final c in nuevas) {
           await _db
               .into(_db.publicaciones)
               .insert(
@@ -541,11 +565,58 @@ class SyncEngine {
                 ),
               );
         }
+        if (!depurar) return;
+        // Caché de la zona: se quitan las AJENAS que ya no llegan, nunca lo
+        // propio (pendiente o ya enviado: historial de mis publicaciones y
+        // SOS, cuyo estado se refresca por id). Si la respuesta vino vacía
+        // se conserva la copia previa durante [retencionZonaVacia]: un `[]`
+        // puntual no vacía el tablón.
+        final limite = ahora.subtract(retencionZonaVacia);
+        await (_db.delete(_db.publicaciones)..where(
+              (p) =>
+                  p.pendiente.equals(false) &
+                  p.esMia.equals(false) &
+                  p.clientId.isNotIn(recibidos) &
+                  (nuevas.isEmpty
+                      ? p.sincronizadoEn.isSmallerThanValue(limite)
+                      : const Constant(true)),
+            ))
+            .go();
       });
       total += filas.length;
-    } catch (_) {}
+    } catch (_) {
+      // Red caída / JWT caducado / fila inválida: la caché queda intacta.
+    }
     return total;
   }
+
+  /// Cuánto se conserva la copia previa del tablón si el servidor responde
+  /// `[]` (con sesión válida) antes de darla por vacía de verdad.
+  static const retencionZonaVacia = Duration(hours: 24);
+
+  /// Solo una respuesta FIABLE autoriza borrar publicaciones ajenas:
+  /// - con sesión: sin ella (caducada, cerrada) RLS puede devolver `[]` con
+  ///   HTTP 200 y parecería que la zona se vació;
+  /// - completa: si llegó al tope `p_limite`, lo que falta puede seguir
+  ///   activo más allá del corte.
+  bool _puedeDepurarZona(int recibidas) =>
+      _api.usuarioActual != null && recibidas < limitePublicacionesCercanas;
+
+  static RecursosEmergenciaCompanion _recursoDesdeServidor(
+    Map<String, dynamic> r,
+    DateTime ahora,
+  ) => RecursosEmergenciaCompanion.insert(
+    id: r['id'] as String,
+    nombre: r['nombre'] as String,
+    tipo: r['tipo'] as String,
+    telefono: Value(r['telefono'] as String?),
+    direccion: Value(r['direccion'] as String?),
+    zona: Value(r['zona'] as String?),
+    lat: Value((r['lat'] as num?)?.toDouble()),
+    lng: Value((r['lng'] as num?)?.toDouble()),
+    orden: Value((r['orden'] as num?)?.toInt() ?? 100),
+    actualizadoEn: ahora,
+  );
 
   /// Fila de `publicaciones_cercanas` → caché local. Lo que llega ya viene
   /// filtrado por el servidor (ubicación aproximada y sin contacto si el

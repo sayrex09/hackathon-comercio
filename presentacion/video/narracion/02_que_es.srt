@@ -1,0 +1,16 @@
+1
+00:00:00,100 --> 00:00:02,809
+Ayni es una app vecinal para Android.
+
+2
+00:00:02,759 --> 00:00:09,242
+Sirve para encontrar servicios del barrio, pedir y ofrecer favores y, en una emergencia, pedir ayuda con un SOS.
+
+3
+00:00:09,242 --> 00:00:12,716
+Está pensada para seguir funcionando cuando falla la señal.
+
+4
+00:00:12,716 --> 00:00:15,411
+Hoy es un prototipo probado en emulador.
+

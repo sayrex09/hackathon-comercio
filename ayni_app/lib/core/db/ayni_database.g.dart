@@ -5128,6 +5128,2712 @@ class EntregasNearbyCompanion extends UpdateCompanion<EntregaNearbyFila> {
   }
 }
 
+class $IdentidadMensajeriaTable extends IdentidadMensajeria
+    with TableInfo<$IdentidadMensajeriaTable, IdentidadMensajeriaFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IdentidadMensajeriaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _privadaAcuerdoMeta = const VerificationMeta(
+    'privadaAcuerdo',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> privadaAcuerdo =
+      GeneratedColumn<Uint8List>(
+        'privada_acuerdo',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _privadaFirmaMeta = const VerificationMeta(
+    'privadaFirma',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> privadaFirma =
+      GeneratedColumn<Uint8List>(
+        'privada_firma',
+        aliasedName,
+        false,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    privadaAcuerdo,
+    privadaFirma,
+    creadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'identidad_mensajeria';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IdentidadMensajeriaFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('privada_acuerdo')) {
+      context.handle(
+        _privadaAcuerdoMeta,
+        privadaAcuerdo.isAcceptableOrUnknown(
+          data['privada_acuerdo']!,
+          _privadaAcuerdoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_privadaAcuerdoMeta);
+    }
+    if (data.containsKey('privada_firma')) {
+      context.handle(
+        _privadaFirmaMeta,
+        privadaFirma.isAcceptableOrUnknown(
+          data['privada_firma']!,
+          _privadaFirmaMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_privadaFirmaMeta);
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  IdentidadMensajeriaFila map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IdentidadMensajeriaFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      privadaAcuerdo: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}privada_acuerdo'],
+      )!,
+      privadaFirma: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}privada_firma'],
+      )!,
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $IdentidadMensajeriaTable createAlias(String alias) {
+    return $IdentidadMensajeriaTable(attachedDatabase, alias);
+  }
+}
+
+class IdentidadMensajeriaFila extends DataClass
+    implements Insertable<IdentidadMensajeriaFila> {
+  final int id;
+  final Uint8List privadaAcuerdo;
+  final Uint8List privadaFirma;
+  final DateTime creadoEn;
+  const IdentidadMensajeriaFila({
+    required this.id,
+    required this.privadaAcuerdo,
+    required this.privadaFirma,
+    required this.creadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['privada_acuerdo'] = Variable<Uint8List>(privadaAcuerdo);
+    map['privada_firma'] = Variable<Uint8List>(privadaFirma);
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    return map;
+  }
+
+  IdentidadMensajeriaCompanion toCompanion(bool nullToAbsent) {
+    return IdentidadMensajeriaCompanion(
+      id: Value(id),
+      privadaAcuerdo: Value(privadaAcuerdo),
+      privadaFirma: Value(privadaFirma),
+      creadoEn: Value(creadoEn),
+    );
+  }
+
+  factory IdentidadMensajeriaFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IdentidadMensajeriaFila(
+      id: serializer.fromJson<int>(json['id']),
+      privadaAcuerdo: serializer.fromJson<Uint8List>(json['privadaAcuerdo']),
+      privadaFirma: serializer.fromJson<Uint8List>(json['privadaFirma']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'privadaAcuerdo': serializer.toJson<Uint8List>(privadaAcuerdo),
+      'privadaFirma': serializer.toJson<Uint8List>(privadaFirma),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+    };
+  }
+
+  IdentidadMensajeriaFila copyWith({
+    int? id,
+    Uint8List? privadaAcuerdo,
+    Uint8List? privadaFirma,
+    DateTime? creadoEn,
+  }) => IdentidadMensajeriaFila(
+    id: id ?? this.id,
+    privadaAcuerdo: privadaAcuerdo ?? this.privadaAcuerdo,
+    privadaFirma: privadaFirma ?? this.privadaFirma,
+    creadoEn: creadoEn ?? this.creadoEn,
+  );
+  IdentidadMensajeriaFila copyWithCompanion(IdentidadMensajeriaCompanion data) {
+    return IdentidadMensajeriaFila(
+      id: data.id.present ? data.id.value : this.id,
+      privadaAcuerdo: data.privadaAcuerdo.present
+          ? data.privadaAcuerdo.value
+          : this.privadaAcuerdo,
+      privadaFirma: data.privadaFirma.present
+          ? data.privadaFirma.value
+          : this.privadaFirma,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IdentidadMensajeriaFila(')
+          ..write('id: $id, ')
+          ..write('privadaAcuerdo: $privadaAcuerdo, ')
+          ..write('privadaFirma: $privadaFirma, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    $driftBlobEquality.hash(privadaAcuerdo),
+    $driftBlobEquality.hash(privadaFirma),
+    creadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IdentidadMensajeriaFila &&
+          other.id == this.id &&
+          $driftBlobEquality.equals(
+            other.privadaAcuerdo,
+            this.privadaAcuerdo,
+          ) &&
+          $driftBlobEquality.equals(other.privadaFirma, this.privadaFirma) &&
+          other.creadoEn == this.creadoEn);
+}
+
+class IdentidadMensajeriaCompanion
+    extends UpdateCompanion<IdentidadMensajeriaFila> {
+  final Value<int> id;
+  final Value<Uint8List> privadaAcuerdo;
+  final Value<Uint8List> privadaFirma;
+  final Value<DateTime> creadoEn;
+  const IdentidadMensajeriaCompanion({
+    this.id = const Value.absent(),
+    this.privadaAcuerdo = const Value.absent(),
+    this.privadaFirma = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+  });
+  IdentidadMensajeriaCompanion.insert({
+    this.id = const Value.absent(),
+    required Uint8List privadaAcuerdo,
+    required Uint8List privadaFirma,
+    required DateTime creadoEn,
+  }) : privadaAcuerdo = Value(privadaAcuerdo),
+       privadaFirma = Value(privadaFirma),
+       creadoEn = Value(creadoEn);
+  static Insertable<IdentidadMensajeriaFila> custom({
+    Expression<int>? id,
+    Expression<Uint8List>? privadaAcuerdo,
+    Expression<Uint8List>? privadaFirma,
+    Expression<DateTime>? creadoEn,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (privadaAcuerdo != null) 'privada_acuerdo': privadaAcuerdo,
+      if (privadaFirma != null) 'privada_firma': privadaFirma,
+      if (creadoEn != null) 'creado_en': creadoEn,
+    });
+  }
+
+  IdentidadMensajeriaCompanion copyWith({
+    Value<int>? id,
+    Value<Uint8List>? privadaAcuerdo,
+    Value<Uint8List>? privadaFirma,
+    Value<DateTime>? creadoEn,
+  }) {
+    return IdentidadMensajeriaCompanion(
+      id: id ?? this.id,
+      privadaAcuerdo: privadaAcuerdo ?? this.privadaAcuerdo,
+      privadaFirma: privadaFirma ?? this.privadaFirma,
+      creadoEn: creadoEn ?? this.creadoEn,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (privadaAcuerdo.present) {
+      map['privada_acuerdo'] = Variable<Uint8List>(privadaAcuerdo.value);
+    }
+    if (privadaFirma.present) {
+      map['privada_firma'] = Variable<Uint8List>(privadaFirma.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IdentidadMensajeriaCompanion(')
+          ..write('id: $id, ')
+          ..write('privadaAcuerdo: $privadaAcuerdo, ')
+          ..write('privadaFirma: $privadaFirma, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ContactosConfianzaTable extends ContactosConfianza
+    with TableInfo<$ContactosConfianzaTable, ContactoConfianzaFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ContactosConfianzaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _huellaMeta = const VerificationMeta('huella');
+  @override
+  late final GeneratedColumn<String> huella = GeneratedColumn<String>(
+    'huella',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nombreMeta = const VerificationMeta('nombre');
+  @override
+  late final GeneratedColumn<String> nombre = GeneratedColumn<String>(
+    'nombre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _llaveMeta = const VerificationMeta('llave');
+  @override
+  late final GeneratedColumn<String> llave = GeneratedColumn<String>(
+    'llave',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _etiquetaMeta = const VerificationMeta(
+    'etiqueta',
+  );
+  @override
+  late final GeneratedColumn<String> etiqueta = GeneratedColumn<String>(
+    'etiqueta',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _verificadoConMeta = const VerificationMeta(
+    'verificadoCon',
+  );
+  @override
+  late final GeneratedColumn<String> verificadoCon = GeneratedColumn<String>(
+    'verificado_con',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    huella,
+    nombre,
+    llave,
+    etiqueta,
+    verificadoCon,
+    creadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'contactos_confianza';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ContactoConfianzaFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('huella')) {
+      context.handle(
+        _huellaMeta,
+        huella.isAcceptableOrUnknown(data['huella']!, _huellaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_huellaMeta);
+    }
+    if (data.containsKey('nombre')) {
+      context.handle(
+        _nombreMeta,
+        nombre.isAcceptableOrUnknown(data['nombre']!, _nombreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nombreMeta);
+    }
+    if (data.containsKey('llave')) {
+      context.handle(
+        _llaveMeta,
+        llave.isAcceptableOrUnknown(data['llave']!, _llaveMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_llaveMeta);
+    }
+    if (data.containsKey('etiqueta')) {
+      context.handle(
+        _etiquetaMeta,
+        etiqueta.isAcceptableOrUnknown(data['etiqueta']!, _etiquetaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_etiquetaMeta);
+    }
+    if (data.containsKey('verificado_con')) {
+      context.handle(
+        _verificadoConMeta,
+        verificadoCon.isAcceptableOrUnknown(
+          data['verificado_con']!,
+          _verificadoConMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_verificadoConMeta);
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {huella};
+  @override
+  ContactoConfianzaFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ContactoConfianzaFila(
+      huella: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}huella'],
+      )!,
+      nombre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nombre'],
+      )!,
+      llave: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}llave'],
+      )!,
+      etiqueta: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}etiqueta'],
+      )!,
+      verificadoCon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}verificado_con'],
+      )!,
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $ContactosConfianzaTable createAlias(String alias) {
+    return $ContactosConfianzaTable(attachedDatabase, alias);
+  }
+}
+
+class ContactoConfianzaFila extends DataClass
+    implements Insertable<ContactoConfianzaFila> {
+  /// SHA-256 de la llave (64 hex).
+  final String huella;
+  final String nombre;
+
+  /// Llave pública (base64url, 66 bytes).
+  final String llave;
+
+  /// A qué «para» van sus sobres (16 hex).
+  final String etiqueta;
+
+  /// qr | numeros
+  final String verificadoCon;
+  final DateTime creadoEn;
+  const ContactoConfianzaFila({
+    required this.huella,
+    required this.nombre,
+    required this.llave,
+    required this.etiqueta,
+    required this.verificadoCon,
+    required this.creadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['huella'] = Variable<String>(huella);
+    map['nombre'] = Variable<String>(nombre);
+    map['llave'] = Variable<String>(llave);
+    map['etiqueta'] = Variable<String>(etiqueta);
+    map['verificado_con'] = Variable<String>(verificadoCon);
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    return map;
+  }
+
+  ContactosConfianzaCompanion toCompanion(bool nullToAbsent) {
+    return ContactosConfianzaCompanion(
+      huella: Value(huella),
+      nombre: Value(nombre),
+      llave: Value(llave),
+      etiqueta: Value(etiqueta),
+      verificadoCon: Value(verificadoCon),
+      creadoEn: Value(creadoEn),
+    );
+  }
+
+  factory ContactoConfianzaFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ContactoConfianzaFila(
+      huella: serializer.fromJson<String>(json['huella']),
+      nombre: serializer.fromJson<String>(json['nombre']),
+      llave: serializer.fromJson<String>(json['llave']),
+      etiqueta: serializer.fromJson<String>(json['etiqueta']),
+      verificadoCon: serializer.fromJson<String>(json['verificadoCon']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'huella': serializer.toJson<String>(huella),
+      'nombre': serializer.toJson<String>(nombre),
+      'llave': serializer.toJson<String>(llave),
+      'etiqueta': serializer.toJson<String>(etiqueta),
+      'verificadoCon': serializer.toJson<String>(verificadoCon),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+    };
+  }
+
+  ContactoConfianzaFila copyWith({
+    String? huella,
+    String? nombre,
+    String? llave,
+    String? etiqueta,
+    String? verificadoCon,
+    DateTime? creadoEn,
+  }) => ContactoConfianzaFila(
+    huella: huella ?? this.huella,
+    nombre: nombre ?? this.nombre,
+    llave: llave ?? this.llave,
+    etiqueta: etiqueta ?? this.etiqueta,
+    verificadoCon: verificadoCon ?? this.verificadoCon,
+    creadoEn: creadoEn ?? this.creadoEn,
+  );
+  ContactoConfianzaFila copyWithCompanion(ContactosConfianzaCompanion data) {
+    return ContactoConfianzaFila(
+      huella: data.huella.present ? data.huella.value : this.huella,
+      nombre: data.nombre.present ? data.nombre.value : this.nombre,
+      llave: data.llave.present ? data.llave.value : this.llave,
+      etiqueta: data.etiqueta.present ? data.etiqueta.value : this.etiqueta,
+      verificadoCon: data.verificadoCon.present
+          ? data.verificadoCon.value
+          : this.verificadoCon,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactoConfianzaFila(')
+          ..write('huella: $huella, ')
+          ..write('nombre: $nombre, ')
+          ..write('llave: $llave, ')
+          ..write('etiqueta: $etiqueta, ')
+          ..write('verificadoCon: $verificadoCon, ')
+          ..write('creadoEn: $creadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(huella, nombre, llave, etiqueta, verificadoCon, creadoEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ContactoConfianzaFila &&
+          other.huella == this.huella &&
+          other.nombre == this.nombre &&
+          other.llave == this.llave &&
+          other.etiqueta == this.etiqueta &&
+          other.verificadoCon == this.verificadoCon &&
+          other.creadoEn == this.creadoEn);
+}
+
+class ContactosConfianzaCompanion
+    extends UpdateCompanion<ContactoConfianzaFila> {
+  final Value<String> huella;
+  final Value<String> nombre;
+  final Value<String> llave;
+  final Value<String> etiqueta;
+  final Value<String> verificadoCon;
+  final Value<DateTime> creadoEn;
+  final Value<int> rowid;
+  const ContactosConfianzaCompanion({
+    this.huella = const Value.absent(),
+    this.nombre = const Value.absent(),
+    this.llave = const Value.absent(),
+    this.etiqueta = const Value.absent(),
+    this.verificadoCon = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ContactosConfianzaCompanion.insert({
+    required String huella,
+    required String nombre,
+    required String llave,
+    required String etiqueta,
+    required String verificadoCon,
+    required DateTime creadoEn,
+    this.rowid = const Value.absent(),
+  }) : huella = Value(huella),
+       nombre = Value(nombre),
+       llave = Value(llave),
+       etiqueta = Value(etiqueta),
+       verificadoCon = Value(verificadoCon),
+       creadoEn = Value(creadoEn);
+  static Insertable<ContactoConfianzaFila> custom({
+    Expression<String>? huella,
+    Expression<String>? nombre,
+    Expression<String>? llave,
+    Expression<String>? etiqueta,
+    Expression<String>? verificadoCon,
+    Expression<DateTime>? creadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (huella != null) 'huella': huella,
+      if (nombre != null) 'nombre': nombre,
+      if (llave != null) 'llave': llave,
+      if (etiqueta != null) 'etiqueta': etiqueta,
+      if (verificadoCon != null) 'verificado_con': verificadoCon,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ContactosConfianzaCompanion copyWith({
+    Value<String>? huella,
+    Value<String>? nombre,
+    Value<String>? llave,
+    Value<String>? etiqueta,
+    Value<String>? verificadoCon,
+    Value<DateTime>? creadoEn,
+    Value<int>? rowid,
+  }) {
+    return ContactosConfianzaCompanion(
+      huella: huella ?? this.huella,
+      nombre: nombre ?? this.nombre,
+      llave: llave ?? this.llave,
+      etiqueta: etiqueta ?? this.etiqueta,
+      verificadoCon: verificadoCon ?? this.verificadoCon,
+      creadoEn: creadoEn ?? this.creadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (huella.present) {
+      map['huella'] = Variable<String>(huella.value);
+    }
+    if (nombre.present) {
+      map['nombre'] = Variable<String>(nombre.value);
+    }
+    if (llave.present) {
+      map['llave'] = Variable<String>(llave.value);
+    }
+    if (etiqueta.present) {
+      map['etiqueta'] = Variable<String>(etiqueta.value);
+    }
+    if (verificadoCon.present) {
+      map['verificado_con'] = Variable<String>(verificadoCon.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ContactosConfianzaCompanion(')
+          ..write('huella: $huella, ')
+          ..write('nombre: $nombre, ')
+          ..write('llave: $llave, ')
+          ..write('etiqueta: $etiqueta, ')
+          ..write('verificadoCon: $verificadoCon, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MensajesChatTable extends MensajesChat
+    with TableInfo<$MensajesChatTable, MensajeChatFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MensajesChatTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _canalMeta = const VerificationMeta('canal');
+  @override
+  late final GeneratedColumn<String> canal = GeneratedColumn<String>(
+    'canal',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contactoMeta = const VerificationMeta(
+    'contacto',
+  );
+  @override
+  late final GeneratedColumn<String> contacto = GeneratedColumn<String>(
+    'contacto',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _direccionMeta = const VerificationMeta(
+    'direccion',
+  );
+  @override
+  late final GeneratedColumn<String> direccion = GeneratedColumn<String>(
+    'direccion',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _autorMeta = const VerificationMeta('autor');
+  @override
+  late final GeneratedColumn<String> autor = GeneratedColumn<String>(
+    'autor',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _textoMeta = const VerificationMeta('texto');
+  @override
+  late final GeneratedColumn<String> texto = GeneratedColumn<String>(
+    'texto',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _creadoEnMeta = const VerificationMeta(
+    'creadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> creadoEn = GeneratedColumn<DateTime>(
+    'creado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiraEnMeta = const VerificationMeta(
+    'expiraEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiraEn = GeneratedColumn<DateTime>(
+    'expira_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _estadoMeta = const VerificationMeta('estado');
+  @override
+  late final GeneratedColumn<String> estado = GeneratedColumn<String>(
+    'estado',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('guardado'),
+  );
+  static const VerificationMeta _entregadoEnMeta = const VerificationMeta(
+    'entregadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> entregadoEn = GeneratedColumn<DateTime>(
+    'entregado_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _entregadoPorMeta = const VerificationMeta(
+    'entregadoPor',
+  );
+  @override
+  late final GeneratedColumn<String> entregadoPor = GeneratedColumn<String>(
+    'entregado_por',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _leidoMeta = const VerificationMeta('leido');
+  @override
+  late final GeneratedColumn<bool> leido = GeneratedColumn<bool>(
+    'leido',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("leido" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _recibidoEnMeta = const VerificationMeta(
+    'recibidoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> recibidoEn = GeneratedColumn<DateTime>(
+    'recibido_en',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _firmadoMeta = const VerificationMeta(
+    'firmado',
+  );
+  @override
+  late final GeneratedColumn<String> firmado = GeneratedColumn<String>(
+    'firmado',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _saltosMeta = const VerificationMeta('saltos');
+  @override
+  late final GeneratedColumn<int> saltos = GeneratedColumn<int>(
+    'saltos',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    canal,
+    contacto,
+    direccion,
+    autor,
+    texto,
+    creadoEn,
+    expiraEn,
+    estado,
+    entregadoEn,
+    entregadoPor,
+    leido,
+    recibidoEn,
+    firmado,
+    saltos,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'mensajes_chat';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MensajeChatFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('canal')) {
+      context.handle(
+        _canalMeta,
+        canal.isAcceptableOrUnknown(data['canal']!, _canalMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_canalMeta);
+    }
+    if (data.containsKey('contacto')) {
+      context.handle(
+        _contactoMeta,
+        contacto.isAcceptableOrUnknown(data['contacto']!, _contactoMeta),
+      );
+    }
+    if (data.containsKey('direccion')) {
+      context.handle(
+        _direccionMeta,
+        direccion.isAcceptableOrUnknown(data['direccion']!, _direccionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_direccionMeta);
+    }
+    if (data.containsKey('autor')) {
+      context.handle(
+        _autorMeta,
+        autor.isAcceptableOrUnknown(data['autor']!, _autorMeta),
+      );
+    }
+    if (data.containsKey('texto')) {
+      context.handle(
+        _textoMeta,
+        texto.isAcceptableOrUnknown(data['texto']!, _textoMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_textoMeta);
+    }
+    if (data.containsKey('creado_en')) {
+      context.handle(
+        _creadoEnMeta,
+        creadoEn.isAcceptableOrUnknown(data['creado_en']!, _creadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_creadoEnMeta);
+    }
+    if (data.containsKey('expira_en')) {
+      context.handle(
+        _expiraEnMeta,
+        expiraEn.isAcceptableOrUnknown(data['expira_en']!, _expiraEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiraEnMeta);
+    }
+    if (data.containsKey('estado')) {
+      context.handle(
+        _estadoMeta,
+        estado.isAcceptableOrUnknown(data['estado']!, _estadoMeta),
+      );
+    }
+    if (data.containsKey('entregado_en')) {
+      context.handle(
+        _entregadoEnMeta,
+        entregadoEn.isAcceptableOrUnknown(
+          data['entregado_en']!,
+          _entregadoEnMeta,
+        ),
+      );
+    }
+    if (data.containsKey('entregado_por')) {
+      context.handle(
+        _entregadoPorMeta,
+        entregadoPor.isAcceptableOrUnknown(
+          data['entregado_por']!,
+          _entregadoPorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('leido')) {
+      context.handle(
+        _leidoMeta,
+        leido.isAcceptableOrUnknown(data['leido']!, _leidoMeta),
+      );
+    }
+    if (data.containsKey('recibido_en')) {
+      context.handle(
+        _recibidoEnMeta,
+        recibidoEn.isAcceptableOrUnknown(data['recibido_en']!, _recibidoEnMeta),
+      );
+    }
+    if (data.containsKey('firmado')) {
+      context.handle(
+        _firmadoMeta,
+        firmado.isAcceptableOrUnknown(data['firmado']!, _firmadoMeta),
+      );
+    }
+    if (data.containsKey('saltos')) {
+      context.handle(
+        _saltosMeta,
+        saltos.isAcceptableOrUnknown(data['saltos']!, _saltosMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MensajeChatFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MensajeChatFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      canal: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}canal'],
+      )!,
+      contacto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}contacto'],
+      ),
+      direccion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direccion'],
+      )!,
+      autor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}autor'],
+      ),
+      texto: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}texto'],
+      )!,
+      creadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}creado_en'],
+      )!,
+      expiraEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expira_en'],
+      )!,
+      estado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}estado'],
+      )!,
+      entregadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}entregado_en'],
+      ),
+      entregadoPor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entregado_por'],
+      ),
+      leido: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}leido'],
+      )!,
+      recibidoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}recibido_en'],
+      ),
+      firmado: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}firmado'],
+      ),
+      saltos: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saltos'],
+      )!,
+    );
+  }
+
+  @override
+  $MensajesChatTable createAlias(String alias) {
+    return $MensajesChatTable(attachedDatabase, alias);
+  }
+}
+
+class MensajeChatFila extends DataClass implements Insertable<MensajeChatFila> {
+  final String id;
+
+  /// privado | barrio
+  final String canal;
+
+  /// Huella del contacto (solo privado).
+  final String? contacto;
+
+  /// saliente | entrante
+  final String direccion;
+
+  /// Nombre que puso el autor (solo barrio entrante; sin verificar).
+  final String? autor;
+  final String texto;
+  final DateTime creadoEn;
+  final DateTime expiraEn;
+
+  /// Solo saliente: guardado | en_camino | entregado | caducado.
+  final String estado;
+  final DateTime? entregadoEn;
+
+  /// cercana | internet
+  final String? entregadoPor;
+  final bool leido;
+  final DateTime? recibidoEn;
+
+  /// Barrio: el mensaje firmado tal cual, para pasarlo a otros.
+  final String? firmado;
+  final int saltos;
+  const MensajeChatFila({
+    required this.id,
+    required this.canal,
+    this.contacto,
+    required this.direccion,
+    this.autor,
+    required this.texto,
+    required this.creadoEn,
+    required this.expiraEn,
+    required this.estado,
+    this.entregadoEn,
+    this.entregadoPor,
+    required this.leido,
+    this.recibidoEn,
+    this.firmado,
+    required this.saltos,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['canal'] = Variable<String>(canal);
+    if (!nullToAbsent || contacto != null) {
+      map['contacto'] = Variable<String>(contacto);
+    }
+    map['direccion'] = Variable<String>(direccion);
+    if (!nullToAbsent || autor != null) {
+      map['autor'] = Variable<String>(autor);
+    }
+    map['texto'] = Variable<String>(texto);
+    map['creado_en'] = Variable<DateTime>(creadoEn);
+    map['expira_en'] = Variable<DateTime>(expiraEn);
+    map['estado'] = Variable<String>(estado);
+    if (!nullToAbsent || entregadoEn != null) {
+      map['entregado_en'] = Variable<DateTime>(entregadoEn);
+    }
+    if (!nullToAbsent || entregadoPor != null) {
+      map['entregado_por'] = Variable<String>(entregadoPor);
+    }
+    map['leido'] = Variable<bool>(leido);
+    if (!nullToAbsent || recibidoEn != null) {
+      map['recibido_en'] = Variable<DateTime>(recibidoEn);
+    }
+    if (!nullToAbsent || firmado != null) {
+      map['firmado'] = Variable<String>(firmado);
+    }
+    map['saltos'] = Variable<int>(saltos);
+    return map;
+  }
+
+  MensajesChatCompanion toCompanion(bool nullToAbsent) {
+    return MensajesChatCompanion(
+      id: Value(id),
+      canal: Value(canal),
+      contacto: contacto == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contacto),
+      direccion: Value(direccion),
+      autor: autor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(autor),
+      texto: Value(texto),
+      creadoEn: Value(creadoEn),
+      expiraEn: Value(expiraEn),
+      estado: Value(estado),
+      entregadoEn: entregadoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entregadoEn),
+      entregadoPor: entregadoPor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entregadoPor),
+      leido: Value(leido),
+      recibidoEn: recibidoEn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recibidoEn),
+      firmado: firmado == null && nullToAbsent
+          ? const Value.absent()
+          : Value(firmado),
+      saltos: Value(saltos),
+    );
+  }
+
+  factory MensajeChatFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MensajeChatFila(
+      id: serializer.fromJson<String>(json['id']),
+      canal: serializer.fromJson<String>(json['canal']),
+      contacto: serializer.fromJson<String?>(json['contacto']),
+      direccion: serializer.fromJson<String>(json['direccion']),
+      autor: serializer.fromJson<String?>(json['autor']),
+      texto: serializer.fromJson<String>(json['texto']),
+      creadoEn: serializer.fromJson<DateTime>(json['creadoEn']),
+      expiraEn: serializer.fromJson<DateTime>(json['expiraEn']),
+      estado: serializer.fromJson<String>(json['estado']),
+      entregadoEn: serializer.fromJson<DateTime?>(json['entregadoEn']),
+      entregadoPor: serializer.fromJson<String?>(json['entregadoPor']),
+      leido: serializer.fromJson<bool>(json['leido']),
+      recibidoEn: serializer.fromJson<DateTime?>(json['recibidoEn']),
+      firmado: serializer.fromJson<String?>(json['firmado']),
+      saltos: serializer.fromJson<int>(json['saltos']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'canal': serializer.toJson<String>(canal),
+      'contacto': serializer.toJson<String?>(contacto),
+      'direccion': serializer.toJson<String>(direccion),
+      'autor': serializer.toJson<String?>(autor),
+      'texto': serializer.toJson<String>(texto),
+      'creadoEn': serializer.toJson<DateTime>(creadoEn),
+      'expiraEn': serializer.toJson<DateTime>(expiraEn),
+      'estado': serializer.toJson<String>(estado),
+      'entregadoEn': serializer.toJson<DateTime?>(entregadoEn),
+      'entregadoPor': serializer.toJson<String?>(entregadoPor),
+      'leido': serializer.toJson<bool>(leido),
+      'recibidoEn': serializer.toJson<DateTime?>(recibidoEn),
+      'firmado': serializer.toJson<String?>(firmado),
+      'saltos': serializer.toJson<int>(saltos),
+    };
+  }
+
+  MensajeChatFila copyWith({
+    String? id,
+    String? canal,
+    Value<String?> contacto = const Value.absent(),
+    String? direccion,
+    Value<String?> autor = const Value.absent(),
+    String? texto,
+    DateTime? creadoEn,
+    DateTime? expiraEn,
+    String? estado,
+    Value<DateTime?> entregadoEn = const Value.absent(),
+    Value<String?> entregadoPor = const Value.absent(),
+    bool? leido,
+    Value<DateTime?> recibidoEn = const Value.absent(),
+    Value<String?> firmado = const Value.absent(),
+    int? saltos,
+  }) => MensajeChatFila(
+    id: id ?? this.id,
+    canal: canal ?? this.canal,
+    contacto: contacto.present ? contacto.value : this.contacto,
+    direccion: direccion ?? this.direccion,
+    autor: autor.present ? autor.value : this.autor,
+    texto: texto ?? this.texto,
+    creadoEn: creadoEn ?? this.creadoEn,
+    expiraEn: expiraEn ?? this.expiraEn,
+    estado: estado ?? this.estado,
+    entregadoEn: entregadoEn.present ? entregadoEn.value : this.entregadoEn,
+    entregadoPor: entregadoPor.present ? entregadoPor.value : this.entregadoPor,
+    leido: leido ?? this.leido,
+    recibidoEn: recibidoEn.present ? recibidoEn.value : this.recibidoEn,
+    firmado: firmado.present ? firmado.value : this.firmado,
+    saltos: saltos ?? this.saltos,
+  );
+  MensajeChatFila copyWithCompanion(MensajesChatCompanion data) {
+    return MensajeChatFila(
+      id: data.id.present ? data.id.value : this.id,
+      canal: data.canal.present ? data.canal.value : this.canal,
+      contacto: data.contacto.present ? data.contacto.value : this.contacto,
+      direccion: data.direccion.present ? data.direccion.value : this.direccion,
+      autor: data.autor.present ? data.autor.value : this.autor,
+      texto: data.texto.present ? data.texto.value : this.texto,
+      creadoEn: data.creadoEn.present ? data.creadoEn.value : this.creadoEn,
+      expiraEn: data.expiraEn.present ? data.expiraEn.value : this.expiraEn,
+      estado: data.estado.present ? data.estado.value : this.estado,
+      entregadoEn: data.entregadoEn.present
+          ? data.entregadoEn.value
+          : this.entregadoEn,
+      entregadoPor: data.entregadoPor.present
+          ? data.entregadoPor.value
+          : this.entregadoPor,
+      leido: data.leido.present ? data.leido.value : this.leido,
+      recibidoEn: data.recibidoEn.present
+          ? data.recibidoEn.value
+          : this.recibidoEn,
+      firmado: data.firmado.present ? data.firmado.value : this.firmado,
+      saltos: data.saltos.present ? data.saltos.value : this.saltos,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajeChatFila(')
+          ..write('id: $id, ')
+          ..write('canal: $canal, ')
+          ..write('contacto: $contacto, ')
+          ..write('direccion: $direccion, ')
+          ..write('autor: $autor, ')
+          ..write('texto: $texto, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('estado: $estado, ')
+          ..write('entregadoEn: $entregadoEn, ')
+          ..write('entregadoPor: $entregadoPor, ')
+          ..write('leido: $leido, ')
+          ..write('recibidoEn: $recibidoEn, ')
+          ..write('firmado: $firmado, ')
+          ..write('saltos: $saltos')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    canal,
+    contacto,
+    direccion,
+    autor,
+    texto,
+    creadoEn,
+    expiraEn,
+    estado,
+    entregadoEn,
+    entregadoPor,
+    leido,
+    recibidoEn,
+    firmado,
+    saltos,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MensajeChatFila &&
+          other.id == this.id &&
+          other.canal == this.canal &&
+          other.contacto == this.contacto &&
+          other.direccion == this.direccion &&
+          other.autor == this.autor &&
+          other.texto == this.texto &&
+          other.creadoEn == this.creadoEn &&
+          other.expiraEn == this.expiraEn &&
+          other.estado == this.estado &&
+          other.entregadoEn == this.entregadoEn &&
+          other.entregadoPor == this.entregadoPor &&
+          other.leido == this.leido &&
+          other.recibidoEn == this.recibidoEn &&
+          other.firmado == this.firmado &&
+          other.saltos == this.saltos);
+}
+
+class MensajesChatCompanion extends UpdateCompanion<MensajeChatFila> {
+  final Value<String> id;
+  final Value<String> canal;
+  final Value<String?> contacto;
+  final Value<String> direccion;
+  final Value<String?> autor;
+  final Value<String> texto;
+  final Value<DateTime> creadoEn;
+  final Value<DateTime> expiraEn;
+  final Value<String> estado;
+  final Value<DateTime?> entregadoEn;
+  final Value<String?> entregadoPor;
+  final Value<bool> leido;
+  final Value<DateTime?> recibidoEn;
+  final Value<String?> firmado;
+  final Value<int> saltos;
+  final Value<int> rowid;
+  const MensajesChatCompanion({
+    this.id = const Value.absent(),
+    this.canal = const Value.absent(),
+    this.contacto = const Value.absent(),
+    this.direccion = const Value.absent(),
+    this.autor = const Value.absent(),
+    this.texto = const Value.absent(),
+    this.creadoEn = const Value.absent(),
+    this.expiraEn = const Value.absent(),
+    this.estado = const Value.absent(),
+    this.entregadoEn = const Value.absent(),
+    this.entregadoPor = const Value.absent(),
+    this.leido = const Value.absent(),
+    this.recibidoEn = const Value.absent(),
+    this.firmado = const Value.absent(),
+    this.saltos = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MensajesChatCompanion.insert({
+    required String id,
+    required String canal,
+    this.contacto = const Value.absent(),
+    required String direccion,
+    this.autor = const Value.absent(),
+    required String texto,
+    required DateTime creadoEn,
+    required DateTime expiraEn,
+    this.estado = const Value.absent(),
+    this.entregadoEn = const Value.absent(),
+    this.entregadoPor = const Value.absent(),
+    this.leido = const Value.absent(),
+    this.recibidoEn = const Value.absent(),
+    this.firmado = const Value.absent(),
+    this.saltos = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       canal = Value(canal),
+       direccion = Value(direccion),
+       texto = Value(texto),
+       creadoEn = Value(creadoEn),
+       expiraEn = Value(expiraEn);
+  static Insertable<MensajeChatFila> custom({
+    Expression<String>? id,
+    Expression<String>? canal,
+    Expression<String>? contacto,
+    Expression<String>? direccion,
+    Expression<String>? autor,
+    Expression<String>? texto,
+    Expression<DateTime>? creadoEn,
+    Expression<DateTime>? expiraEn,
+    Expression<String>? estado,
+    Expression<DateTime>? entregadoEn,
+    Expression<String>? entregadoPor,
+    Expression<bool>? leido,
+    Expression<DateTime>? recibidoEn,
+    Expression<String>? firmado,
+    Expression<int>? saltos,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (canal != null) 'canal': canal,
+      if (contacto != null) 'contacto': contacto,
+      if (direccion != null) 'direccion': direccion,
+      if (autor != null) 'autor': autor,
+      if (texto != null) 'texto': texto,
+      if (creadoEn != null) 'creado_en': creadoEn,
+      if (expiraEn != null) 'expira_en': expiraEn,
+      if (estado != null) 'estado': estado,
+      if (entregadoEn != null) 'entregado_en': entregadoEn,
+      if (entregadoPor != null) 'entregado_por': entregadoPor,
+      if (leido != null) 'leido': leido,
+      if (recibidoEn != null) 'recibido_en': recibidoEn,
+      if (firmado != null) 'firmado': firmado,
+      if (saltos != null) 'saltos': saltos,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MensajesChatCompanion copyWith({
+    Value<String>? id,
+    Value<String>? canal,
+    Value<String?>? contacto,
+    Value<String>? direccion,
+    Value<String?>? autor,
+    Value<String>? texto,
+    Value<DateTime>? creadoEn,
+    Value<DateTime>? expiraEn,
+    Value<String>? estado,
+    Value<DateTime?>? entregadoEn,
+    Value<String?>? entregadoPor,
+    Value<bool>? leido,
+    Value<DateTime?>? recibidoEn,
+    Value<String?>? firmado,
+    Value<int>? saltos,
+    Value<int>? rowid,
+  }) {
+    return MensajesChatCompanion(
+      id: id ?? this.id,
+      canal: canal ?? this.canal,
+      contacto: contacto ?? this.contacto,
+      direccion: direccion ?? this.direccion,
+      autor: autor ?? this.autor,
+      texto: texto ?? this.texto,
+      creadoEn: creadoEn ?? this.creadoEn,
+      expiraEn: expiraEn ?? this.expiraEn,
+      estado: estado ?? this.estado,
+      entregadoEn: entregadoEn ?? this.entregadoEn,
+      entregadoPor: entregadoPor ?? this.entregadoPor,
+      leido: leido ?? this.leido,
+      recibidoEn: recibidoEn ?? this.recibidoEn,
+      firmado: firmado ?? this.firmado,
+      saltos: saltos ?? this.saltos,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (canal.present) {
+      map['canal'] = Variable<String>(canal.value);
+    }
+    if (contacto.present) {
+      map['contacto'] = Variable<String>(contacto.value);
+    }
+    if (direccion.present) {
+      map['direccion'] = Variable<String>(direccion.value);
+    }
+    if (autor.present) {
+      map['autor'] = Variable<String>(autor.value);
+    }
+    if (texto.present) {
+      map['texto'] = Variable<String>(texto.value);
+    }
+    if (creadoEn.present) {
+      map['creado_en'] = Variable<DateTime>(creadoEn.value);
+    }
+    if (expiraEn.present) {
+      map['expira_en'] = Variable<DateTime>(expiraEn.value);
+    }
+    if (estado.present) {
+      map['estado'] = Variable<String>(estado.value);
+    }
+    if (entregadoEn.present) {
+      map['entregado_en'] = Variable<DateTime>(entregadoEn.value);
+    }
+    if (entregadoPor.present) {
+      map['entregado_por'] = Variable<String>(entregadoPor.value);
+    }
+    if (leido.present) {
+      map['leido'] = Variable<bool>(leido.value);
+    }
+    if (recibidoEn.present) {
+      map['recibido_en'] = Variable<DateTime>(recibidoEn.value);
+    }
+    if (firmado.present) {
+      map['firmado'] = Variable<String>(firmado.value);
+    }
+    if (saltos.present) {
+      map['saltos'] = Variable<int>(saltos.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajesChatCompanion(')
+          ..write('id: $id, ')
+          ..write('canal: $canal, ')
+          ..write('contacto: $contacto, ')
+          ..write('direccion: $direccion, ')
+          ..write('autor: $autor, ')
+          ..write('texto: $texto, ')
+          ..write('creadoEn: $creadoEn, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('estado: $estado, ')
+          ..write('entregadoEn: $entregadoEn, ')
+          ..write('entregadoPor: $entregadoPor, ')
+          ..write('leido: $leido, ')
+          ..write('recibidoEn: $recibidoEn, ')
+          ..write('firmado: $firmado, ')
+          ..write('saltos: $saltos, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SobresTransitoTable extends SobresTransito
+    with TableInfo<$SobresTransitoTable, SobreTransitoFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SobresTransitoTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paraMeta = const VerificationMeta('para');
+  @override
+  late final GeneratedColumn<String> para = GeneratedColumn<String>(
+    'para',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sobreMeta = const VerificationMeta('sobre');
+  @override
+  late final GeneratedColumn<String> sobre = GeneratedColumn<String>(
+    'sobre',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiraEnMeta = const VerificationMeta(
+    'expiraEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiraEn = GeneratedColumn<DateTime>(
+    'expira_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _copiasMeta = const VerificationMeta('copias');
+  @override
+  late final GeneratedColumn<int> copias = GeneratedColumn<int>(
+    'copias',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _propioMeta = const VerificationMeta('propio');
+  @override
+  late final GeneratedColumn<bool> propio = GeneratedColumn<bool>(
+    'propio',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("propio" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _recibidoDeMeta = const VerificationMeta(
+    'recibidoDe',
+  );
+  @override
+  late final GeneratedColumn<String> recibidoDe = GeneratedColumn<String>(
+    'recibido_de',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subidoMeta = const VerificationMeta('subido');
+  @override
+  late final GeneratedColumn<bool> subido = GeneratedColumn<bool>(
+    'subido',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("subido" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _guardadoEnMeta = const VerificationMeta(
+    'guardadoEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> guardadoEn = GeneratedColumn<DateTime>(
+    'guardado_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    para,
+    sobre,
+    expiraEn,
+    copias,
+    propio,
+    recibidoDe,
+    subido,
+    guardadoEn,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sobres_transito';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SobreTransitoFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('para')) {
+      context.handle(
+        _paraMeta,
+        para.isAcceptableOrUnknown(data['para']!, _paraMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paraMeta);
+    }
+    if (data.containsKey('sobre')) {
+      context.handle(
+        _sobreMeta,
+        sobre.isAcceptableOrUnknown(data['sobre']!, _sobreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sobreMeta);
+    }
+    if (data.containsKey('expira_en')) {
+      context.handle(
+        _expiraEnMeta,
+        expiraEn.isAcceptableOrUnknown(data['expira_en']!, _expiraEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiraEnMeta);
+    }
+    if (data.containsKey('copias')) {
+      context.handle(
+        _copiasMeta,
+        copias.isAcceptableOrUnknown(data['copias']!, _copiasMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_copiasMeta);
+    }
+    if (data.containsKey('propio')) {
+      context.handle(
+        _propioMeta,
+        propio.isAcceptableOrUnknown(data['propio']!, _propioMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_propioMeta);
+    }
+    if (data.containsKey('recibido_de')) {
+      context.handle(
+        _recibidoDeMeta,
+        recibidoDe.isAcceptableOrUnknown(data['recibido_de']!, _recibidoDeMeta),
+      );
+    }
+    if (data.containsKey('subido')) {
+      context.handle(
+        _subidoMeta,
+        subido.isAcceptableOrUnknown(data['subido']!, _subidoMeta),
+      );
+    }
+    if (data.containsKey('guardado_en')) {
+      context.handle(
+        _guardadoEnMeta,
+        guardadoEn.isAcceptableOrUnknown(data['guardado_en']!, _guardadoEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_guardadoEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SobreTransitoFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SobreTransitoFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      para: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}para'],
+      )!,
+      sobre: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sobre'],
+      )!,
+      expiraEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expira_en'],
+      )!,
+      copias: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}copias'],
+      )!,
+      propio: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}propio'],
+      )!,
+      recibidoDe: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recibido_de'],
+      ),
+      subido: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}subido'],
+      )!,
+      guardadoEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}guardado_en'],
+      )!,
+    );
+  }
+
+  @override
+  $SobresTransitoTable createAlias(String alias) {
+    return $SobresTransitoTable(attachedDatabase, alias);
+  }
+}
+
+class SobreTransitoFila extends DataClass
+    implements Insertable<SobreTransitoFila> {
+  final String id;
+  final String para;
+
+  /// JSON de [SobreSellado].
+  final String sobre;
+  final DateTime expiraEn;
+
+  /// Copias que este teléfono aún puede repartir («rocía y espera»).
+  final int copias;
+
+  /// Lo selló este teléfono (mensaje o recibo propio).
+  final bool propio;
+
+  /// Id aleatorio de Nearby del teléfono que lo entregó (ajenos).
+  final String? recibidoDe;
+
+  /// Ya se dejó en Supabase.
+  final bool subido;
+  final DateTime guardadoEn;
+  const SobreTransitoFila({
+    required this.id,
+    required this.para,
+    required this.sobre,
+    required this.expiraEn,
+    required this.copias,
+    required this.propio,
+    this.recibidoDe,
+    required this.subido,
+    required this.guardadoEn,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['para'] = Variable<String>(para);
+    map['sobre'] = Variable<String>(sobre);
+    map['expira_en'] = Variable<DateTime>(expiraEn);
+    map['copias'] = Variable<int>(copias);
+    map['propio'] = Variable<bool>(propio);
+    if (!nullToAbsent || recibidoDe != null) {
+      map['recibido_de'] = Variable<String>(recibidoDe);
+    }
+    map['subido'] = Variable<bool>(subido);
+    map['guardado_en'] = Variable<DateTime>(guardadoEn);
+    return map;
+  }
+
+  SobresTransitoCompanion toCompanion(bool nullToAbsent) {
+    return SobresTransitoCompanion(
+      id: Value(id),
+      para: Value(para),
+      sobre: Value(sobre),
+      expiraEn: Value(expiraEn),
+      copias: Value(copias),
+      propio: Value(propio),
+      recibidoDe: recibidoDe == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recibidoDe),
+      subido: Value(subido),
+      guardadoEn: Value(guardadoEn),
+    );
+  }
+
+  factory SobreTransitoFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SobreTransitoFila(
+      id: serializer.fromJson<String>(json['id']),
+      para: serializer.fromJson<String>(json['para']),
+      sobre: serializer.fromJson<String>(json['sobre']),
+      expiraEn: serializer.fromJson<DateTime>(json['expiraEn']),
+      copias: serializer.fromJson<int>(json['copias']),
+      propio: serializer.fromJson<bool>(json['propio']),
+      recibidoDe: serializer.fromJson<String?>(json['recibidoDe']),
+      subido: serializer.fromJson<bool>(json['subido']),
+      guardadoEn: serializer.fromJson<DateTime>(json['guardadoEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'para': serializer.toJson<String>(para),
+      'sobre': serializer.toJson<String>(sobre),
+      'expiraEn': serializer.toJson<DateTime>(expiraEn),
+      'copias': serializer.toJson<int>(copias),
+      'propio': serializer.toJson<bool>(propio),
+      'recibidoDe': serializer.toJson<String?>(recibidoDe),
+      'subido': serializer.toJson<bool>(subido),
+      'guardadoEn': serializer.toJson<DateTime>(guardadoEn),
+    };
+  }
+
+  SobreTransitoFila copyWith({
+    String? id,
+    String? para,
+    String? sobre,
+    DateTime? expiraEn,
+    int? copias,
+    bool? propio,
+    Value<String?> recibidoDe = const Value.absent(),
+    bool? subido,
+    DateTime? guardadoEn,
+  }) => SobreTransitoFila(
+    id: id ?? this.id,
+    para: para ?? this.para,
+    sobre: sobre ?? this.sobre,
+    expiraEn: expiraEn ?? this.expiraEn,
+    copias: copias ?? this.copias,
+    propio: propio ?? this.propio,
+    recibidoDe: recibidoDe.present ? recibidoDe.value : this.recibidoDe,
+    subido: subido ?? this.subido,
+    guardadoEn: guardadoEn ?? this.guardadoEn,
+  );
+  SobreTransitoFila copyWithCompanion(SobresTransitoCompanion data) {
+    return SobreTransitoFila(
+      id: data.id.present ? data.id.value : this.id,
+      para: data.para.present ? data.para.value : this.para,
+      sobre: data.sobre.present ? data.sobre.value : this.sobre,
+      expiraEn: data.expiraEn.present ? data.expiraEn.value : this.expiraEn,
+      copias: data.copias.present ? data.copias.value : this.copias,
+      propio: data.propio.present ? data.propio.value : this.propio,
+      recibidoDe: data.recibidoDe.present
+          ? data.recibidoDe.value
+          : this.recibidoDe,
+      subido: data.subido.present ? data.subido.value : this.subido,
+      guardadoEn: data.guardadoEn.present
+          ? data.guardadoEn.value
+          : this.guardadoEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SobreTransitoFila(')
+          ..write('id: $id, ')
+          ..write('para: $para, ')
+          ..write('sobre: $sobre, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('copias: $copias, ')
+          ..write('propio: $propio, ')
+          ..write('recibidoDe: $recibidoDe, ')
+          ..write('subido: $subido, ')
+          ..write('guardadoEn: $guardadoEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    para,
+    sobre,
+    expiraEn,
+    copias,
+    propio,
+    recibidoDe,
+    subido,
+    guardadoEn,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SobreTransitoFila &&
+          other.id == this.id &&
+          other.para == this.para &&
+          other.sobre == this.sobre &&
+          other.expiraEn == this.expiraEn &&
+          other.copias == this.copias &&
+          other.propio == this.propio &&
+          other.recibidoDe == this.recibidoDe &&
+          other.subido == this.subido &&
+          other.guardadoEn == this.guardadoEn);
+}
+
+class SobresTransitoCompanion extends UpdateCompanion<SobreTransitoFila> {
+  final Value<String> id;
+  final Value<String> para;
+  final Value<String> sobre;
+  final Value<DateTime> expiraEn;
+  final Value<int> copias;
+  final Value<bool> propio;
+  final Value<String?> recibidoDe;
+  final Value<bool> subido;
+  final Value<DateTime> guardadoEn;
+  final Value<int> rowid;
+  const SobresTransitoCompanion({
+    this.id = const Value.absent(),
+    this.para = const Value.absent(),
+    this.sobre = const Value.absent(),
+    this.expiraEn = const Value.absent(),
+    this.copias = const Value.absent(),
+    this.propio = const Value.absent(),
+    this.recibidoDe = const Value.absent(),
+    this.subido = const Value.absent(),
+    this.guardadoEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SobresTransitoCompanion.insert({
+    required String id,
+    required String para,
+    required String sobre,
+    required DateTime expiraEn,
+    required int copias,
+    required bool propio,
+    this.recibidoDe = const Value.absent(),
+    this.subido = const Value.absent(),
+    required DateTime guardadoEn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       para = Value(para),
+       sobre = Value(sobre),
+       expiraEn = Value(expiraEn),
+       copias = Value(copias),
+       propio = Value(propio),
+       guardadoEn = Value(guardadoEn);
+  static Insertable<SobreTransitoFila> custom({
+    Expression<String>? id,
+    Expression<String>? para,
+    Expression<String>? sobre,
+    Expression<DateTime>? expiraEn,
+    Expression<int>? copias,
+    Expression<bool>? propio,
+    Expression<String>? recibidoDe,
+    Expression<bool>? subido,
+    Expression<DateTime>? guardadoEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (para != null) 'para': para,
+      if (sobre != null) 'sobre': sobre,
+      if (expiraEn != null) 'expira_en': expiraEn,
+      if (copias != null) 'copias': copias,
+      if (propio != null) 'propio': propio,
+      if (recibidoDe != null) 'recibido_de': recibidoDe,
+      if (subido != null) 'subido': subido,
+      if (guardadoEn != null) 'guardado_en': guardadoEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SobresTransitoCompanion copyWith({
+    Value<String>? id,
+    Value<String>? para,
+    Value<String>? sobre,
+    Value<DateTime>? expiraEn,
+    Value<int>? copias,
+    Value<bool>? propio,
+    Value<String?>? recibidoDe,
+    Value<bool>? subido,
+    Value<DateTime>? guardadoEn,
+    Value<int>? rowid,
+  }) {
+    return SobresTransitoCompanion(
+      id: id ?? this.id,
+      para: para ?? this.para,
+      sobre: sobre ?? this.sobre,
+      expiraEn: expiraEn ?? this.expiraEn,
+      copias: copias ?? this.copias,
+      propio: propio ?? this.propio,
+      recibidoDe: recibidoDe ?? this.recibidoDe,
+      subido: subido ?? this.subido,
+      guardadoEn: guardadoEn ?? this.guardadoEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (para.present) {
+      map['para'] = Variable<String>(para.value);
+    }
+    if (sobre.present) {
+      map['sobre'] = Variable<String>(sobre.value);
+    }
+    if (expiraEn.present) {
+      map['expira_en'] = Variable<DateTime>(expiraEn.value);
+    }
+    if (copias.present) {
+      map['copias'] = Variable<int>(copias.value);
+    }
+    if (propio.present) {
+      map['propio'] = Variable<bool>(propio.value);
+    }
+    if (recibidoDe.present) {
+      map['recibido_de'] = Variable<String>(recibidoDe.value);
+    }
+    if (subido.present) {
+      map['subido'] = Variable<bool>(subido.value);
+    }
+    if (guardadoEn.present) {
+      map['guardado_en'] = Variable<DateTime>(guardadoEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SobresTransitoCompanion(')
+          ..write('id: $id, ')
+          ..write('para: $para, ')
+          ..write('sobre: $sobre, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('copias: $copias, ')
+          ..write('propio: $propio, ')
+          ..write('recibidoDe: $recibidoDe, ')
+          ..write('subido: $subido, ')
+          ..write('guardadoEn: $guardadoEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $MensajesVistosTable extends MensajesVistos
+    with TableInfo<$MensajesVistosTable, MensajeVistoFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MensajesVistosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiraEnMeta = const VerificationMeta(
+    'expiraEn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> expiraEn = GeneratedColumn<DateTime>(
+    'expira_en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, expiraEn];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'mensajes_vistos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MensajeVistoFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('expira_en')) {
+      context.handle(
+        _expiraEnMeta,
+        expiraEn.isAcceptableOrUnknown(data['expira_en']!, _expiraEnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiraEnMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  MensajeVistoFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MensajeVistoFila(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      expiraEn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}expira_en'],
+      )!,
+    );
+  }
+
+  @override
+  $MensajesVistosTable createAlias(String alias) {
+    return $MensajesVistosTable(attachedDatabase, alias);
+  }
+}
+
+class MensajeVistoFila extends DataClass
+    implements Insertable<MensajeVistoFila> {
+  final String id;
+  final DateTime expiraEn;
+  const MensajeVistoFila({required this.id, required this.expiraEn});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['expira_en'] = Variable<DateTime>(expiraEn);
+    return map;
+  }
+
+  MensajesVistosCompanion toCompanion(bool nullToAbsent) {
+    return MensajesVistosCompanion(id: Value(id), expiraEn: Value(expiraEn));
+  }
+
+  factory MensajeVistoFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MensajeVistoFila(
+      id: serializer.fromJson<String>(json['id']),
+      expiraEn: serializer.fromJson<DateTime>(json['expiraEn']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'expiraEn': serializer.toJson<DateTime>(expiraEn),
+    };
+  }
+
+  MensajeVistoFila copyWith({String? id, DateTime? expiraEn}) =>
+      MensajeVistoFila(id: id ?? this.id, expiraEn: expiraEn ?? this.expiraEn);
+  MensajeVistoFila copyWithCompanion(MensajesVistosCompanion data) {
+    return MensajeVistoFila(
+      id: data.id.present ? data.id.value : this.id,
+      expiraEn: data.expiraEn.present ? data.expiraEn.value : this.expiraEn,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajeVistoFila(')
+          ..write('id: $id, ')
+          ..write('expiraEn: $expiraEn')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, expiraEn);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MensajeVistoFila &&
+          other.id == this.id &&
+          other.expiraEn == this.expiraEn);
+}
+
+class MensajesVistosCompanion extends UpdateCompanion<MensajeVistoFila> {
+  final Value<String> id;
+  final Value<DateTime> expiraEn;
+  final Value<int> rowid;
+  const MensajesVistosCompanion({
+    this.id = const Value.absent(),
+    this.expiraEn = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MensajesVistosCompanion.insert({
+    required String id,
+    required DateTime expiraEn,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       expiraEn = Value(expiraEn);
+  static Insertable<MensajeVistoFila> custom({
+    Expression<String>? id,
+    Expression<DateTime>? expiraEn,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (expiraEn != null) 'expira_en': expiraEn,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MensajesVistosCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? expiraEn,
+    Value<int>? rowid,
+  }) {
+    return MensajesVistosCompanion(
+      id: id ?? this.id,
+      expiraEn: expiraEn ?? this.expiraEn,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (expiraEn.present) {
+      map['expira_en'] = Variable<DateTime>(expiraEn.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MensajesVistosCompanion(')
+          ..write('id: $id, ')
+          ..write('expiraEn: $expiraEn, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $EntregasMensajesTable extends EntregasMensajes
+    with TableInfo<$EntregasMensajesTable, EntregaMensajeFila> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $EntregasMensajesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dispositivoMeta = const VerificationMeta(
+    'dispositivo',
+  );
+  @override
+  late final GeneratedColumn<String> dispositivo = GeneratedColumn<String>(
+    'dispositivo',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rolMeta = const VerificationMeta('rol');
+  @override
+  late final GeneratedColumn<String> rol = GeneratedColumn<String>(
+    'rol',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _enMeta = const VerificationMeta('en');
+  @override
+  late final GeneratedColumn<DateTime> en = GeneratedColumn<DateTime>(
+    'en',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [itemId, dispositivo, rol, en];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'entregas_mensajes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<EntregaMensajeFila> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('dispositivo')) {
+      context.handle(
+        _dispositivoMeta,
+        dispositivo.isAcceptableOrUnknown(
+          data['dispositivo']!,
+          _dispositivoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dispositivoMeta);
+    }
+    if (data.containsKey('rol')) {
+      context.handle(
+        _rolMeta,
+        rol.isAcceptableOrUnknown(data['rol']!, _rolMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rolMeta);
+    }
+    if (data.containsKey('en')) {
+      context.handle(_enMeta, en.isAcceptableOrUnknown(data['en']!, _enMeta));
+    } else if (isInserting) {
+      context.missing(_enMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId, dispositivo};
+  @override
+  EntregaMensajeFila map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return EntregaMensajeFila(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      dispositivo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dispositivo'],
+      )!,
+      rol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rol'],
+      )!,
+      en: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}en'],
+      )!,
+    );
+  }
+
+  @override
+  $EntregasMensajesTable createAlias(String alias) {
+    return $EntregasMensajesTable(attachedDatabase, alias);
+  }
+}
+
+class EntregaMensajeFila extends DataClass
+    implements Insertable<EntregaMensajeFila> {
+  final String itemId;
+  final String dispositivo;
+
+  /// portador | destinatario | vecino
+  final String rol;
+  final DateTime en;
+  const EntregaMensajeFila({
+    required this.itemId,
+    required this.dispositivo,
+    required this.rol,
+    required this.en,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['dispositivo'] = Variable<String>(dispositivo);
+    map['rol'] = Variable<String>(rol);
+    map['en'] = Variable<DateTime>(en);
+    return map;
+  }
+
+  EntregasMensajesCompanion toCompanion(bool nullToAbsent) {
+    return EntregasMensajesCompanion(
+      itemId: Value(itemId),
+      dispositivo: Value(dispositivo),
+      rol: Value(rol),
+      en: Value(en),
+    );
+  }
+
+  factory EntregaMensajeFila.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return EntregaMensajeFila(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      dispositivo: serializer.fromJson<String>(json['dispositivo']),
+      rol: serializer.fromJson<String>(json['rol']),
+      en: serializer.fromJson<DateTime>(json['en']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'dispositivo': serializer.toJson<String>(dispositivo),
+      'rol': serializer.toJson<String>(rol),
+      'en': serializer.toJson<DateTime>(en),
+    };
+  }
+
+  EntregaMensajeFila copyWith({
+    String? itemId,
+    String? dispositivo,
+    String? rol,
+    DateTime? en,
+  }) => EntregaMensajeFila(
+    itemId: itemId ?? this.itemId,
+    dispositivo: dispositivo ?? this.dispositivo,
+    rol: rol ?? this.rol,
+    en: en ?? this.en,
+  );
+  EntregaMensajeFila copyWithCompanion(EntregasMensajesCompanion data) {
+    return EntregaMensajeFila(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      dispositivo: data.dispositivo.present
+          ? data.dispositivo.value
+          : this.dispositivo,
+      rol: data.rol.present ? data.rol.value : this.rol,
+      en: data.en.present ? data.en.value : this.en,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntregaMensajeFila(')
+          ..write('itemId: $itemId, ')
+          ..write('dispositivo: $dispositivo, ')
+          ..write('rol: $rol, ')
+          ..write('en: $en')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(itemId, dispositivo, rol, en);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is EntregaMensajeFila &&
+          other.itemId == this.itemId &&
+          other.dispositivo == this.dispositivo &&
+          other.rol == this.rol &&
+          other.en == this.en);
+}
+
+class EntregasMensajesCompanion extends UpdateCompanion<EntregaMensajeFila> {
+  final Value<String> itemId;
+  final Value<String> dispositivo;
+  final Value<String> rol;
+  final Value<DateTime> en;
+  final Value<int> rowid;
+  const EntregasMensajesCompanion({
+    this.itemId = const Value.absent(),
+    this.dispositivo = const Value.absent(),
+    this.rol = const Value.absent(),
+    this.en = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  EntregasMensajesCompanion.insert({
+    required String itemId,
+    required String dispositivo,
+    required String rol,
+    required DateTime en,
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       dispositivo = Value(dispositivo),
+       rol = Value(rol),
+       en = Value(en);
+  static Insertable<EntregaMensajeFila> custom({
+    Expression<String>? itemId,
+    Expression<String>? dispositivo,
+    Expression<String>? rol,
+    Expression<DateTime>? en,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (dispositivo != null) 'dispositivo': dispositivo,
+      if (rol != null) 'rol': rol,
+      if (en != null) 'en': en,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  EntregasMensajesCompanion copyWith({
+    Value<String>? itemId,
+    Value<String>? dispositivo,
+    Value<String>? rol,
+    Value<DateTime>? en,
+    Value<int>? rowid,
+  }) {
+    return EntregasMensajesCompanion(
+      itemId: itemId ?? this.itemId,
+      dispositivo: dispositivo ?? this.dispositivo,
+      rol: rol ?? this.rol,
+      en: en ?? this.en,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (dispositivo.present) {
+      map['dispositivo'] = Variable<String>(dispositivo.value);
+    }
+    if (rol.present) {
+      map['rol'] = Variable<String>(rol.value);
+    }
+    if (en.present) {
+      map['en'] = Variable<DateTime>(en.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('EntregasMensajesCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('dispositivo: $dispositivo, ')
+          ..write('rol: $rol, ')
+          ..write('en: $en, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AyniDatabase extends GeneratedDatabase {
   _$AyniDatabase(QueryExecutor e) : super(e);
   $AyniDatabaseManager get managers => $AyniDatabaseManager(this);
@@ -5141,6 +7847,16 @@ abstract class _$AyniDatabase extends GeneratedDatabase {
   late final $SyncEstadoTable syncEstado = $SyncEstadoTable(this);
   late final $MensajesNearbyTable mensajesNearby = $MensajesNearbyTable(this);
   late final $EntregasNearbyTable entregasNearby = $EntregasNearbyTable(this);
+  late final $IdentidadMensajeriaTable identidadMensajeria =
+      $IdentidadMensajeriaTable(this);
+  late final $ContactosConfianzaTable contactosConfianza =
+      $ContactosConfianzaTable(this);
+  late final $MensajesChatTable mensajesChat = $MensajesChatTable(this);
+  late final $SobresTransitoTable sobresTransito = $SobresTransitoTable(this);
+  late final $MensajesVistosTable mensajesVistos = $MensajesVistosTable(this);
+  late final $EntregasMensajesTable entregasMensajes = $EntregasMensajesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5154,6 +7870,12 @@ abstract class _$AyniDatabase extends GeneratedDatabase {
     syncEstado,
     mensajesNearby,
     entregasNearby,
+    identidadMensajeria,
+    contactosConfianza,
+    mensajesChat,
+    sobresTransito,
+    mensajesVistos,
+    entregasMensajes,
   ];
 }
 
@@ -7726,6 +10448,1520 @@ typedef $$EntregasNearbyTableProcessedTableManager =
       EntregaNearbyFila,
       PrefetchHooks Function()
     >;
+typedef $$IdentidadMensajeriaTableCreateCompanionBuilder =
+    IdentidadMensajeriaCompanion Function({
+      Value<int> id,
+      required Uint8List privadaAcuerdo,
+      required Uint8List privadaFirma,
+      required DateTime creadoEn,
+    });
+typedef $$IdentidadMensajeriaTableUpdateCompanionBuilder =
+    IdentidadMensajeriaCompanion Function({
+      Value<int> id,
+      Value<Uint8List> privadaAcuerdo,
+      Value<Uint8List> privadaFirma,
+      Value<DateTime> creadoEn,
+    });
+
+class $$IdentidadMensajeriaTableFilterComposer
+    extends Composer<_$AyniDatabase, $IdentidadMensajeriaTable> {
+  $$IdentidadMensajeriaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get privadaAcuerdo => $composableBuilder(
+    column: $table.privadaAcuerdo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get privadaFirma => $composableBuilder(
+    column: $table.privadaFirma,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$IdentidadMensajeriaTableOrderingComposer
+    extends Composer<_$AyniDatabase, $IdentidadMensajeriaTable> {
+  $$IdentidadMensajeriaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get privadaAcuerdo => $composableBuilder(
+    column: $table.privadaAcuerdo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get privadaFirma => $composableBuilder(
+    column: $table.privadaFirma,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$IdentidadMensajeriaTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $IdentidadMensajeriaTable> {
+  $$IdentidadMensajeriaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get privadaAcuerdo => $composableBuilder(
+    column: $table.privadaAcuerdo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get privadaFirma => $composableBuilder(
+    column: $table.privadaFirma,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+}
+
+class $$IdentidadMensajeriaTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $IdentidadMensajeriaTable,
+          IdentidadMensajeriaFila,
+          $$IdentidadMensajeriaTableFilterComposer,
+          $$IdentidadMensajeriaTableOrderingComposer,
+          $$IdentidadMensajeriaTableAnnotationComposer,
+          $$IdentidadMensajeriaTableCreateCompanionBuilder,
+          $$IdentidadMensajeriaTableUpdateCompanionBuilder,
+          (
+            IdentidadMensajeriaFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $IdentidadMensajeriaTable,
+              IdentidadMensajeriaFila
+            >,
+          ),
+          IdentidadMensajeriaFila,
+          PrefetchHooks Function()
+        > {
+  $$IdentidadMensajeriaTableTableManager(
+    _$AyniDatabase db,
+    $IdentidadMensajeriaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$IdentidadMensajeriaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$IdentidadMensajeriaTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$IdentidadMensajeriaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<Uint8List> privadaAcuerdo = const Value.absent(),
+                Value<Uint8List> privadaFirma = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+              }) => IdentidadMensajeriaCompanion(
+                id: id,
+                privadaAcuerdo: privadaAcuerdo,
+                privadaFirma: privadaFirma,
+                creadoEn: creadoEn,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required Uint8List privadaAcuerdo,
+                required Uint8List privadaFirma,
+                required DateTime creadoEn,
+              }) => IdentidadMensajeriaCompanion.insert(
+                id: id,
+                privadaAcuerdo: privadaAcuerdo,
+                privadaFirma: privadaFirma,
+                creadoEn: creadoEn,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $IdentidadMensajeriaTable,
+                    IdentidadMensajeriaFila
+                  >(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $IdentidadMensajeriaTable,
+                    IdentidadMensajeriaFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$IdentidadMensajeriaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $IdentidadMensajeriaTable,
+      IdentidadMensajeriaFila,
+      $$IdentidadMensajeriaTableFilterComposer,
+      $$IdentidadMensajeriaTableOrderingComposer,
+      $$IdentidadMensajeriaTableAnnotationComposer,
+      $$IdentidadMensajeriaTableCreateCompanionBuilder,
+      $$IdentidadMensajeriaTableUpdateCompanionBuilder,
+      (
+        IdentidadMensajeriaFila,
+        BaseReferences<
+          _$AyniDatabase,
+          $IdentidadMensajeriaTable,
+          IdentidadMensajeriaFila
+        >,
+      ),
+      IdentidadMensajeriaFila,
+      PrefetchHooks Function()
+    >;
+typedef $$ContactosConfianzaTableCreateCompanionBuilder =
+    ContactosConfianzaCompanion Function({
+      required String huella,
+      required String nombre,
+      required String llave,
+      required String etiqueta,
+      required String verificadoCon,
+      required DateTime creadoEn,
+      Value<int> rowid,
+    });
+typedef $$ContactosConfianzaTableUpdateCompanionBuilder =
+    ContactosConfianzaCompanion Function({
+      Value<String> huella,
+      Value<String> nombre,
+      Value<String> llave,
+      Value<String> etiqueta,
+      Value<String> verificadoCon,
+      Value<DateTime> creadoEn,
+      Value<int> rowid,
+    });
+
+class $$ContactosConfianzaTableFilterComposer
+    extends Composer<_$AyniDatabase, $ContactosConfianzaTable> {
+  $$ContactosConfianzaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get huella => $composableBuilder(
+    column: $table.huella,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get llave => $composableBuilder(
+    column: $table.llave,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get etiqueta => $composableBuilder(
+    column: $table.etiqueta,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get verificadoCon => $composableBuilder(
+    column: $table.verificadoCon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ContactosConfianzaTableOrderingComposer
+    extends Composer<_$AyniDatabase, $ContactosConfianzaTable> {
+  $$ContactosConfianzaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get huella => $composableBuilder(
+    column: $table.huella,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get nombre => $composableBuilder(
+    column: $table.nombre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get llave => $composableBuilder(
+    column: $table.llave,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get etiqueta => $composableBuilder(
+    column: $table.etiqueta,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get verificadoCon => $composableBuilder(
+    column: $table.verificadoCon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ContactosConfianzaTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $ContactosConfianzaTable> {
+  $$ContactosConfianzaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get huella =>
+      $composableBuilder(column: $table.huella, builder: (column) => column);
+
+  GeneratedColumn<String> get nombre =>
+      $composableBuilder(column: $table.nombre, builder: (column) => column);
+
+  GeneratedColumn<String> get llave =>
+      $composableBuilder(column: $table.llave, builder: (column) => column);
+
+  GeneratedColumn<String> get etiqueta =>
+      $composableBuilder(column: $table.etiqueta, builder: (column) => column);
+
+  GeneratedColumn<String> get verificadoCon => $composableBuilder(
+    column: $table.verificadoCon,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+}
+
+class $$ContactosConfianzaTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $ContactosConfianzaTable,
+          ContactoConfianzaFila,
+          $$ContactosConfianzaTableFilterComposer,
+          $$ContactosConfianzaTableOrderingComposer,
+          $$ContactosConfianzaTableAnnotationComposer,
+          $$ContactosConfianzaTableCreateCompanionBuilder,
+          $$ContactosConfianzaTableUpdateCompanionBuilder,
+          (
+            ContactoConfianzaFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $ContactosConfianzaTable,
+              ContactoConfianzaFila
+            >,
+          ),
+          ContactoConfianzaFila,
+          PrefetchHooks Function()
+        > {
+  $$ContactosConfianzaTableTableManager(
+    _$AyniDatabase db,
+    $ContactosConfianzaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ContactosConfianzaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ContactosConfianzaTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ContactosConfianzaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> huella = const Value.absent(),
+                Value<String> nombre = const Value.absent(),
+                Value<String> llave = const Value.absent(),
+                Value<String> etiqueta = const Value.absent(),
+                Value<String> verificadoCon = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ContactosConfianzaCompanion(
+                huella: huella,
+                nombre: nombre,
+                llave: llave,
+                etiqueta: etiqueta,
+                verificadoCon: verificadoCon,
+                creadoEn: creadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String huella,
+                required String nombre,
+                required String llave,
+                required String etiqueta,
+                required String verificadoCon,
+                required DateTime creadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => ContactosConfianzaCompanion.insert(
+                huella: huella,
+                nombre: nombre,
+                llave: llave,
+                etiqueta: etiqueta,
+                verificadoCon: verificadoCon,
+                creadoEn: creadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ContactosConfianzaTable, ContactoConfianzaFila>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $ContactosConfianzaTable,
+                    ContactoConfianzaFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ContactosConfianzaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $ContactosConfianzaTable,
+      ContactoConfianzaFila,
+      $$ContactosConfianzaTableFilterComposer,
+      $$ContactosConfianzaTableOrderingComposer,
+      $$ContactosConfianzaTableAnnotationComposer,
+      $$ContactosConfianzaTableCreateCompanionBuilder,
+      $$ContactosConfianzaTableUpdateCompanionBuilder,
+      (
+        ContactoConfianzaFila,
+        BaseReferences<
+          _$AyniDatabase,
+          $ContactosConfianzaTable,
+          ContactoConfianzaFila
+        >,
+      ),
+      ContactoConfianzaFila,
+      PrefetchHooks Function()
+    >;
+typedef $$MensajesChatTableCreateCompanionBuilder =
+    MensajesChatCompanion Function({
+      required String id,
+      required String canal,
+      Value<String?> contacto,
+      required String direccion,
+      Value<String?> autor,
+      required String texto,
+      required DateTime creadoEn,
+      required DateTime expiraEn,
+      Value<String> estado,
+      Value<DateTime?> entregadoEn,
+      Value<String?> entregadoPor,
+      Value<bool> leido,
+      Value<DateTime?> recibidoEn,
+      Value<String?> firmado,
+      Value<int> saltos,
+      Value<int> rowid,
+    });
+typedef $$MensajesChatTableUpdateCompanionBuilder =
+    MensajesChatCompanion Function({
+      Value<String> id,
+      Value<String> canal,
+      Value<String?> contacto,
+      Value<String> direccion,
+      Value<String?> autor,
+      Value<String> texto,
+      Value<DateTime> creadoEn,
+      Value<DateTime> expiraEn,
+      Value<String> estado,
+      Value<DateTime?> entregadoEn,
+      Value<String?> entregadoPor,
+      Value<bool> leido,
+      Value<DateTime?> recibidoEn,
+      Value<String?> firmado,
+      Value<int> saltos,
+      Value<int> rowid,
+    });
+
+class $$MensajesChatTableFilterComposer
+    extends Composer<_$AyniDatabase, $MensajesChatTable> {
+  $$MensajesChatTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get canal => $composableBuilder(
+    column: $table.canal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contacto => $composableBuilder(
+    column: $table.contacto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get autor => $composableBuilder(
+    column: $table.autor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get texto => $composableBuilder(
+    column: $table.texto,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get entregadoEn => $composableBuilder(
+    column: $table.entregadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entregadoPor => $composableBuilder(
+    column: $table.entregadoPor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get leido => $composableBuilder(
+    column: $table.leido,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get firmado => $composableBuilder(
+    column: $table.firmado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get saltos => $composableBuilder(
+    column: $table.saltos,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MensajesChatTableOrderingComposer
+    extends Composer<_$AyniDatabase, $MensajesChatTable> {
+  $$MensajesChatTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get canal => $composableBuilder(
+    column: $table.canal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contacto => $composableBuilder(
+    column: $table.contacto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get direccion => $composableBuilder(
+    column: $table.direccion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get autor => $composableBuilder(
+    column: $table.autor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get texto => $composableBuilder(
+    column: $table.texto,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get creadoEn => $composableBuilder(
+    column: $table.creadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get estado => $composableBuilder(
+    column: $table.estado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get entregadoEn => $composableBuilder(
+    column: $table.entregadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entregadoPor => $composableBuilder(
+    column: $table.entregadoPor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get leido => $composableBuilder(
+    column: $table.leido,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get firmado => $composableBuilder(
+    column: $table.firmado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get saltos => $composableBuilder(
+    column: $table.saltos,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MensajesChatTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $MensajesChatTable> {
+  $$MensajesChatTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get canal =>
+      $composableBuilder(column: $table.canal, builder: (column) => column);
+
+  GeneratedColumn<String> get contacto =>
+      $composableBuilder(column: $table.contacto, builder: (column) => column);
+
+  GeneratedColumn<String> get direccion =>
+      $composableBuilder(column: $table.direccion, builder: (column) => column);
+
+  GeneratedColumn<String> get autor =>
+      $composableBuilder(column: $table.autor, builder: (column) => column);
+
+  GeneratedColumn<String> get texto =>
+      $composableBuilder(column: $table.texto, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get creadoEn =>
+      $composableBuilder(column: $table.creadoEn, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiraEn =>
+      $composableBuilder(column: $table.expiraEn, builder: (column) => column);
+
+  GeneratedColumn<String> get estado =>
+      $composableBuilder(column: $table.estado, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get entregadoEn => $composableBuilder(
+    column: $table.entregadoEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entregadoPor => $composableBuilder(
+    column: $table.entregadoPor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get leido =>
+      $composableBuilder(column: $table.leido, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get recibidoEn => $composableBuilder(
+    column: $table.recibidoEn,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get firmado =>
+      $composableBuilder(column: $table.firmado, builder: (column) => column);
+
+  GeneratedColumn<int> get saltos =>
+      $composableBuilder(column: $table.saltos, builder: (column) => column);
+}
+
+class $$MensajesChatTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $MensajesChatTable,
+          MensajeChatFila,
+          $$MensajesChatTableFilterComposer,
+          $$MensajesChatTableOrderingComposer,
+          $$MensajesChatTableAnnotationComposer,
+          $$MensajesChatTableCreateCompanionBuilder,
+          $$MensajesChatTableUpdateCompanionBuilder,
+          (
+            MensajeChatFila,
+            BaseReferences<_$AyniDatabase, $MensajesChatTable, MensajeChatFila>,
+          ),
+          MensajeChatFila,
+          PrefetchHooks Function()
+        > {
+  $$MensajesChatTableTableManager(_$AyniDatabase db, $MensajesChatTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MensajesChatTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MensajesChatTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MensajesChatTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> canal = const Value.absent(),
+                Value<String?> contacto = const Value.absent(),
+                Value<String> direccion = const Value.absent(),
+                Value<String?> autor = const Value.absent(),
+                Value<String> texto = const Value.absent(),
+                Value<DateTime> creadoEn = const Value.absent(),
+                Value<DateTime> expiraEn = const Value.absent(),
+                Value<String> estado = const Value.absent(),
+                Value<DateTime?> entregadoEn = const Value.absent(),
+                Value<String?> entregadoPor = const Value.absent(),
+                Value<bool> leido = const Value.absent(),
+                Value<DateTime?> recibidoEn = const Value.absent(),
+                Value<String?> firmado = const Value.absent(),
+                Value<int> saltos = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesChatCompanion(
+                id: id,
+                canal: canal,
+                contacto: contacto,
+                direccion: direccion,
+                autor: autor,
+                texto: texto,
+                creadoEn: creadoEn,
+                expiraEn: expiraEn,
+                estado: estado,
+                entregadoEn: entregadoEn,
+                entregadoPor: entregadoPor,
+                leido: leido,
+                recibidoEn: recibidoEn,
+                firmado: firmado,
+                saltos: saltos,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String canal,
+                Value<String?> contacto = const Value.absent(),
+                required String direccion,
+                Value<String?> autor = const Value.absent(),
+                required String texto,
+                required DateTime creadoEn,
+                required DateTime expiraEn,
+                Value<String> estado = const Value.absent(),
+                Value<DateTime?> entregadoEn = const Value.absent(),
+                Value<String?> entregadoPor = const Value.absent(),
+                Value<bool> leido = const Value.absent(),
+                Value<DateTime?> recibidoEn = const Value.absent(),
+                Value<String?> firmado = const Value.absent(),
+                Value<int> saltos = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesChatCompanion.insert(
+                id: id,
+                canal: canal,
+                contacto: contacto,
+                direccion: direccion,
+                autor: autor,
+                texto: texto,
+                creadoEn: creadoEn,
+                expiraEn: expiraEn,
+                estado: estado,
+                entregadoEn: entregadoEn,
+                entregadoPor: entregadoPor,
+                leido: leido,
+                recibidoEn: recibidoEn,
+                firmado: firmado,
+                saltos: saltos,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MensajesChatTable, MensajeChatFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $MensajesChatTable,
+                    MensajeChatFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MensajesChatTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $MensajesChatTable,
+      MensajeChatFila,
+      $$MensajesChatTableFilterComposer,
+      $$MensajesChatTableOrderingComposer,
+      $$MensajesChatTableAnnotationComposer,
+      $$MensajesChatTableCreateCompanionBuilder,
+      $$MensajesChatTableUpdateCompanionBuilder,
+      (
+        MensajeChatFila,
+        BaseReferences<_$AyniDatabase, $MensajesChatTable, MensajeChatFila>,
+      ),
+      MensajeChatFila,
+      PrefetchHooks Function()
+    >;
+typedef $$SobresTransitoTableCreateCompanionBuilder =
+    SobresTransitoCompanion Function({
+      required String id,
+      required String para,
+      required String sobre,
+      required DateTime expiraEn,
+      required int copias,
+      required bool propio,
+      Value<String?> recibidoDe,
+      Value<bool> subido,
+      required DateTime guardadoEn,
+      Value<int> rowid,
+    });
+typedef $$SobresTransitoTableUpdateCompanionBuilder =
+    SobresTransitoCompanion Function({
+      Value<String> id,
+      Value<String> para,
+      Value<String> sobre,
+      Value<DateTime> expiraEn,
+      Value<int> copias,
+      Value<bool> propio,
+      Value<String?> recibidoDe,
+      Value<bool> subido,
+      Value<DateTime> guardadoEn,
+      Value<int> rowid,
+    });
+
+class $$SobresTransitoTableFilterComposer
+    extends Composer<_$AyniDatabase, $SobresTransitoTable> {
+  $$SobresTransitoTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get para => $composableBuilder(
+    column: $table.para,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sobre => $composableBuilder(
+    column: $table.sobre,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get copias => $composableBuilder(
+    column: $table.copias,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get propio => $composableBuilder(
+    column: $table.propio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recibidoDe => $composableBuilder(
+    column: $table.recibidoDe,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get subido => $composableBuilder(
+    column: $table.subido,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get guardadoEn => $composableBuilder(
+    column: $table.guardadoEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SobresTransitoTableOrderingComposer
+    extends Composer<_$AyniDatabase, $SobresTransitoTable> {
+  $$SobresTransitoTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get para => $composableBuilder(
+    column: $table.para,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sobre => $composableBuilder(
+    column: $table.sobre,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get copias => $composableBuilder(
+    column: $table.copias,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get propio => $composableBuilder(
+    column: $table.propio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recibidoDe => $composableBuilder(
+    column: $table.recibidoDe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get subido => $composableBuilder(
+    column: $table.subido,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get guardadoEn => $composableBuilder(
+    column: $table.guardadoEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SobresTransitoTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $SobresTransitoTable> {
+  $$SobresTransitoTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get para =>
+      $composableBuilder(column: $table.para, builder: (column) => column);
+
+  GeneratedColumn<String> get sobre =>
+      $composableBuilder(column: $table.sobre, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiraEn =>
+      $composableBuilder(column: $table.expiraEn, builder: (column) => column);
+
+  GeneratedColumn<int> get copias =>
+      $composableBuilder(column: $table.copias, builder: (column) => column);
+
+  GeneratedColumn<bool> get propio =>
+      $composableBuilder(column: $table.propio, builder: (column) => column);
+
+  GeneratedColumn<String> get recibidoDe => $composableBuilder(
+    column: $table.recibidoDe,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get subido =>
+      $composableBuilder(column: $table.subido, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get guardadoEn => $composableBuilder(
+    column: $table.guardadoEn,
+    builder: (column) => column,
+  );
+}
+
+class $$SobresTransitoTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $SobresTransitoTable,
+          SobreTransitoFila,
+          $$SobresTransitoTableFilterComposer,
+          $$SobresTransitoTableOrderingComposer,
+          $$SobresTransitoTableAnnotationComposer,
+          $$SobresTransitoTableCreateCompanionBuilder,
+          $$SobresTransitoTableUpdateCompanionBuilder,
+          (
+            SobreTransitoFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $SobresTransitoTable,
+              SobreTransitoFila
+            >,
+          ),
+          SobreTransitoFila,
+          PrefetchHooks Function()
+        > {
+  $$SobresTransitoTableTableManager(
+    _$AyniDatabase db,
+    $SobresTransitoTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SobresTransitoTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SobresTransitoTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SobresTransitoTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> para = const Value.absent(),
+                Value<String> sobre = const Value.absent(),
+                Value<DateTime> expiraEn = const Value.absent(),
+                Value<int> copias = const Value.absent(),
+                Value<bool> propio = const Value.absent(),
+                Value<String?> recibidoDe = const Value.absent(),
+                Value<bool> subido = const Value.absent(),
+                Value<DateTime> guardadoEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SobresTransitoCompanion(
+                id: id,
+                para: para,
+                sobre: sobre,
+                expiraEn: expiraEn,
+                copias: copias,
+                propio: propio,
+                recibidoDe: recibidoDe,
+                subido: subido,
+                guardadoEn: guardadoEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String para,
+                required String sobre,
+                required DateTime expiraEn,
+                required int copias,
+                required bool propio,
+                Value<String?> recibidoDe = const Value.absent(),
+                Value<bool> subido = const Value.absent(),
+                required DateTime guardadoEn,
+                Value<int> rowid = const Value.absent(),
+              }) => SobresTransitoCompanion.insert(
+                id: id,
+                para: para,
+                sobre: sobre,
+                expiraEn: expiraEn,
+                copias: copias,
+                propio: propio,
+                recibidoDe: recibidoDe,
+                subido: subido,
+                guardadoEn: guardadoEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SobresTransitoTable, SobreTransitoFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $SobresTransitoTable,
+                    SobreTransitoFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SobresTransitoTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $SobresTransitoTable,
+      SobreTransitoFila,
+      $$SobresTransitoTableFilterComposer,
+      $$SobresTransitoTableOrderingComposer,
+      $$SobresTransitoTableAnnotationComposer,
+      $$SobresTransitoTableCreateCompanionBuilder,
+      $$SobresTransitoTableUpdateCompanionBuilder,
+      (
+        SobreTransitoFila,
+        BaseReferences<_$AyniDatabase, $SobresTransitoTable, SobreTransitoFila>,
+      ),
+      SobreTransitoFila,
+      PrefetchHooks Function()
+    >;
+typedef $$MensajesVistosTableCreateCompanionBuilder =
+    MensajesVistosCompanion Function({
+      required String id,
+      required DateTime expiraEn,
+      Value<int> rowid,
+    });
+typedef $$MensajesVistosTableUpdateCompanionBuilder =
+    MensajesVistosCompanion Function({
+      Value<String> id,
+      Value<DateTime> expiraEn,
+      Value<int> rowid,
+    });
+
+class $$MensajesVistosTableFilterComposer
+    extends Composer<_$AyniDatabase, $MensajesVistosTable> {
+  $$MensajesVistosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MensajesVistosTableOrderingComposer
+    extends Composer<_$AyniDatabase, $MensajesVistosTable> {
+  $$MensajesVistosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get expiraEn => $composableBuilder(
+    column: $table.expiraEn,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MensajesVistosTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $MensajesVistosTable> {
+  $$MensajesVistosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get expiraEn =>
+      $composableBuilder(column: $table.expiraEn, builder: (column) => column);
+}
+
+class $$MensajesVistosTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $MensajesVistosTable,
+          MensajeVistoFila,
+          $$MensajesVistosTableFilterComposer,
+          $$MensajesVistosTableOrderingComposer,
+          $$MensajesVistosTableAnnotationComposer,
+          $$MensajesVistosTableCreateCompanionBuilder,
+          $$MensajesVistosTableUpdateCompanionBuilder,
+          (
+            MensajeVistoFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $MensajesVistosTable,
+              MensajeVistoFila
+            >,
+          ),
+          MensajeVistoFila,
+          PrefetchHooks Function()
+        > {
+  $$MensajesVistosTableTableManager(
+    _$AyniDatabase db,
+    $MensajesVistosTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MensajesVistosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MensajesVistosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MensajesVistosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> expiraEn = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesVistosCompanion(
+                id: id,
+                expiraEn: expiraEn,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime expiraEn,
+                Value<int> rowid = const Value.absent(),
+              }) => MensajesVistosCompanion.insert(
+                id: id,
+                expiraEn: expiraEn,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MensajesVistosTable, MensajeVistoFila>(table),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $MensajesVistosTable,
+                    MensajeVistoFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MensajesVistosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $MensajesVistosTable,
+      MensajeVistoFila,
+      $$MensajesVistosTableFilterComposer,
+      $$MensajesVistosTableOrderingComposer,
+      $$MensajesVistosTableAnnotationComposer,
+      $$MensajesVistosTableCreateCompanionBuilder,
+      $$MensajesVistosTableUpdateCompanionBuilder,
+      (
+        MensajeVistoFila,
+        BaseReferences<_$AyniDatabase, $MensajesVistosTable, MensajeVistoFila>,
+      ),
+      MensajeVistoFila,
+      PrefetchHooks Function()
+    >;
+typedef $$EntregasMensajesTableCreateCompanionBuilder =
+    EntregasMensajesCompanion Function({
+      required String itemId,
+      required String dispositivo,
+      required String rol,
+      required DateTime en,
+      Value<int> rowid,
+    });
+typedef $$EntregasMensajesTableUpdateCompanionBuilder =
+    EntregasMensajesCompanion Function({
+      Value<String> itemId,
+      Value<String> dispositivo,
+      Value<String> rol,
+      Value<DateTime> en,
+      Value<int> rowid,
+    });
+
+class $$EntregasMensajesTableFilterComposer
+    extends Composer<_$AyniDatabase, $EntregasMensajesTable> {
+  $$EntregasMensajesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rol => $composableBuilder(
+    column: $table.rol,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get en => $composableBuilder(
+    column: $table.en,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$EntregasMensajesTableOrderingComposer
+    extends Composer<_$AyniDatabase, $EntregasMensajesTable> {
+  $$EntregasMensajesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rol => $composableBuilder(
+    column: $table.rol,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get en => $composableBuilder(
+    column: $table.en,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$EntregasMensajesTableAnnotationComposer
+    extends Composer<_$AyniDatabase, $EntregasMensajesTable> {
+  $$EntregasMensajesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<String> get dispositivo => $composableBuilder(
+    column: $table.dispositivo,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rol =>
+      $composableBuilder(column: $table.rol, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get en =>
+      $composableBuilder(column: $table.en, builder: (column) => column);
+}
+
+class $$EntregasMensajesTableTableManager
+    extends
+        RootTableManager<
+          _$AyniDatabase,
+          $EntregasMensajesTable,
+          EntregaMensajeFila,
+          $$EntregasMensajesTableFilterComposer,
+          $$EntregasMensajesTableOrderingComposer,
+          $$EntregasMensajesTableAnnotationComposer,
+          $$EntregasMensajesTableCreateCompanionBuilder,
+          $$EntregasMensajesTableUpdateCompanionBuilder,
+          (
+            EntregaMensajeFila,
+            BaseReferences<
+              _$AyniDatabase,
+              $EntregasMensajesTable,
+              EntregaMensajeFila
+            >,
+          ),
+          EntregaMensajeFila,
+          PrefetchHooks Function()
+        > {
+  $$EntregasMensajesTableTableManager(
+    _$AyniDatabase db,
+    $EntregasMensajesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$EntregasMensajesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$EntregasMensajesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$EntregasMensajesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> itemId = const Value.absent(),
+                Value<String> dispositivo = const Value.absent(),
+                Value<String> rol = const Value.absent(),
+                Value<DateTime> en = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => EntregasMensajesCompanion(
+                itemId: itemId,
+                dispositivo: dispositivo,
+                rol: rol,
+                en: en,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String itemId,
+                required String dispositivo,
+                required String rol,
+                required DateTime en,
+                Value<int> rowid = const Value.absent(),
+              }) => EntregasMensajesCompanion.insert(
+                itemId: itemId,
+                dispositivo: dispositivo,
+                rol: rol,
+                en: en,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$EntregasMensajesTable, EntregaMensajeFila>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AyniDatabase,
+                    $EntregasMensajesTable,
+                    EntregaMensajeFila
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$EntregasMensajesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AyniDatabase,
+      $EntregasMensajesTable,
+      EntregaMensajeFila,
+      $$EntregasMensajesTableFilterComposer,
+      $$EntregasMensajesTableOrderingComposer,
+      $$EntregasMensajesTableAnnotationComposer,
+      $$EntregasMensajesTableCreateCompanionBuilder,
+      $$EntregasMensajesTableUpdateCompanionBuilder,
+      (
+        EntregaMensajeFila,
+        BaseReferences<
+          _$AyniDatabase,
+          $EntregasMensajesTable,
+          EntregaMensajeFila
+        >,
+      ),
+      EntregaMensajeFila,
+      PrefetchHooks Function()
+    >;
 
 class $AyniDatabaseManager {
   final _$AyniDatabase _db;
@@ -7746,4 +11982,16 @@ class $AyniDatabaseManager {
       $$MensajesNearbyTableTableManager(_db, _db.mensajesNearby);
   $$EntregasNearbyTableTableManager get entregasNearby =>
       $$EntregasNearbyTableTableManager(_db, _db.entregasNearby);
+  $$IdentidadMensajeriaTableTableManager get identidadMensajeria =>
+      $$IdentidadMensajeriaTableTableManager(_db, _db.identidadMensajeria);
+  $$ContactosConfianzaTableTableManager get contactosConfianza =>
+      $$ContactosConfianzaTableTableManager(_db, _db.contactosConfianza);
+  $$MensajesChatTableTableManager get mensajesChat =>
+      $$MensajesChatTableTableManager(_db, _db.mensajesChat);
+  $$SobresTransitoTableTableManager get sobresTransito =>
+      $$SobresTransitoTableTableManager(_db, _db.sobresTransito);
+  $$MensajesVistosTableTableManager get mensajesVistos =>
+      $$MensajesVistosTableTableManager(_db, _db.mensajesVistos);
+  $$EntregasMensajesTableTableManager get entregasMensajes =>
+      $$EntregasMensajesTableTableManager(_db, _db.entregasMensajes);
 }

@@ -15,6 +15,15 @@ abstract interface class TransporteNearby {
   /// Deja de anunciar/buscar y corta todas las conexiones.
   Future<void> detener();
 
+  /// Deja de BUSCAR (la operación que más batería gasta) sin cortar las
+  /// conexiones ni dejar de anunciarse: los demás aún encuentran y conectan
+  /// con este teléfono, y los mensajes siguen fluyendo (según la doc. de
+  /// `ConnectionsClient.stopDiscovery`). Idempotente.
+  Future<void> pausarBusqueda();
+
+  /// Vuelve a buscar tras [pausarBusqueda]. Idempotente.
+  Future<void> reanudarBusqueda(String alias);
+
   Future<void> solicitarConexion(String alias, String endpointId);
 
   /// Acepta la conexión (después de que el usuario comparó el código).

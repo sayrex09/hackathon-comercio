@@ -104,7 +104,47 @@ void main() {
         filtro: (grupo: 'todo', texto: '', categoria: null),
       );
       final m = {for (final x in v) x.p.id: x.ubicacionAproximada};
-      expect(m, {'a': true, 'b': false, 'c': false, 'd': false});
+      expect(m, {'a': true, 'b': false, 'c': true, 'd': false});
+    });
+
+    test('RNF-10: servicio ajeno aproximado aunque traiga contacto; '
+        'recurso de emergencia exacto', () {
+      final v = filtrarYOrdenar(
+        [
+          _pub('s', tipo: 'servicio', contacto: '999'),
+          _pub('r', tipo: 'emergencia_recurso'),
+          _pub('m', tipo: 'servicio', esMia: true),
+        ],
+        centro: _centro,
+        radioM: 1000,
+        filtro: (grupo: 'todo', texto: '', categoria: null),
+      );
+      final m = {for (final x in v) x.p.id: x.ubicacionAproximada};
+      expect(m, {'s': true, 'r': false, 'm': false});
+    });
+
+    test('RF-05: el más cercano primero aunque el lejano tenga más avales; '
+        'en la misma franja de 100 m gana el más avalado', () {
+      List<String> orden(List<PublicacionLocal> f) => filtrarYOrdenar(
+        f,
+        centro: _centro,
+        radioM: 2000,
+        filtro: (grupo: 'servicios', texto: '', categoria: null),
+      ).map((v) => v.p.id).toList();
+      expect(
+        orden([
+          _pub('lejos-avalado', dLat: 0.0072, avales: 9),
+          _pub('cerca', dLat: 0.0027),
+        ]),
+        ['cerca', 'lejos-avalado'],
+      );
+      expect(
+        orden([
+          _pub('a-310m', dLat: 0.00279),
+          _pub('b-330m-avalado', dLat: 0.00297, avales: 3),
+        ]),
+        ['b-330m-avalado', 'a-310m'],
+      );
     });
   });
 
@@ -175,7 +215,8 @@ void main() {
       expect(op.fallida, isTrue);
       expect(op.tipo, 'sos');
       expect(op.descripcion, 'SOS: Herido');
-      expect(op.ultimoError, 'rechazado');
+      // 23514 es un texto técnico de Postgres: no se muestra tal cual.
+      expect(op.ultimoError, 'El servidor no aceptó este envío.');
       expect(() => repo.descartar(op), throwsStateError);
 
       await repo.reintentar(op);

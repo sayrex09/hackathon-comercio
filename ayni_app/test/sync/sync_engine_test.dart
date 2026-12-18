@@ -294,6 +294,23 @@ void main() {
     );
   });
 
+  test('los SOS salen antes que lo publicado antes que ellos', () async {
+    motor.notificarRedDelSistema(hayRed: false);
+    final p1 = await publicar('Gasfitero 1');
+    final p2 = await publicar('Gasfitero 2');
+    final sos = await cola.crearSos(
+      autorId: 'u1',
+      categoria: 'herido',
+      lat: -12.06,
+      lng: -77.04,
+    );
+    final p3 = await publicar('Gasfitero 3');
+    motor.notificarRedDelSistema(hayRed: true);
+    await motor.sincronizar();
+    expect(srv.ordenPublicar.where((c) => c != sos).toList(), [p1, p2, p3]);
+    expect(srv.ordenPublicar.first, sos);
+  });
+
   group('reintentos controlados', () {
     test(
       'error temporal: espera creciente, luego "fallida" al máximo',

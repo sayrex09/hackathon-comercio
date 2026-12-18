@@ -80,17 +80,62 @@ void main() {
       );
       expect(llamadas.last.method, 'stopAdvertising');
 
-      respuesta = (c) => throw PlatformException(code: '8002');
+      // Formato real del plugin: code 'Failure', el número en el mensaje.
+      respuesta = (c) => throw PlatformException(
+        code: 'Failure',
+        message: '8007: STATUS_BLUETOOTH_ERROR',
+      );
       await expectLater(
         t.iniciar('Ayni-1'),
         throwsA(
-          isA<EstadoNearbyException>().having(
-            (e) => e.codigo,
-            'codigo',
-            '8002',
-          ),
+          isA<EstadoNearbyException>()
+              .having((e) => e.codigo, 'codigo', 8007)
+              .having((e) => '$e', 'texto', contains('Bluetooth')),
         ),
       );
+    },
+  );
+
+  test(
+    'si quedó anunciando de antes (8001) detiene y reintenta una sola vez',
+    () async {
+      final t = TransporteNearbyConnections();
+      var intentos = 0;
+      respuesta = (c) {
+        if (c.method == 'startAdvertising' && intentos++ == 0) {
+          throw PlatformException(
+            code: 'Failure',
+            message: '8001: STATUS_ALREADY_ADVERTISING',
+          );
+        }
+        return true;
+      };
+      await t.iniciar('Ayni-1');
+      expect(llamadas.map((c) => c.method), [
+        'startAdvertising',
+        'stopAdvertising',
+        'stopDiscovery',
+        'stopAllEndpoints',
+        'startAdvertising',
+        'startDiscovery',
+      ]);
+    },
+  );
+
+  test(
+    'pausar/reanudar la búsqueda solo toca discovery y es idempotente',
+    () async {
+      final t = TransporteNearbyConnections();
+      await t.iniciar('Ayni-1');
+      llamadas.clear();
+      await t.pausarBusqueda();
+      await t.pausarBusqueda();
+      await t.reanudarBusqueda('Ayni-1');
+      await t.reanudarBusqueda('Ayni-1');
+      expect(llamadas.map((c) => c.method), [
+        'stopDiscovery',
+        'startDiscovery',
+      ]);
     },
   );
 

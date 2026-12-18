@@ -1,277 +1,217 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthException;
+import 'package:go_router/go_router.dart';
 
-import '../../../core/sync/api_remota.dart';
-import '../../community/application/comunidad_providers.dart';
+import '../../../app/tokens.dart';
+import '../../../core/nearby/nearby_providers.dart';
+import '../../../core/sync/sync_providers.dart';
+import '../../../shared/widgets/ayni_ui.dart';
+import '../../familia/application/familia_providers.dart';
+import '../../familia/rostro/application/rostro_providers.dart';
+import '../../mensajes/application/mensajes_providers.dart';
 import '../application/auth_providers.dart';
-import '../domain/perfil.dart';
 
+String _cuenta(int n, String uno, String varios) =>
+    '$n ${n == 1 ? uno : varios}';
+
+/// Cerrar sesión pide confirmación y avisa si falla (versión local previa
+/// al Rediseño v4): sin la clave no se puede volver a la cuenta.
+Future<void> _cerrarSesion(BuildContext context, WidgetRef ref) async {
+  final si = await mostrarAyniHoja<bool>(
+    context,
+    titulo: '¿Cerrar sesión?',
+    hijos: (hoja) => [
+      Text(
+        'Para volver a tu cuenta necesitarás tu correo y tu contraseña. '
+        'La app seguirá funcionando sin cuenta y «Mi familia» sigue '
+        'guardada en este teléfono.',
+        style: AyniTexto.cuerpo.copyWith(color: AyniColor.texto),
+      ),
+      AyniBoton(
+        'Sí, cerrar sesión',
+        key: const Key('confirmar-cerrar-sesion'),
+        alPresionar: () => Navigator.pop(hoja, true),
+      ),
+      AyniBoton(
+        'Cancelar',
+        estilo: EstiloBoton.secundario,
+        alPresionar: () => Navigator.pop(hoja, false),
+      ),
+    ],
+  );
+  if (si != true || !context.mounted) return;
+  final m = ScaffoldMessenger.of(context);
+  try {
+    await ref.read(sesionProvider.notifier).cerrarSesion();
+  } on Object {
+    m.showSnackBar(
+      const SnackBar(
+        content: Text('No se pudo cerrar sesión. Revisa la conexión.'),
+      ),
+    );
+  }
+}
+
+/// Pestaña Perfil. Lo que está en el teléfono sigue disponible aunque el
+/// perfil no se pueda descargar.
 class PerfilScreen extends ConsumerWidget {
   const PerfilScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final perfil = ref.watch(miPerfilProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
-      body: switch (perfil) {
-        AsyncValue(:final value?) => _Contenido(perfil: value),
-        AsyncValue(hasError: true) => const Center(
-          child: Text('No se pudo cargar tu perfil. Revisa la conexión.'),
-        ),
-        AsyncData() => const Center(child: Text('Perfil no encontrado')),
-        _ => const Center(child: CircularProgressIndicator()),
-      },
-    );
-  }
-}
-
-class _Contenido extends ConsumerWidget {
-  const _Contenido({required this.perfil});
-
-  final Perfil perfil;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        ListTile(
-          leading: const Icon(Icons.person),
-          title: Text(perfil.nombre, key: const Key('perfil-nombre')),
-          subtitle: Text(
-            '${perfil.esModerador ? 'Moderador' : 'Vecino'} · '
-            '${perfil.verificado ? 'verificado' : 'sin verificar'}',
-            key: const Key('perfil-estado'),
-          ),
-        ),
-        _DatosEditables(perfil: perfil),
-        const Divider(),
-        ListTile(
-          key: const Key('perfil-privacidad'),
-          leading: const Icon(Icons.privacy_tip_outlined),
-          title: const Text('Tu ubicación no se guarda en tu perfil'),
-          subtitle: const Text(
-            'El GPS solo se usa en el teléfono para buscar cerca y para '
-            'ubicar lo que publicas. Otros vecinos ven un punto aproximado '
-            'hasta que el servidor los autoriza.',
-          ),
-        ),
-        const Divider(),
-        if (!perfil.verificado) ...[
-          const _FormularioCorreo(modo: _Modo.verificar),
-          const SizedBox(height: 24),
-          const _FormularioCorreo(modo: _Modo.ingresar),
-          const SizedBox(height: 16),
-          const Text(
-            'Google: pendiente (requiere deep link y credenciales OAuth).',
-          ),
-        ] else
-          FilledButton.tonal(
-            onPressed: () => ref.read(sesionProvider.notifier).cerrarSesion(),
-            child: const Text('Cerrar sesión'),
-          ),
-      ],
-    );
-  }
-}
-
-/// Datos que el propio usuario puede editar (columnas con `grant update`
-/// en el servidor: nombre y teléfono). Requiere conexión; el teléfono solo
-/// lo leen tú (`mi_perfil`) y quien el servidor autorice.
-class _DatosEditables extends ConsumerStatefulWidget {
-  const _DatosEditables({required this.perfil});
-  final Perfil perfil;
-  @override
-  ConsumerState<_DatosEditables> createState() => _DatosEditablesState();
-}
-
-class _DatosEditablesState extends ConsumerState<_DatosEditables> {
-  late final _nombre = TextEditingController(text: widget.perfil.nombre);
-  late final _tel = TextEditingController(text: widget.perfil.telefono ?? '');
-  bool _ocupado = false;
-
-  @override
-  void dispose() {
-    _nombre.dispose();
-    _tel.dispose();
-    super.dispose();
-  }
-
-  Future<void> _guardar() async {
-    final nombre = _nombre.text.trim();
-    final tel = _tel.text.replaceAll(RegExp(r'[\s-]'), '');
-    final m = ScaffoldMessenger.of(context);
-    if (nombre.length < 2 || nombre.length > 60) {
-      m.showSnackBar(const SnackBar(content: Text('Nombre: 2 a 60 letras.')));
-      return;
-    }
-    if (tel.isNotEmpty && !RegExp(r'^\+?\d{6,15}$').hasMatch(tel)) {
-      m.showSnackBar(const SnackBar(content: Text('Teléfono inválido.')));
-      return;
-    }
-    setState(() => _ocupado = true);
-    try {
-      await ref
-          .read(apiComunidadProvider)
-          .actualizarPerfil(nombre: nombre, telefono: tel.isEmpty ? null : tel);
-      ref.invalidate(miPerfilProvider);
-      m.showSnackBar(const SnackBar(content: Text('Perfil actualizado.')));
-    } on ErrorRemoto catch (e) {
-      m.showSnackBar(
-        SnackBar(
-          content: Text(
-            e.clase == ClaseError.red
-                ? 'Sin conexión: el perfil se edita con conexión.'
-                : e.mensaje,
-          ),
-        ),
-      );
-    }
-    if (mounted) setState(() => _ocupado = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return ExpansionTile(
-      key: const Key('editar-perfil'),
-      title: const Text('Editar mis datos'),
-      childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        TextField(
-          key: const Key('perfil-editar-nombre'),
-          controller: _nombre,
-          maxLength: 60,
-          decoration: const InputDecoration(labelText: 'Nombre visible'),
-        ),
-        TextField(
-          key: const Key('perfil-editar-telefono'),
-          controller: _tel,
-          keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            labelText: 'Teléfono (opcional, privado)',
-          ),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: FilledButton(
-            key: const Key('perfil-guardar'),
-            onPressed: _ocupado ? null : _guardar,
-            child: const Text('Guardar'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-enum _Modo { verificar, ingresar }
-
-class _FormularioCorreo extends ConsumerStatefulWidget {
-  const _FormularioCorreo({required this.modo});
-
-  final _Modo modo;
-
-  @override
-  ConsumerState<_FormularioCorreo> createState() => _FormularioCorreoState();
-}
-
-class _FormularioCorreoState extends ConsumerState<_FormularioCorreo> {
-  final _nombre = TextEditingController();
-  final _correo = TextEditingController();
-  final _clave = TextEditingController();
-  bool _enviando = false;
-  String? _error;
-
-  bool get _verificar => widget.modo == _Modo.verificar;
-
-  @override
-  void dispose() {
-    _nombre.dispose();
-    _correo.dispose();
-    _clave.dispose();
-    super.dispose();
-  }
-
-  Future<void> _enviar() async {
-    if (_clave.text.length < 8 || !_correo.text.contains('@')) {
-      setState(() => _error = 'Correo válido y contraseña de 8+ caracteres.');
-      return;
-    }
-    setState(() {
-      _enviando = true;
-      _error = null;
-    });
-    final ctrl = ref.read(sesionProvider.notifier);
-    try {
-      if (_verificar) {
-        await ctrl.verificarConCorreo(
-          correo: _correo.text,
-          clave: _clave.text,
-          nombre: _nombre.text,
-        );
-      } else {
-        await ctrl.iniciarSesionConCorreo(
-          correo: _correo.text,
-          clave: _clave.text,
-        );
-      }
-    } on AuthException catch (e) {
-      if (mounted) setState(() => _error = e.message);
-    } on Object {
-      if (mounted) setState(() => _error = 'No se pudo completar. Reintenta.');
-    } finally {
-      if (mounted) setState(() => _enviando = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = _verificar ? 'verificar' : 'ingresar';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          _verificar
-              ? 'Verificar mi cuenta con correo'
-              : 'Ya tengo cuenta: iniciar sesión',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        if (_verificar)
-          TextField(
-            key: Key('$p-nombre'),
-            controller: _nombre,
-            decoration: const InputDecoration(labelText: 'Nombre'),
-          ),
-        TextField(
-          key: Key('$p-correo'),
-          controller: _correo,
-          keyboardType: TextInputType.emailAddress,
-          autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Correo'),
-        ),
-        TextField(
-          key: Key('$p-clave'),
-          controller: _clave,
-          obscureText: true,
-          decoration: const InputDecoration(labelText: 'Contraseña'),
-        ),
-        if (_error != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+    final p = perfil.value;
+    final familiares = ref.watch(miembrosProvider).value?.length;
+    final rostroActivo = ref.watch(rostroActivoProvider).value ?? false;
+    final miRostro = ref.watch(muestrasRostroProvider(null)).value ?? 0;
+    final pendientes = ref.watch(pendientesProvider).value ?? 0;
+    final fallidas = ref.watch(fallidasProvider).value ?? 0;
+    final mias = ref.watch(misPublicacionesProvider).value ?? const [];
+    final activas = mias
+        .where((x) => x.estado == 'activa' || x.estado == 'en_atencion')
+        .length;
+    final redEncendida = ref.watch(estadoNearbyProvider).value?.activo ?? false;
+    // El encabezado y la banda los pone AyniShell.
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(
+        AyniEspacio.e16,
+        0,
+        AyniEspacio.e16,
+        AyniEspacio.e16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AyniEspacio.e16,
+        children: [
+          if (p != null)
+            AyniLista(
+              hijos: [
+                AyniPersona(
+                  key: const Key('perfil-nombre'),
+                  nombre: p.nombre,
+                  detalle:
+                      '${p.esModerador ? 'Moderador' : 'Vecino'} · '
+                      '${p.verificado ? 'verificado' : 'sin verificar'}',
+                ),
+              ],
+            )
+          else if (perfil.hasError)
+            const AyniAviso(
+              'No se pudo cargar tu perfil. Revisa la conexión.',
+              tono: TonoAviso.aviso,
+            )
+          else if (perfil.isLoading)
+            const AyniCargando()
+          else
+            const AyniAviso('Perfil no encontrado.', tono: TonoAviso.aviso),
+          if (p != null && !p.verificado)
+            AyniLista(
+              hijos: [
+                AyniFila(
+                  key: const Key('ir-verificar'),
+                  icono: Icono.lock,
+                  titulo: 'Verificar mi cuenta',
+                  detalle: 'Si cambias de celular perderás tus datos',
+                  alTocar: () => context.push('/cuenta/verificar'),
+                ),
+                AyniFila(
+                  key: const Key('ir-ingresar'),
+                  icono: Icono.user,
+                  titulo: 'Ya tengo cuenta',
+                  detalle: 'Entra con tu correo y tu clave',
+                  alTocar: () => context.push('/cuenta/ingresar'),
+                ),
+              ],
             ),
+          AyniLista(
+            hijos: [
+              AyniFila(
+                key: const Key('editar-perfil'),
+                icono: Icono.pencil,
+                titulo: 'Editar mis datos',
+                detalle: 'Nombre y teléfono',
+                alTocar: () => context.push('/perfil/datos'),
+              ),
+              AyniFila(
+                key: const Key('perfil-familia'),
+                icono: Icono.users,
+                titulo: 'Mi familia',
+                detalle: familiares == null
+                    ? 'Solo en este celular'
+                    : _cuenta(familiares, 'familiar', 'familiares'),
+                alTocar: () => context.push('/familia'),
+              ),
+              AyniFila(
+                key: const Key('perfil-rostro'),
+                icono: Icono.camera,
+                titulo: 'Mi rostro',
+                detalle: !rostroActivo
+                    ? 'Reconocimiento facial apagado'
+                    : miRostro > 0
+                    ? 'Registrado · solo en este celular'
+                    : 'Sin registrar',
+                alTocar: () => context.push('/perfil/rostro'),
+              ),
+              AyniFila(
+                key: const Key('perfil-cerca'),
+                icono: Icono.wifiOff,
+                titulo: 'Red cercana',
+                detalle: redEncendida ? 'Encendida' : 'Apagada',
+                alTocar: () => context.push('/cerca'),
+              ),
+              AyniFila(
+                key: const Key('perfil-mensajes'),
+                icono: Icono.message,
+                titulo: 'Mensajes sin internet',
+                detalle: 'Contactos de confianza y canal del barrio',
+                alTocar: () => context.push('/mensajes'),
+              ),
+              AyniFila(
+                key: const Key('perfil-llevar'),
+                icono: Icono.lock,
+                titulo: 'Llevar mensajes de vecinos',
+                detalle: (ref.watch(llevarProvider).value ?? false)
+                    ? 'Activado · sobres sellados'
+                    : 'Apagado',
+                alTocar: () => context.push('/perfil/llevar-mensajes'),
+              ),
+              AyniFila(
+                key: const Key('perfil-cola'),
+                icono: Icono.clock,
+                titulo: 'Pendientes de envío',
+                detalle: [
+                  if (pendientes == 0)
+                    'Nada en cola'
+                  else
+                    '$pendientes en cola',
+                  if (fallidas > 0) '$fallidas con error',
+                ].join(' · '),
+                alTocar: () => context.push('/cola'),
+              ),
+              AyniFila(
+                key: const Key('perfil-publicaciones'),
+                icono: Icono.file,
+                titulo: 'Mis publicaciones',
+                detalle: _cuenta(activas, 'activa', 'activas'),
+                alTocar: () => context.push('/perfil/publicaciones'),
+              ),
+              AyniFila(
+                key: const Key('perfil-ayuda'),
+                icono: Icono.info,
+                titulo: 'Ayuda',
+                detalle: 'Preguntas frecuentes',
+                alTocar: () => context.push('/ayuda'),
+              ),
+            ],
           ),
-        const SizedBox(height: 8),
-        FilledButton(
-          key: Key('$p-enviar'),
-          onPressed: _enviando ? null : _enviar,
-          child: Text(_verificar ? 'Verificar' : 'Iniciar sesión'),
-        ),
-      ],
+          if (p != null && p.verificado)
+            AyniEnlace(
+              'Cerrar sesión',
+              key: const Key('cerrar-sesion'),
+              alTocar: () => _cerrarSesion(context, ref),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -1,24 +1,20 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
+# Generated build output
 /build
+/dist
+
+# Dependencies and caches
+/node_modules
+/coverage
+.dart_tool/
+.packages
+
+# Flutter generated files
+**/build/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.flutter_tool_state
 
 # misc
 .DS_Store
@@ -33,11 +29,3 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-!.env.example

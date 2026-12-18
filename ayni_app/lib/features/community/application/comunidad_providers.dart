@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/db/ayni_database.dart';
 import '../../../core/db/db_providers.dart';
+import '../../../core/errores/texto_error.dart';
 import '../../../core/location/ubicacion_providers.dart';
+import '../../../core/modos/modo_app.dart';
 import '../../../core/supabase/supabase_providers.dart';
 import '../../../core/sync/api_remota.dart';
 import '../../../core/sync/sync_providers.dart';
@@ -114,7 +116,11 @@ class AccionesComunidad {
     int? urgencia,
   }) async {
     final uid = _uid();
-    final u = await _ref.read(ubicacionProvider.notifier).paraEnviar();
+    // Publicar no es urgente: una lectura GPS reciente sirve (ahorra
+    // batería). El SOS usa su propia regla, más estricta.
+    final u = await _ref
+        .read(ubicacionProvider.notifier)
+        .paraEnviar(reutilizarSi: gpsReutilizableNormal);
     final modo = _ref.read(modoProvider).value;
     try {
       final id = await _ref
@@ -147,6 +153,7 @@ class AccionesComunidad {
   /// que el servidor lo confirme (nunca "entregado").
   Future<String> sos({
     required String categoria,
+    String? titulo,
     String? descripcion,
     int urgencia = 3,
   }) async {
@@ -167,6 +174,7 @@ class AccionesComunidad {
         .crearSos(
           autorId: uid,
           categoria: categoria,
+          titulo: titulo,
           lat: u.lat,
           lng: u.lng,
           descripcion: _vacioANull(descripcion),
@@ -175,6 +183,24 @@ class AccionesComunidad {
         );
     _sincronizar();
     return id;
+  }
+
+  /// Retira un SOS que no ha salido del teléfono. Devuelve `false` si ya se
+  /// estaba enviando.
+  Future<bool> retirarSos(String id) => _ref
+      .read(colaOfflineProvider)
+      .retirarSosNoEnviado(autorId: _uid(), id: id);
+
+  /// «Estoy a salvo»: cierra en el servidor un SOS que ya llegó.
+  Future<void> marcarASalvo(String publicacionId) async {
+    await _ref
+        .read(colaOfflineProvider)
+        .cambiarEstado(
+          autorId: _uid(),
+          publicacionId: publicacionId,
+          estado: 'resuelta',
+        );
+    _sincronizar();
   }
 
   /// "Ofrezco ayuda" / "Voy en camino". Al llegar al servidor, éste nos
@@ -187,6 +213,12 @@ class AccionesComunidad {
     final uid = _uid();
     if (p.esMia && tipo != 'comentario') {
       throw const AccionError('Es tu publicación.');
+    }
+    // El servidor lo rechazaría (AY020): mejor no dejarlo en la cola.
+    if (tipo != 'comentario' && !_ref.read(cuentaVerificadaProvider)) {
+      throw const AccionError(
+        'Verifica tu cuenta para avisar que vas a ayudar.',
+      );
     }
     try {
       await _ref
@@ -212,7 +244,9 @@ class AccionesComunidad {
         'Verifica tu cuenta (Mi perfil) para avalar a un vecino.',
       );
     }
-    final u = await _ref.read(ubicacionProvider.notifier).paraEnviar();
+    final u = await _ref
+        .read(ubicacionProvider.notifier)
+        .paraEnviar(reutilizarSi: gpsReutilizableNormal);
     await _ref
         .read(colaOfflineProvider)
         .avalar(
@@ -268,7 +302,7 @@ class AccionesComunidad {
       throw AccionError(
         e.clase == ClaseError.red
             ? 'Sin conexión: se muestra la última copia guardada.'
-            : e.mensaje,
+            : textoDeError(e),
       );
     }
   }

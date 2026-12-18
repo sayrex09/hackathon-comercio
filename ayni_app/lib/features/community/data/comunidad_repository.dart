@@ -17,12 +17,16 @@ class PublicacionVista {
   final PublicacionLocal p;
   final int distanciaM;
 
-  /// Para tipos no públicos de otros vecinos el servidor entrega un punto
-  /// desplazado 50–150 m y sin contacto. Si llegó el contacto es porque el
-  /// servidor nos autorizó (ofrecimos ayuda, somos moderadores…). Ante la
-  /// duda se rotula "aproximada" (nunca al revés).
-  bool get ubicacionAproximada =>
-      !p.esMia && !tiposPublicos.contains(p.tipo) && p.contacto == null;
+  /// Para publicaciones de otros vecinos el servidor entrega un punto
+  /// desplazado 50–150 m (RNF-10), salvo recursos de emergencia y pedidos a
+  /// los que respondimos (llegan con contacto aunque su tipo no sea
+  /// público). Ante la duda se rotula "aproximada" (nunca al revés): un
+  /// moderador ve exacto y aun así lee "aprox.".
+  bool get ubicacionAproximada {
+    if (p.esMia || p.tipo == 'emergencia_recurso') return false;
+    if (tiposPublicos.contains(p.tipo)) return true;
+    return p.contacto == null;
+  }
 }
 
 /// Qué lista se quiere: un grupo de tipos + filtros. Usa tipos simples
@@ -50,9 +54,11 @@ String _normalizar(String s) {
   return b.toString();
 }
 
-/// Filtra y ordena como `publicaciones_cercanas` (emergencias por urgencia,
-/// luego avales, luego distancia), pero sobre la caché local: funciona sin
-/// red con lo último descargado.
+/// Filtra y ordena como `publicaciones_cercanas` (emergencias por urgencia;
+/// luego distancia en franjas de 100 m —RF-05—, dentro de la franja más
+/// avales, y al final la distancia exacta calculada), pero sobre la caché
+/// local: funciona sin red con lo último descargado. La distancia sale del
+/// punto que entregó el servidor: aproximado para terceros.
 List<PublicacionVista> filtrarYOrdenar(
   List<PublicacionLocal> filas, {
   required Ubicacion centro,
@@ -83,6 +89,8 @@ List<PublicacionVista> filtrarYOrdenar(
   out.sort((a, b) {
     final u = peso(b).compareTo(peso(a));
     if (u != 0) return u;
+    final franja = (a.distanciaM ~/ 100).compareTo(b.distanciaM ~/ 100);
+    if (franja != 0) return franja;
     final av = b.p.avales.compareTo(a.p.avales);
     if (av != 0) return av;
     return a.distanciaM.compareTo(b.distanciaM);
@@ -100,6 +108,7 @@ class OperacionCola {
     required this.estado,
     required this.intentos,
     required this.creadoEn,
+    this.ref,
     this.ultimoError,
     this.proximoIntentoEn,
   });
@@ -108,6 +117,9 @@ class OperacionCola {
   final String origen;
   final int seq;
   final String tipo;
+
+  /// Publicación afectada, en las acciones; id de la entidad, en `outbox`.
+  final String? ref;
   final String descripcion;
   final String estado;
   final int intentos;
@@ -174,6 +186,7 @@ class ComunidadRepositorio {
             origen: f.read<String>('origen'),
             seq: f.read<int>('seq'),
             tipo: f.read<String>('tipo'),
+            ref: f.readNullable<String>('ref'),
             descripcion: _describir(
               f.read<String>('tipo'),
               f.read<String>('payload'),

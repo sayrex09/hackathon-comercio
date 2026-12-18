@@ -233,6 +233,44 @@ void main() {
       expect(gps.solicitudes, 0);
     });
 
+    test('paraEnviar(reutilizarSi:) no enciende el GPS si la lectura es '
+        'reciente; sin ese parámetro (SOS) siempre lee', () async {
+      final gps = GpsFalso(
+        permiso: PermisoGps.concedido,
+        lectura: LecturaGps(
+          lat: -12.1211,
+          lng: -77.0297,
+          precisionM: 8,
+          tomadaEn: DateTime.now(),
+        ),
+      );
+      final c = crear(gps);
+      c.read(ubicacionProvider);
+      await esperarA(
+        () => c.read(ubicacionProvider).fuente == FuenteUbicacion.gps,
+      );
+      final n = gps.lecturas;
+      final notifier = c.read(ubicacionProvider.notifier);
+      await notifier.paraEnviar(reutilizarSi: const Duration(minutes: 10));
+      expect(gps.lecturas, n, reason: 'reutilizó la lectura de hace un rato');
+      await notifier.paraEnviar();
+      expect(gps.lecturas, n + 1);
+    });
+
+    test('una lectura vieja no se reutiliza', () async {
+      final gps = GpsFalso(permiso: PermisoGps.concedido, lectura: _lectura);
+      final c = crear(gps);
+      c.read(ubicacionProvider);
+      await esperarA(
+        () => c.read(ubicacionProvider).fuente == FuenteUbicacion.gps,
+      );
+      final n = gps.lecturas;
+      await c
+          .read(ubicacionProvider.notifier)
+          .paraEnviar(reutilizarSi: const Duration(minutes: 10));
+      expect(gps.lecturas, n + 1);
+    });
+
     test('el radio elegido se conserva', () async {
       final c = crear(GpsFalso());
       expect(c.read(radioProvider), 1000);

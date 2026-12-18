@@ -1,0 +1,12 @@
+1
+00:00:00,100 --> 00:00:05,006
+En el tablero de ayuda, los vecinos ven los pedidos y pueden avisar: voy en camino.
+
+2
+00:00:04,956 --> 00:00:09,112
+Si la conexión falla, el aviso queda guardado y se envía después.
+
+3
+00:00:09,112 --> 00:00:15,508
+También pueden ofrecer recursos, como agua, y consultar un directorio de números oficiales que funciona sin internet.
+

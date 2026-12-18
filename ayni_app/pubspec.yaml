@@ -30,6 +30,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Textos del sistema (Volver, Cerrar, «pestaña 1 de 4», copiar/pegar) en
+  # español: sin esto TalkBack los lee en inglés.
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -52,7 +56,28 @@ dependencies:
   shared_preferences: ^2.5.6
   nearby_connections: ^4.3.0
   permission_handler: ^12.0.1
-  flutter_tts: ^4.2.5
+  # Copia local de flutter_tts 4.2.5 (MIT) con android/build.gradle migrado a
+  # Built-in Kotlin (AGP 9). iOS/Dart idénticos al original. Ver
+  # third_party/flutter_tts/VENDORED.md. Volver a `flutter_tts: ^x.y.z` cuando
+  # pub.dev publique una versión sin KGP.
+  flutter_tts:
+    path: third_party/flutter_tts
+  # Flutter 3.47 registra los plugins Android de las dependencias declaradas
+  # al generar GeneratedPluginRegistrant.java. Se mantiene aquí para que el
+  # APK release tenga el classpath del plugin; las pruebas siguen en
+  # integration_test/.
+  integration_test:
+    sdk: flutter
+  flutter_svg: ^2.3.2
+  image_picker: ^1.2.4
+  # Vista previa y fotos de la cámara frontal para el reconocimiento facial
+  # (la detección y el vector se calculan en RostroCanal.kt).
+  camera: ^0.12.2
+  qr_flutter: ^4.1.0
+  share_plus: ^13.3.1
+  # Sobres sellados de «Mensajes sin internet» (P-256, HKDF, AES-GCM, ECDSA).
+  # Ya venía en el árbol por supabase_flutter: misma versión, ahora directa.
+  pointycastle: ^4.0.0
 
 dev_dependencies:
   flutter_test:
@@ -66,8 +91,6 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.2
   build_runner: ^2.17.1
-  integration_test:
-    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -87,6 +110,27 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Logotipo e íconos del Rediseño v4, exportados de Figma.
+  assets:
+    - assets/images/ayni_simbolo.png
+    - assets/icons/
+    # Red de reconocimiento facial de dlib (dominio público) convertida
+    # desde face-api. Origen y verificación: docs/ayni-2.0/rostro.md.
+    - assets/models/rostro_dlib_128.tflite
+
+  # Figtree (OFL, ver assets/fonts/OFL.txt).
+  fonts:
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Figtree-ExtraBold.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

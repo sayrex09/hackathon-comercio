@@ -27,17 +27,41 @@ class TransporteFalso implements TransporteNearby {
   Future<void> iniciar(String alias) async {
     if (errorAlIniciar != null) throw errorAlIniciar!;
     this.alias = alias;
+    detenido = false;
+    buscando = true;
   }
 
   @override
-  Future<void> detener() async => detenido = true;
+  Future<void> detener() async {
+    detenido = true;
+    buscando = false;
+  }
+
+  /// La búsqueda (discovery) está encendida en el «radio».
+  bool buscando = false;
+  int pausas = 0;
+
+  @override
+  Future<void> pausarBusqueda() async {
+    pausas++;
+    buscando = false;
+  }
+
+  @override
+  Future<void> reanudarBusqueda(String alias) async => buscando = true;
 
   @override
   Future<void> solicitarConexion(String alias, String endpointId) async =>
       solicitados.add(endpointId);
 
   @override
-  Future<void> aceptar(String endpointId) async => aceptados.add(endpointId);
+  Future<void> aceptar(String endpointId) async {
+    if (errorAlAceptar != null) throw errorAlAceptar!;
+    aceptados.add(endpointId);
+  }
+
+  /// Simula un fallo del plugin al aceptar (p. ej. Bluetooth apagado).
+  Object? errorAlAceptar;
 
   @override
   Future<void> rechazar(String endpointId) async => rechazados.add(endpointId);
@@ -136,6 +160,17 @@ class TransporteEnlazado implements TransporteNearby {
   @override
   Future<void> detener() async => alias = null;
 
+  bool buscando = true;
+
+  @override
+  Future<void> pausarBusqueda() async => buscando = false;
+
+  @override
+  Future<void> reanudarBusqueda(String alias) async {
+    buscando = true;
+    _radio._anunciar(this);
+  }
+
   @override
   Future<void> solicitarConexion(String alias, String endpointId) async =>
       _radio._solicitar(this, endpointId);
@@ -161,9 +196,16 @@ class PermisosFalsos implements PermisosNearby {
   ResultadoPermisos resultado = const ResultadoPermisos(concedidos: true);
   int pedidos = 0;
 
+  /// Lo que Android diría sin preguntar (permisos ya concedidos antes).
+  bool concedidosAntes = false;
+
   @override
   Future<ResultadoPermisos> solicitar() async {
     pedidos++;
+    if (resultado.concedidos) concedidosAntes = true;
     return resultado;
   }
+
+  @override
+  Future<bool> yaConcedidos() async => concedidosAntes;
 }

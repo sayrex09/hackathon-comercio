@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../db/ayni_database.dart';
 import 'almacen_nearby.dart';
+import 'extension_nearby.dart';
 import 'protocolo_nearby.dart';
 import 'transporte_nearby.dart';
 
@@ -68,20 +69,54 @@ class ParNearby {
   );
 }
 
+/// Lo que se le muestra a la persona, en este orden de prioridad.
+enum FaseNearby {
+  /// Nearby apagado: no se anuncia ni se busca.
+  desactivado,
+
+  /// Encendido, sin ningún teléfono conectado todavía.
+  buscando,
+
+  /// Al menos un teléfono conectado y presentado (listo para SOS).
+  conectado,
+
+  /// Enviando SOS ahora mismo a un teléfono conectado.
+  transmitiendo,
+}
+
 class EstadoNearby {
   const EstadoNearby({
     this.activo = false,
     this.alias,
     this.pares = const {},
     this.error,
+    this.buscando = false,
+    this.transmitiendo = 0,
   });
 
   final bool activo;
+
+  /// La búsqueda (discovery) está encendida. Se pausa sola mientras haya un
+  /// teléfono listo, para ahorrar batería; el anuncio sigue.
+  final bool buscando;
+
+  /// Envíos de SOS en curso.
+  final int transmitiendo;
 
   /// Nombre visible de este teléfono (`Ayni-XXXX`); nunca el nombre real.
   final String? alias;
   final Map<String, ParNearby> pares;
   final String? error;
+
+  int get conectados =>
+      pares.values.where((p) => p.fase == FasePar.listo).length;
+
+  FaseNearby get fase {
+    if (!activo) return FaseNearby.desactivado;
+    if (transmitiendo > 0) return FaseNearby.transmitiendo;
+    if (conectados > 0) return FaseNearby.conectado;
+    return FaseNearby.buscando;
+  }
 
   EstadoNearby copia({
     bool? activo,
@@ -89,11 +124,15 @@ class EstadoNearby {
     Map<String, ParNearby>? pares,
     String? error,
     bool limpiarError = false,
+    bool? buscando,
+    int? transmitiendo,
   }) => EstadoNearby(
     activo: activo ?? this.activo,
     alias: alias ?? this.alias,
     pares: pares ?? this.pares,
     error: limpiarError ? null : (error ?? this.error),
+    buscando: buscando ?? this.buscando,
+    transmitiendo: transmitiendo ?? this.transmitiendo,
   );
 }
 
@@ -101,6 +140,17 @@ class EstadoNearby {
 const int maxMensajesPorMinuto = 30;
 const int maxRechazosAntesDeCortar = 10;
 const Duration ttlAck = Duration(hours: 1);
+
+/// Paquetes por minuto que acepta la extensión (mensajes entre vecinos):
+/// inventarios, lotes y confirmaciones son más que los SOS.
+const int maxExtensionPorMinuto = 120;
+
+/// Intentos de enviar `hola` si el transporte no confirma la transferencia.
+const int intentosHola = 3;
+
+/// Bytes que se guardan mientras se espera el ConexionResultado (ver
+/// [NearbyCommunicationService._alRecibir]).
+const int maxBuferPrevio = 8;
 
 /// Comunicación DIRECTA entre teléfonos cercanos con Nearby Connections.
 ///
@@ -137,6 +187,24 @@ class NearbyCommunicationService {
   final _rechazos = <String, int>{};
   final _envios = <String, Future<void>>{};
 
+  /// Bytes llegados en fase `aceptado`: el plugin solo entrega datos de una
+  /// conexión que ambos aceptaron, pero puede hacerlo antes del callback de
+  /// resultado. Se procesan al pasar a `conectado`.
+  final _buferPrevio = <String, List<Uint8List>>{};
+
+  /// Paquetes de la extensión llegados antes del `hola` v1 del otro: se le
+  /// entregan cuando el teléfono queda listo.
+  final _buferExtension = <String, List<Uint8List>>{};
+  final _ventanasExtension = <String, List<DateTime>>{};
+  ExtensionNearby? _extension;
+
+  /// Conecta «Mensajes sin internet» (u otra extensión). Solo una.
+  void conectarExtension(ExtensionNearby e) => _extension = e;
+
+  /// El usuario pidió «buscar más teléfonos»: no se pausa la búsqueda hasta
+  /// que se conecte uno nuevo.
+  bool _busquedaManual = false;
+
   EstadoNearby get estado => _estado;
   Stream<EstadoNearby> get estados => _estados.stream;
 
@@ -149,15 +217,54 @@ class NearbyCommunicationService {
 
   void _par(String endpointId, ParNearby Function(ParNearby?) cambio) {
     final pares = {..._estado.pares};
+    final antes = pares[endpointId]?.fase;
     pares[endpointId] = cambio(pares[endpointId]);
+    if (antes != FasePar.listo && pares[endpointId]!.fase == FasePar.listo) {
+      _busquedaManual = false;
+    }
     _emitir(_estado.copia(pares: pares));
+    _ajustarBusqueda();
   }
 
   void _quitar(String endpointId) {
     final pares = {..._estado.pares}..remove(endpointId);
+    _buferPrevio.remove(endpointId);
+    _buferExtension.remove(endpointId);
     _ventanas.remove(endpointId);
+    _ventanasExtension.remove(endpointId);
     _rechazos.remove(endpointId);
+    _extension?.alSalir(endpointId);
     _emitir(_estado.copia(pares: pares));
+    _ajustarBusqueda();
+  }
+
+  /// Ahorro de batería: buscar solo mientras no haya ningún teléfono listo.
+  /// Con uno conectado se sigue ANUNCIANDO, así que otros pueden conectarse
+  /// con este teléfono (P2P_CLUSTER acepta conexiones entrantes).
+  void _ajustarBusqueda() {
+    final e = _estado;
+    if (!e.activo || e.alias == null) return;
+    final debeBuscar = _busquedaManual || e.conectados == 0;
+    if (debeBuscar == e.buscando) return;
+    _emitir(e.copia(buscando: debeBuscar));
+    final f = debeBuscar
+        ? transporte.reanudarBusqueda(e.alias!)
+        : transporte.pausarBusqueda();
+    unawaited(
+      f.catchError((Object err) {
+        // No se pudo cambiar: se refleja lo real (sigue como estaba).
+        if (_estado.activo) {
+          _emitir(_estado.copia(buscando: !debeBuscar, error: '$err'));
+        }
+      }),
+    );
+  }
+
+  /// Vuelve a buscar aunque ya haya teléfonos conectados.
+  void buscarMas() {
+    if (!_estado.activo) return;
+    _busquedaManual = true;
+    _ajustarBusqueda();
   }
 
   // ---- ciclo de vida ------------------------------------------------------
@@ -170,12 +277,15 @@ class NearbyCommunicationService {
     _sub ??= transporte.eventos.listen(_alEvento);
     try {
       await transporte.iniciar(alias);
+      _busquedaManual = false;
       _emitir(
         _estado.copia(
           activo: true,
           alias: alias,
           pares: const {},
           limpiarError: true,
+          buscando: true,
+          transmitiendo: 0,
         ),
       );
     } catch (e) {
@@ -186,9 +296,16 @@ class NearbyCommunicationService {
 
   Future<void> detener() async {
     await transporte.detener();
+    _busquedaManual = false;
+    for (final id in _estado.pares.keys) {
+      _extension?.alSalir(id);
+    }
     _ventanas.clear();
+    _ventanasExtension.clear();
     _rechazos.clear();
     _envios.clear();
+    _buferPrevio.clear();
+    _buferExtension.clear();
     _emitir(const EstadoNearby());
   }
 
@@ -217,7 +334,15 @@ class NearbyCommunicationService {
     final par = _estado.pares[endpointId];
     if (par == null || par.fase != FasePar.porConfirmar) return;
     _par(endpointId, (p) => p!.copia(fase: FasePar.aceptado));
-    await transporte.aceptar(endpointId);
+    try {
+      await transporte.aceptar(endpointId);
+    } catch (e) {
+      // Sin esto el par quedaba en «aceptado» para siempre.
+      if (_estado.pares[endpointId]?.fase == FasePar.aceptado) {
+        _par(endpointId, (p) => p!.copia(fase: FasePar.porConfirmar));
+      }
+      _emitir(_estado.copia(error: '$e'));
+    }
   }
 
   Future<void> rechazar(String endpointId) async {
@@ -298,6 +423,7 @@ class NearbyCommunicationService {
         );
       case ConexionResultado(:final endpointId, :final conectado):
         if (!conectado) {
+          _buferPrevio.remove(endpointId);
           if (_estado.pares.containsKey(endpointId)) {
             _par(endpointId, (p) => p!.copia(fase: FasePar.encontrado));
           }
@@ -307,7 +433,13 @@ class NearbyCommunicationService {
         // Solo cuenta si pasó por la confirmación del código.
         if (previo == null || previo.fase != FasePar.aceptado) return;
         _par(endpointId, (p) => p!.copia(fase: FasePar.conectado));
-        await _enviar(endpointId, _mensaje(TipoMensaje.hola, const {}, ttlAck));
+        // El hola se encola primero; lo que llegó antes se procesa después.
+        final hola = _enviarHola(endpointId);
+        for (final b
+            in _buferPrevio.remove(endpointId) ?? const <Uint8List>[]) {
+          await _alRecibir(endpointId, b);
+        }
+        await hola;
       case Desconectado(:final endpointId):
         _quitar(endpointId);
       case BytesRecibidos(:final endpointId, :final bytes):
@@ -317,12 +449,53 @@ class NearbyCommunicationService {
     }
   }
 
-  bool _dentroDeLimite(String endpointId) {
+  bool _dentroDeLimite(
+    String endpointId, {
+    Map<String, List<DateTime>>? ventanas,
+    int maximo = maxMensajesPorMinuto,
+  }) {
     final ahora = _ahora;
-    final v = _ventanas.putIfAbsent(endpointId, () => [])
+    final v = (ventanas ?? _ventanas).putIfAbsent(endpointId, () => [])
       ..removeWhere((t) => ahora.difference(t) > const Duration(minutes: 1))
       ..add(ahora);
-    return v.length <= maxMensajesPorMinuto;
+    return v.length <= maximo;
+  }
+
+  /// Paquete de la extensión: con su propio límite y solo de teléfonos
+  /// listos (antes de eso se guarda, como mucho [maxBuferPrevio]).
+  Future<void> _alRecibirExtension(
+    ExtensionNearby ext,
+    String endpointId,
+    ParNearby par,
+    Uint8List bytes,
+  ) async {
+    if (!_dentroDeLimite(
+      endpointId,
+      ventanas: _ventanasExtension,
+      maximo: maxExtensionPorMinuto,
+    )) {
+      return _rechazo(endpointId);
+    }
+    final disp = par.dispositivo;
+    if (par.fase != FasePar.listo || disp == null) {
+      final b = _buferExtension.putIfAbsent(endpointId, () => []);
+      if (b.length < maxBuferPrevio) b.add(bytes);
+      return;
+    }
+    if (!await ext.alRecibir(endpointId, disp, bytes)) {
+      return _rechazo(endpointId);
+    }
+  }
+
+  Future<void> _avisarListo(String endpointId, String disp) async {
+    final ext = _extension;
+    if (ext == null) return;
+    await ext.alListo(endpointId, disp);
+    for (final b in _buferExtension.remove(endpointId) ?? const <Uint8List>[]) {
+      final par = _estado.pares[endpointId];
+      if (par == null) return;
+      await _alRecibirExtension(ext, endpointId, par, b);
+    }
   }
 
   Future<void> _rechazo(String endpointId) async {
@@ -333,10 +506,19 @@ class NearbyCommunicationService {
 
   Future<void> _alRecibir(String endpointId, Uint8List bytes) async {
     final par = _estado.pares[endpointId];
+    if (par != null && par.fase == FasePar.aceptado) {
+      final b = _buferPrevio.putIfAbsent(endpointId, () => []);
+      if (b.length < maxBuferPrevio) b.add(bytes);
+      return;
+    }
     // Solo se escucha a conexiones que el usuario aceptó.
     if (par == null ||
         (par.fase != FasePar.conectado && par.fase != FasePar.listo)) {
       return;
+    }
+    final ext = _extension;
+    if (ext != null && ext.reconoce(bytes)) {
+      return _alRecibirExtension(ext, endpointId, par, bytes);
     }
     if (!_dentroDeLimite(endpointId)) return _rechazo(endpointId);
     final MensajeNearby m;
@@ -369,6 +551,7 @@ class NearbyCommunicationService {
           (p) => p!.copia(fase: FasePar.listo, dispositivo: m.origen),
         );
         await _enviarPendientes(endpointId);
+        await _avisarListo(endpointId, m.origen);
       case TipoMensaje.sos:
         // v1 es directa: el SOS debe venir del teléfono conectado.
         if (par.fase != FasePar.listo || m.origen != par.dispositivo) {
@@ -417,6 +600,20 @@ class NearbyCommunicationService {
     );
   }
 
+  /// Presentación con reintento: sin `hola` el otro teléfono nunca pasa a
+  /// «listo» y no podría intercambiar SOS.
+  Future<void> _enviarHola(String endpointId) async {
+    for (var i = 0; i < intentosHola; i++) {
+      final f = _estado.pares[endpointId]?.fase;
+      if (f != FasePar.conectado && f != FasePar.listo) return;
+      final r = await _enviar(
+        endpointId,
+        _mensaje(TipoMensaje.hola, const {}, ttlAck),
+      );
+      if (r == ResultadoEnvio.transferido) return;
+    }
+  }
+
   Future<ResultadoEnvio> _enviar(String endpointId, MensajeNearby m) =>
       transporte.enviar(endpointId, m.codificar());
 
@@ -424,6 +621,33 @@ class NearbyCommunicationService {
     endpointId,
     _mensaje(TipoMensaje.ack, {'ref': ref, 'r': r.name}, ttlAck),
   );
+
+  /// Envía bytes de la extensión a un teléfono listo, en la misma fila que
+  /// los SOS (detrás de los que ya estén por salir). `true` si Nearby
+  /// informó que llegaron; nunca significa que el otro los procesó.
+  Future<bool> enviarExtension(String endpointId, Uint8List bytes) {
+    final hecho = Completer<bool>();
+    final previo = _envios[endpointId] ?? Future<void>.value();
+    final siguiente = previo.then((_) async {
+      if (_estado.pares[endpointId]?.fase != FasePar.listo) {
+        hecho.complete(false);
+        return;
+      }
+      final r = await transporte.enviar(endpointId, bytes);
+      hecho.complete(r == ResultadoEnvio.transferido);
+    });
+    _envios[endpointId] = siguiente.catchError((Object _) {
+      if (!hecho.isCompleted) hecho.complete(false);
+    });
+    return hecho.future;
+  }
+
+  /// Teléfonos listos ahora mismo (endpoint → dispositivo).
+  Map<String, String> get listos => {
+    for (final p in _estado.pares.values)
+      if (p.fase == FasePar.listo && p.dispositivo != null)
+        p.endpointId: p.dispositivo!,
+  };
 
   /// Envía, de a uno, los SOS autorizados que este teléfono aún no
   /// confirmó. Serializado por endpoint.
@@ -438,7 +662,24 @@ class NearbyCommunicationService {
     final par = _estado.pares[endpointId];
     final disp = par?.dispositivo;
     if (par == null || par.fase != FasePar.listo || disp == null) return;
-    for (final f in await almacen.pendientesPara(disp, _ahora)) {
+    final pendientes = await almacen.pendientesPara(disp, _ahora);
+    if (pendientes.isEmpty) return;
+    _emitir(_estado.copia(transmitiendo: _estado.transmitiendo + 1));
+    try {
+      await _enviarLista(endpointId, disp, pendientes);
+    } finally {
+      if (_estado.activo) {
+        _emitir(_estado.copia(transmitiendo: _estado.transmitiendo - 1));
+      }
+    }
+  }
+
+  Future<void> _enviarLista(
+    String endpointId,
+    String disp,
+    List<MensajeNearbyFila> pendientes,
+  ) async {
+    for (final f in pendientes) {
       if (_estado.pares[endpointId]?.fase != FasePar.listo) return;
       final m = _mensaje(
         TipoMensaje.sos,

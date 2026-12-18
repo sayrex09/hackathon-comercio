@@ -42,6 +42,7 @@ const categoriasSos = {
   'sin_agua',
   'sin_alimentos',
   'derrumbe',
+  'desaparecido',
   'otro',
 };
 
@@ -161,12 +162,25 @@ double redondearZona(double v) =>
 /// parecen teléfonos (7+ dígitos seguidos, con o sin espacios/guiones).
 String? limpiarDescripcion(String? texto) {
   if (texto == null) return null;
-  var t = texto
-      .replaceAll(RegExp(r'\+?\d[\d \-]{5,}\d'), '[número oculto]')
-      .trim();
+  var t = ocultarTelefonos(texto).trim();
   if (t.isEmpty) return null;
-  if (t.length > maxDescripcion) t = t.substring(0, maxDescripcion);
-  return t;
+  return recortarSeguro(t, maxDescripcion);
+}
+
+/// Cambia lo que parece un teléfono (7+ dígitos seguidos, con o sin
+/// espacios/guiones) por «[número oculto]».
+String ocultarTelefonos(String texto) =>
+    texto.replaceAll(RegExp(r'\+?\d[\d \-]{5,}\d'), '[número oculto]');
+
+/// Recorta a [max] unidades UTF-16 sin partir un par sustituto (emoji):
+/// si el corte cae entre las dos mitades, se retrocede una. Idea tomada de
+/// happyface (`sos-codec.ts`), reimplementada.
+String recortarSeguro(String t, int max) {
+  if (t.length <= max) return t;
+  var fin = max;
+  final u = t.codeUnitAt(fin - 1);
+  if (u >= 0xD800 && u <= 0xDBFF) fin--;
+  return t.substring(0, fin);
 }
 
 final _uuid = RegExp(

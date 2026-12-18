@@ -5,7 +5,7 @@
 | **Fuente de diseño** | Figma `ayni2` (`7HrOX56jMwy5OIMkYqebcG`), página **Rediseño v4** (`128:164`) |
 | **Destino** | `ayni_app/` (Flutter 3.47.9 · Dart 3.13.7), rama `flutter/ayni-2.0` (`ayni-2.0` en local) |
 | **Alcance** | 11 flujos · 70 pantallas · 13 componentes · 24 variables · 7 estilos de texto. El flujo 11 (7 pantallas) se dibujó después del análisis inicial |
-| **Estado** | Etapas 0 a 11 hechas, también la 8B (reconocimiento facial). Falta validar las migraciones y probar en un celular real. |
+| **Estado** | Etapas 0 a 11 hechas, también la 8B (reconocimiento facial). Migraciones validadas, salvo la de la 11 (`20261110120000_sobres_sellados`). Falta aplicarlas en Supabase y probar en un celular real. |
 
 ## Estado de avance
 
@@ -16,18 +16,18 @@ Actualizado el 2026-11-10. Las secciones 1 a 8 recogen el análisis inicial, hec
 | 0 | Fundación | ✅ Hecha | `6318bea` |
 | 1 | Primer uso, cuenta y ubicación | ✅ Hecha | `d6e92bb` |
 | 2 | Inicio según modo y rol | ✅ Hecha | `1524e6b` |
-| 3 | Moderación | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108040000_resumen_emergencia` |
+| 3 | Moderación | ✅ Hecha | Migración validada |
 | 4 | Red cercana | ✅ Hecha, sin prueba física | Falta probar Nearby entre dos teléfonos físicos |
 | 5 | Servicios y Favores | ✅ Hecha | Sin pendientes |
 | 6 | Publicar con plantillas | ✅ Hecha | Sin pendientes |
 | 7 | SOS | ✅ Hecha | Falta probar con TalkBack y en modo avión en un celular |
 | 8A | Mi familia sin rostro | ✅ Hecha | No publica teléfono: hacerlo requeriría decisión y migración (D5) |
 | 8B | Reconocimiento facial | ✅ Hecha | Pedida por el usuario (deja sin efecto D2). Falta calibrar el umbral, la revisión legal y probar en un celular real |
-| 9 | Modo emergencia del vecino | ✅ Hecha, falta validar la migración | Pasar `validar_migraciones_limpias.sh` con `20261108050000_responder_exige_cuenta_verificada` |
+| 9 | Modo emergencia del vecino | ✅ Hecha | Migración validada; BUG-01 sigue abierto en cada servidor hasta aplicarla |
 | 10 | Perfil, mapa y pendientes | ✅ Hecha | Falta un canal de contacto real para Ayuda |
 | 11 | Mensajes sin internet | ✅ Hecha, falta validar la migración y la prueba física | Pasar `validar_migraciones_limpias.sh` con `20261110120000_sobres_sellados` y probar con 3 celulares reales |
 
-**Última verificación** (cierre de la Etapa 9): `flutter analyze` sin problemas y `flutter test` con 384 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas.
+**Última verificación** (cierre de la Etapa 9): `flutter analyze` sin problemas y `flutter test` con 384 correctas, 16 omitidas (requieren Supabase local) y 0 fallidas. `validar_migraciones_limpias.sh` (2026-11-08): las 8 migraciones aplican sobre base limpia, 104 aserciones pgTAP sin fallos antes y después del ciclo down/up.
 
 **Sin verificar:** las etapas hechas no se han ejecutado en un emulador ni en un celular real; la comparación con Figma se hizo con capturas del entorno de pruebas. Tampoco se ha pasado `supabase/tests/validar_migraciones_limpias.sh` con la migración `20261108030000_sos_desaparecido`.
 
